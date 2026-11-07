@@ -185,7 +185,7 @@ export default function ProfilePage() {
             />
           </div>
 
-          {/* 3. BANNER UPGRADE PRO */}
+          {/* 3. STATUS AKSES PENUH GRATIS */}
           <UpgradeBanner />
 
           {/* 4. DAFTAR SETELAN APLIKASI */}

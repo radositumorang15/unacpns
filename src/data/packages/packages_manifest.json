@@ -10,63 +10,63 @@
     "id": "22222222-2222-2222-2222-222222222222",
     "pkg_num": 2,
     "title": "Tryout Prediksi Soal HOTS Penalaran Kritis #2",
-    "is_premium": true,
+    "is_premium": false,
     "desc": "Fokus pendalaman soal bernalar tinggi, analisis wacana bahasa Indonesia, deret aljabar tingkat dua, dan studi kasus integritas ASN."
   },
   {
     "id": "33333333-3333-3333-3333-333333333333",
     "pkg_num": 3,
     "title": "Simulasi Spesialis Formasi Kemenkumham & Kemenkeu #3",
-    "is_premium": true,
+    "is_premium": false,
     "desc": "Paket latihan dengan tingkat persaingan tinggi dan bobot studi kasus pelayanan publik serta tata kelola birokrasi negara."
   },
   {
     "id": "44444444-4444-4444-4444-444444444444",
     "pkg_num": 4,
     "title": "Tryout Akbar Standar CAT BKN Regional #4",
-    "is_premium": true,
+    "is_premium": false,
     "desc": "Pola soal adaptif BKN regional dengan penekanan pada analogi kata, silogisme kuantor, dan pilar negara amandemen UUD 1945."
   },
   {
     "id": "55555555-5555-5555-5555-555555555555",
     "pkg_num": 5,
     "title": "Simulasi Tantangan Kecepatan & Tekanan Waktu #5",
-    "is_premium": true,
+    "is_premium": false,
     "desc": "Dirancang khusus untuk melatih manajemen waktu pengerjaan 54 detik per soal dengan trik eliminasi opsi jebakan."
   },
   {
     "id": "66666666-6666-6666-6666-666666666666",
     "pkg_num": 6,
     "title": "Tryout Akbar Nasional Gelombang II #6",
-    "is_premium": true,
+    "is_premium": false,
     "desc": "Simulasi komprehensif gelombang 2 dengan variasi matriks figural 9-kotak, perbandingan terbalik, dan bela negara terkini."
   },
   {
     "id": "77777777-7777-7777-7777-777777777777",
     "pkg_num": 7,
     "title": "Simulasi Formasi Teknis & Kejaksaan Agung #7",
-    "is_premium": true,
+    "is_premium": false,
     "desc": "Latihan studi kasus penegakan hukum, etika birokrasi, dan logika analitis posisi duduk & jadwal penugasan."
   },
   {
     "id": "88888888-8888-8888-8888-888888888888",
     "pkg_num": 8,
     "title": "Tryout Prediksi Soal Jebakan Asesor #8",
-    "is_premium": true,
+    "is_premium": false,
     "desc": "Fokus eliminasi opsi pengecoh (distractor) asesor pada subtes TKP jejaring kerja dan profesionalisme."
   },
   {
     "id": "99999999-9999-9999-9999-999999999999",
     "pkg_num": 9,
     "title": "Simulasi Spesialis Pemda & Kementerian ATR/BPN #9",
-    "is_premium": true,
+    "is_premium": false,
     "desc": "Materi pelayanan pertanahan, otonomi daerah, penanganan keluhan masyarakat, dan aritmatika sosial cepat."
   },
   {
     "id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
     "pkg_num": 10,
     "title": "Tryout Akbar Puncak Pra-Ujian SKD #10",
-    "is_premium": true,
+    "is_premium": false,
     "desc": "Paket final simulasi penentu kelulusan sebelum menghadapi tes SKD asli dengan standar skor target di atas 450."
   }
 ]

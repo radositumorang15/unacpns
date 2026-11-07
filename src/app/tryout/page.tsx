@@ -274,15 +274,9 @@ export default function TryoutHubPage() {
                           <h3 className="text-base font-extrabold text-ink">
                             {pkg.title}
                           </h3>
-                          {pkg.is_premium ? (
-                            <span className="px-2 py-0.5 rounded-full bg-zinc-900 text-una-gold text-[10px] font-bold flex items-center gap-1">
-                              <Lock className="w-2.5 h-2.5" /> PRO
-                            </span>
-                          ) : (
-                            <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
-                              GRATIS
-                            </span>
-                          )}
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                            100% GRATIS
+                          </span>
                         </div>
                         <p className="text-xs text-muted mt-1 max-w-xl leading-relaxed">
                           {pkg.description}
@@ -302,11 +296,7 @@ export default function TryoutHubPage() {
 
                     <Link
                       href={`/ujian/start?pkg=${pkg.id}`}
-                      className={`w-full sm:w-auto px-5 py-2.5 rounded-full font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-sm shrink-0 ${
-                        pkg.is_premium
-                          ? "bg-zinc-900 text-white hover:bg-zinc-800"
-                          : "bg-una-orange hover:bg-una-orange-hover text-white shadow-glow"
-                      }`}
+                      className="w-full sm:w-auto px-5 py-2.5 rounded-full font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-glow shrink-0 bg-una-orange hover:bg-una-orange-hover text-white active:scale-95"
                     >
                       <span>Mulai Tryout</span>
                       <ArrowRight className="w-3.5 h-3.5" />

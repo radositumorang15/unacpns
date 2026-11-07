@@ -53,13 +53,14 @@ export function TopBar() {
             <Bell className="w-5 h-5 text-muted" />
           </button>
         ) : (
-          <Link
-            href="/profile"
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-una-gold text-[#1E1E24] font-semibold text-xs shadow-soft hover:brightness-95 transition-all"
+          <button 
+            onClick={() => alert("Platform UnaCPNS 100% Gratis untuk seluruh pejuang NIP Indonesia.")}
+            className="flex items-center justify-center w-11 h-11 bg-surface rounded-control border border-subtle text-ink shadow-soft hover:bg-subtle transition-colors"
+            aria-label="Notifikasi"
+            title="Akses Penuh Gratis"
           >
-            <Crown className="w-4 h-4 fill-current" />
-            <span>Subscribe</span>
-          </Link>
+            <Bell className="w-5 h-5 text-muted" />
+          </button>
         )}
       </div>
     </header>

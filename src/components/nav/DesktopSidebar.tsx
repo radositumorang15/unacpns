@@ -171,30 +171,30 @@ export function DesktopSidebar() {
           </button>
         </div>
 
-        {/* Upgrade Banner Bottom Card */}
-        <div className="p-3.5 rounded-card bg-gradient-to-br from-amber-50 to-orange-100 border border-amber-200">
-          <div className="flex items-center gap-2 mb-1.5">
+        {/* Kartu Status Akses Penuh Gratis */}
+        <div className="p-3.5 rounded-card bg-peach/80 border border-subtle shadow-soft">
+          <div className="flex items-center gap-2 mb-1">
             <div className="relative w-6 h-6 shrink-0">
               <Image
                 src="/assets/3d/icon-3d-tryout-vip.webp"
-                alt="VIP"
+                alt="Akses Gratis"
                 fill
                 className="object-contain"
               />
             </div>
-            <span className="text-[11px] font-bold text-[#8A4B00] uppercase tracking-wide">
-              Pejuang NIP Pro
+            <span className="text-[11px] font-bold text-una-orange uppercase tracking-wide">
+              Akses 100% Gratis
             </span>
           </div>
-          <p className="text-[11px] text-ink/80 mb-2 leading-relaxed">
-            Buka 110 paket tryout akbar & UnaBot 24/7.
+          <p className="text-[11px] text-ink/80 mb-2 leading-relaxed font-body">
+            10 paket tryout akbar & UnaBot AI terbuka penuh tanpa biaya.
           </p>
           <Link
-            href="/profile"
+            href="/tryout"
             onClick={isMobile ? closeMobileSidebar : undefined}
-            className="block w-full py-1.5 text-center text-[11px] font-bold text-white bg-zinc-900 rounded-full hover:bg-zinc-800 transition-colors"
+            className="block w-full py-1.5 text-center text-[11px] font-bold text-white bg-una-orange rounded-full hover:bg-una-orange-hover shadow-glow transition-all"
           >
-            Upgrade Sekarang
+            Mulai Simulasi CAT
           </Link>
         </div>
       </div>
