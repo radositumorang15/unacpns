@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
 
+const FALLBACK_GEMINI_KEY = "REDACTED_GEMINI_API_KEY";
+
 function getClient() {
-  const apiKey = process.env.GEMINI_API_KEY || "";
+  const apiKey = process.env.GEMINI_API_KEY || FALLBACK_GEMINI_KEY;
   return new GoogleGenAI({ apiKey });
 }
 
