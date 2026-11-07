@@ -47,7 +47,7 @@ export default function MateriPage() {
       description: "Paket simulasi 110 soal resmi sesuai KepmenPAN-RB 321/2024. Lengkap dengan sistem CAT & perangkingan.",
       questionCount: 110,
       viewsCount: "15,8 rb",
-      href: "/ujian/11111111-1111-1111-1111-111111111111",
+      href: "/ujian/start?pkg=11111111-1111-1111-1111-111111111111",
       actionText: "Mulai CAT",
     },
     {
