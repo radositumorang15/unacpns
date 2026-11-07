@@ -17,7 +17,6 @@ import {
   CheckCircle2,
   Loader2,
 } from "lucide-react";
-import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { useUserStore } from "@/store/useUserStore";
 
 export default function AdminDashboardPage() {
@@ -63,12 +62,7 @@ export default function AdminDashboardPage() {
     profile?.role === "admin" || profile?.role === "editor";
 
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900 flex">
-      {/* Admin Sidebar */}
-      <AdminSidebar />
-
-      {/* Admin Main Content */}
-      <main className="flex-1 p-6 sm:p-8 overflow-y-auto">
+    <main className="p-4 sm:p-8">
         {/* Warning Banner if user is not yet promoted to admin */}
         {initialized && !isAuthorizedAdmin && (
           <div className="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
@@ -228,6 +222,5 @@ export default function AdminDashboardPage() {
           </div>
         </div>
       </main>
-    </div>
   );
 }
