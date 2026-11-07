@@ -90,6 +90,35 @@ export default function HasilUjianPage({
         const result = await res.json();
         setData(result);
 
+        // Simpan hasil riwayat ke localStorage agar muncul di /library
+        if (typeof window !== "undefined" && result?.total_score !== undefined) {
+          try {
+            const raw = localStorage.getItem("unacpns_exam_history") || "[]";
+            const history = JSON.parse(raw);
+            const entry = {
+              id: sessionId,
+              packageTitle: "Tryout Akbar CAT SKD CPNS 2026",
+              date: new Date().toLocaleDateString("id-ID", {
+                day: "numeric",
+                month: "short",
+                hour: "2-digit",
+                minute: "2-digit",
+              }),
+              totalScore: result.total_score,
+              scoreTwk: result.score_twk,
+              scoreTiu: result.score_tiu,
+              scoreTkp: result.score_tkp,
+              isPassed: Boolean(result.is_passed),
+              formation: result.formation || "UMUM",
+            };
+            const filtered = history.filter((h: any) => h.id !== sessionId);
+            filtered.unshift(entry);
+            localStorage.setItem("unacpns_exam_history", JSON.stringify(filtered));
+          } catch (e) {
+            console.error("Gagal simpan exam history:", e);
+          }
+        }
+
         if (result.is_passed) {
           confetti({
             particleCount: 100,
@@ -108,8 +137,44 @@ export default function HasilUjianPage({
   const toggleBookmark = (num: number) => {
     setBookmarkedIds((prev) => {
       const next = new Set(prev);
-      if (next.has(num)) next.delete(num);
+      const isRemoving = next.has(num);
+      if (isRemoving) next.delete(num);
       else next.add(num);
+
+      // Sinkronisasi ke localStorage unacpns_bookmarks
+      if (typeof window !== "undefined" && data?.items) {
+        try {
+          const raw = localStorage.getItem("unacpns_bookmarks") || "[]";
+          let bms = JSON.parse(raw);
+          if (isRemoving) {
+            bms = bms.filter((b: any) => b.number !== num);
+          } else {
+            const item = data.items.find((it) => it.number === num);
+            if (item) {
+              const sub = item.subtest;
+              bms.unshift({
+                id: `bm-${item.id || num}`,
+                number: num,
+                subtest: sub,
+                topic: item.topic_name || sub,
+                title: item.body_md ? item.body_md.slice(0, 85) + "..." : `Soal Nomor ${num}`,
+                rating: "4.9",
+                savedAt: "Baru saja",
+                srsDue: "Ulas Besok (H+1)",
+                bg: sub === "TWK" ? "bg-twk" : sub === "TIU" ? "bg-tiu" : "bg-tkp",
+                border: sub === "TWK" ? "border-[#C8E6C9]" : sub === "TIU" ? "border-[#BBDEFB]" : "border-[#E1BEE7]",
+                chipText: sub === "TWK" ? "text-[#1B5E20]" : sub === "TIU" ? "text-[#0D47A1]" : "text-[#4A148C]",
+                icon3d: sub === "TWK" ? "/assets/3d/icon-3d-twk.webp" : sub === "TIU" ? "/assets/3d/icon-3d-tiu.webp" : "/assets/3d/icon-3d-tkp.webp",
+                link: `/ujian/${sessionId}/hasil`,
+              });
+            }
+          }
+          localStorage.setItem("unacpns_bookmarks", JSON.stringify(bms));
+        } catch (e) {
+          console.error("Gagal simpan bookmark:", e);
+        }
+      }
+
       return next;
     });
   };
