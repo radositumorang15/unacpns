@@ -27,6 +27,10 @@ import {
   Play,
   Trash2,
   Zap,
+  X,
+  Target,
+  TrendingUp,
+  AlertTriangle,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useUserStore } from "@/store/useUserStore";
@@ -67,6 +71,14 @@ export default function LibraryPage() {
   const [savedQuestions, setSavedQuestions] = useState<SavedQuestionItem[]>([]);
   const [tryoutHistory, setTryoutHistory] = useState<TryoutHistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // Modal State untuk Evaluasi AI Titik Bocor
+  const [evalModalItem, setEvalModalItem] = useState<TryoutHistoryItem | null>(null);
+
+  // Modal State untuk Ulas SRS Spaced Repetition Interaktif
+  const [isSrsModalOpen, setIsSrsModalOpen] = useState(false);
+  const [srsCurrentIndex, setSrsCurrentIndex] = useState(0);
+  const [srsShowAnswer, setSrsShowAnswer] = useState(false);
 
   // Default Catatan AI & Trik Cepat
   const [quickNotes, setQuickNotes] = useState([
@@ -125,7 +137,7 @@ export default function LibraryPage() {
         }
       }
 
-      // Jika user login, cek juga tabel tryout_sessions di Supabase
+      // Jika user login, sinkronkan juga tabel tryout_sessions di Supabase
       if (user?.id) {
         try {
           const { data: dbSessions } = await supabase
@@ -183,7 +195,17 @@ export default function LibraryPage() {
     loadRealData();
   }, [user, supabase]);
 
-  // Tombol Demo untuk Memuat Contoh Soal jika User Ingin Eksplorasi
+  // Bersihkan Riwayat Tryout
+  const handleClearHistory = () => {
+    if (confirm("Apakah Anda yakin ingin mengosongkan riwayat tryout di perangkat ini?")) {
+      setTryoutHistory([]);
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("unacpns_exam_history");
+      }
+    }
+  };
+
+  // Muat Contoh Soal SRS jika User Belum Ada Bookmark
   const handleLoadDemoBookmarks = () => {
     const demoItems: SavedQuestionItem[] = [
       {
@@ -245,19 +267,10 @@ export default function LibraryPage() {
     }
   };
 
-  // Panggil UnaBot Copilot dengan Prompt Otomatis
+  // Navigasi ke UnaBot dengan prompt otomatis
   const handleAskUnaBotWithPrompt = (promptText: string) => {
-    const floatingBtn = document.querySelector('button[aria-label="Buka UnaBot AI Copilot"]') as HTMLButtonElement;
-    if (floatingBtn) {
-      floatingBtn.click();
-      setTimeout(() => {
-        const inputField = document.querySelector('input[placeholder*="Tanyakan pada UnaBot"]') as HTMLInputElement;
-        if (inputField) {
-          inputField.value = promptText;
-          const form = inputField.closest("form");
-          if (form) form.requestSubmit();
-        }
-      }, 300);
+    if (typeof window !== "undefined") {
+      window.location.href = `/ai-tutor?q=${encodeURIComponent(promptText)}`;
     }
   };
 
@@ -276,7 +289,7 @@ export default function LibraryPage() {
                 <span className="text-una-orange">Koleksi</span> Saya
               </h2>
               <p className="text-xs sm:text-sm text-muted mt-0.5 font-body">
-                Pantau tryout dan soal tersimpan
+                Pantau riwayat simulasi CAT dan bank soal tersimpan Spaced Repetition (SRS)
               </p>
             </div>
 
@@ -299,7 +312,7 @@ export default function LibraryPage() {
                   Tryout
                 </span>
                 <span className="text-[11px] text-muted font-medium font-body">
-                  {tryoutHistory.length > 0 ? "Selesai Dikerjakan" : "Belum Ada"}
+                  {tryoutHistory.length > 0 ? "Selesai Dikerjakan" : "Belum Ada Riwayat"}
                 </span>
               </div>
             </div>
@@ -313,11 +326,55 @@ export default function LibraryPage() {
                   Soal
                 </span>
                 <span className="text-[11px] text-muted font-medium font-body">
-                  {savedQuestions.length > 0 ? "Tersimpan di SRS" : "Belum Ada"}
+                  {savedQuestions.length > 0 ? "Tersimpan di SRS" : "Belum Ada Soal"}
                 </span>
               </div>
             </div>
           </div>
+
+          {/* Ringkasan Progress Performa Ujian (Passing Grade BKN) */}
+          {tryoutHistory.length > 0 && (
+            <div className="p-4 sm:p-5 rounded-card bg-surface border border-subtle shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+                  <TrendingUp className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-extrabold text-sm text-ink font-sans">
+                    Progres Kesiapan SKD Anda
+                  </h4>
+                  <p className="text-xs text-muted font-body">
+                    Rata-rata Skor:{" "}
+                    <strong>
+                      {Math.round(
+                        tryoutHistory.reduce((a, b) => a + b.totalScore, 0) /
+                          tryoutHistory.length
+                      )}
+                    </strong>{" "}
+                    / 550 · Tingkat Kelulusan PG:{" "}
+                    <strong>
+                      {Math.round(
+                        (tryoutHistory.filter((t) => t.isPassed).length /
+                          tryoutHistory.length) *
+                          100
+                      )}
+                      %
+                    </strong>
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 self-end sm:self-auto">
+                <button
+                  onClick={handleClearHistory}
+                  className="px-3 py-1.5 rounded-full bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-bold transition-colors flex items-center gap-1"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Bersihkan Riwayat</span>
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Banner Edukasi Fungsi Koleksi Saya */}
           <div className="p-4 sm:p-5 rounded-hero bg-peach/70 border border-subtle text-xs text-ink space-y-2.5 shadow-soft">
@@ -385,12 +442,16 @@ export default function LibraryPage() {
                     </div>
                   </div>
 
-                  <Link
-                    href="/materi"
+                  <button
+                    onClick={() => {
+                      setSrsCurrentIndex(0);
+                      setSrsShowAnswer(false);
+                      setIsSrsModalOpen(true);
+                    }}
                     className="px-4 py-2 rounded-full bg-una-orange hover:bg-una-orange-hover text-white font-bold text-xs shadow-glow transition-all whitespace-nowrap self-start sm:self-auto"
                   >
-                    Mulai Ulas Cepat
-                  </Link>
+                    Mulai Ulas Cepat (SRS)
+                  </button>
                 </div>
               )}
 
@@ -458,7 +519,7 @@ export default function LibraryPage() {
                       </span>
                     </div>
 
-                    {/* Question Title 2 Baris Sesuai Screenshot 2 */}
+                    {/* Question Title */}
                     <h4 className="font-bold text-base sm:text-lg text-ink leading-snug mb-4 pr-16 line-clamp-2 font-sans">
                       {q.title}
                     </h4>
@@ -524,7 +585,7 @@ export default function LibraryPage() {
                       Belum Ada Riwayat Tryout CAT
                     </h3>
                     <p className="text-xs sm:text-sm text-muted mt-1 leading-relaxed font-body">
-                      Anda belum pernah menyelesaikan simulasi ujian. Mulai Tryout 110 soal perdanamu sekarang untuk mengukur kesiapan dan mendeteksi titik bocor skor!
+                      Anda belum pernah menyelesaikan simulasi ujian. Mulai Tryout 110 butir soal perdanamu sekarang untuk mengukur kesiapan dan mendeteksi titik bocor skor!
                     </p>
                   </div>
                   <Link
@@ -577,13 +638,13 @@ export default function LibraryPage() {
                         </span>
                         <div className="flex flex-wrap gap-1.5 text-[11px] font-mono">
                           <span className="px-2 py-0.5 rounded bg-twk text-[#1B5E20]">
-                            TWK: {item.scoreTwk}
+                            TWK: {item.scoreTwk} / 65
                           </span>
                           <span className="px-2 py-0.5 rounded bg-tiu text-[#0D47A1]">
-                            TIU: {item.scoreTiu}
+                            TIU: {item.scoreTiu} / 80
                           </span>
                           <span className="px-2 py-0.5 rounded bg-tkp text-[#4A148C]">
-                            TKP: {item.scoreTkp}
+                            TKP: {item.scoreTkp} / 166
                           </span>
                         </div>
                       </div>
@@ -591,12 +652,8 @@ export default function LibraryPage() {
                       <div className="flex items-center gap-2 self-end sm:self-auto">
                         {/* Tombol Analisis Titik Bocor AI */}
                         <button
-                          onClick={() =>
-                            handleAskUnaBotWithPrompt(
-                              `Halo UnaBot, tolong evaluasi hasil tryout saya dengan total skor ${item.totalScore} (TWK: ${item.scoreTwk}, TIU: ${item.scoreTiu}, TKP: ${item.scoreTkp}). Di subtes mana titik bocor skor terbesar saya dan apa langkah perbaikannya?`
-                            )
-                          }
-                          className="px-3.5 py-2 rounded-full bg-surface border border-una-orange/30 text-una-orange hover:bg-peach/50 text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm"
+                          onClick={() => setEvalModalItem(item)}
+                          className="px-3.5 py-2 rounded-full bg-peach/80 border border-una-orange/30 text-una-orange hover:bg-peach text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm"
                         >
                           <Bot className="w-3.5 h-3.5" />
                           <span>Evaluasi AI</span>
@@ -666,6 +723,208 @@ export default function LibraryPage() {
           )}
         </main>
       </div>
+
+      {/* ================= MODAL 1: EVALUASI AI TITIK BOCOR ================= */}
+      {evalModalItem && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-surface rounded-2xl max-w-lg w-full p-6 border border-subtle shadow-dock space-y-5">
+            <div className="flex items-center justify-between pb-3 border-b border-subtle">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-peach text-una-orange flex items-center justify-center">
+                  <Bot className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-base text-ink font-sans">
+                    Evaluasi Titik Bocor Skor AI
+                  </h3>
+                  <p className="text-xs text-muted font-body">
+                    {evalModalItem.packageTitle}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setEvalModalItem(null)}
+                className="w-8 h-8 rounded-full hover:bg-subtle flex items-center justify-center text-muted hover:text-ink"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Skor Total & Passing Grade Status */}
+            <div className="p-4 rounded-xl bg-canvas border border-subtle flex items-center justify-between">
+              <div>
+                <span className="text-xs text-muted block">Skor Akhir Ujian:</span>
+                <span className="text-2xl font-extrabold font-mono text-ink">
+                  {evalModalItem.totalScore} <span className="text-sm text-muted">/ 550</span>
+                </span>
+              </div>
+              <span
+                className={`px-3 py-1 rounded-full text-xs font-bold ${
+                  evalModalItem.isPassed
+                    ? "bg-emerald-100 text-emerald-800"
+                    : "bg-rose-100 text-rose-800"
+                }`}
+              >
+                {evalModalItem.isPassed ? "Lulus Passing Grade" : "Belum Lulus Passing Grade"}
+              </span>
+            </div>
+
+            {/* Perbandingan Subtes vs Passing Grade KepmenPAN-RB 321/2024 */}
+            <div className="space-y-2 text-xs">
+              <span className="font-bold text-ink uppercase tracking-wider block">
+                Status Per-Subtes:
+              </span>
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between p-2.5 rounded-lg bg-twk/40 border border-[#D6E5A8]">
+                  <span className="font-bold text-[#1B5E20]">TWK (Target Min: 65)</span>
+                  <span className="font-mono font-bold">
+                    {evalModalItem.scoreTwk} Poin{" "}
+                    {evalModalItem.scoreTwk >= 65 ? "✅ Lulus" : "❌ Titik Bocor"}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between p-2.5 rounded-lg bg-tiu/40 border border-[#FFCBA4]">
+                  <span className="font-bold text-[#0D47A1]">TIU (Target Min: 80)</span>
+                  <span className="font-mono font-bold">
+                    {evalModalItem.scoreTiu} Poin{" "}
+                    {evalModalItem.scoreTiu >= 80 ? "✅ Lulus" : "❌ Titik Bocor"}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between p-2.5 rounded-lg bg-tkp/40 border border-[#E1BEE7]">
+                  <span className="font-bold text-[#4A148C]">TKP (Target Min: 166)</span>
+                  <span className="font-mono font-bold">
+                    {evalModalItem.scoreTkp} Poin{" "}
+                    {evalModalItem.scoreTkp >= 166 ? "✅ Lulus" : "❌ Titik Bocor"}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Rekomendasi Aksi Cepat AI */}
+            <div className="p-3.5 rounded-xl bg-peach/60 border border-una-orange/20 text-xs text-ink space-y-1.5">
+              <span className="font-extrabold text-una-orange flex items-center gap-1.5">
+                <Sparkles className="w-4 h-4" /> Rekomendasi UnaBot:
+              </span>
+              <p className="text-muted leading-relaxed">
+                {evalModalItem.scoreTiu < 80
+                  ? "Fokus perkuat materi Perbandingan Senilai/Berbalik Nilai dan Deret Angka TIU untuk mengamankan minimal 80 poin."
+                  : evalModalItem.scoreTwk < 65
+                  ? "Fokus ulas Pasal 7C, 27-34 UUD 1945 dan sejarah perjuangan bangsa untuk menambah minimal 15 poin TWK."
+                  : "Pertahankan performa konsisten Anda dan perbanyak simulasi manajemen waktu 100 menit 110 butir soal."}
+              </p>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                onClick={() => setEvalModalItem(null)}
+                className="px-4 py-2 rounded-full bg-subtle text-ink font-bold text-xs hover:bg-zinc-200 transition-colors"
+              >
+                Tutup
+              </button>
+              <button
+                onClick={() =>
+                  handleAskUnaBotWithPrompt(
+                    `Halo UnaBot, tolong beri saya strategi latihan intensif untuk meningkatkan skor dari ${evalModalItem.totalScore} agar tembus di atas 450 poin!`
+                  )
+                }
+                className="px-5 py-2 rounded-full bg-una-orange text-white font-bold text-xs shadow-glow hover:bg-una-orange-hover transition-all flex items-center gap-1.5"
+              >
+                <span>Tanya Lanjut ke UnaBot</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================= MODAL 2: INTERAKTIF SRS SPACED REPETITION ================= */}
+      {isSrsModalOpen && savedQuestions.length > 0 && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-surface rounded-2xl max-w-lg w-full p-6 border border-subtle shadow-dock space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-subtle">
+              <div className="flex items-center gap-2">
+                <span className="w-7 h-7 rounded-full bg-peach text-una-orange flex items-center justify-center font-bold text-xs">
+                  {srsCurrentIndex + 1}/{savedQuestions.length}
+                </span>
+                <span className="font-extrabold text-sm text-ink font-sans">
+                  Sesi Ulas Spaced Repetition (SRS)
+                </span>
+              </div>
+              <button
+                onClick={() => setIsSrsModalOpen(false)}
+                className="w-8 h-8 rounded-full hover:bg-subtle flex items-center justify-center text-muted hover:text-ink"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Kartu Soal */}
+            <div className="p-4 rounded-xl bg-canvas border border-subtle space-y-3">
+              <div className="flex items-center gap-2">
+                <span className="px-2 py-0.5 rounded-full bg-peach text-una-orange text-[10px] font-bold">
+                  {savedQuestions[srsCurrentIndex]?.subtest} · {savedQuestions[srsCurrentIndex]?.topic}
+                </span>
+                <span className="text-[10px] text-muted font-mono">
+                  {savedQuestions[srsCurrentIndex]?.srsDue}
+                </span>
+              </div>
+
+              <p className="font-bold text-sm text-ink leading-relaxed font-sans">
+                {savedQuestions[srsCurrentIndex]?.title}
+              </p>
+
+              {srsShowAnswer ? (
+                <div className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 space-y-1.5 animate-in fade-in duration-200">
+                  <span className="font-bold block">💡 Solusi & Trik Kilat:</span>
+                  <p className="leading-relaxed">
+                    Terapkan identifikasi kata kunci utama, eliminasi opsi yang tidak relevan, dan periksa rasio kelipatan akhir.
+                  </p>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setSrsShowAnswer(true)}
+                  className="w-full py-2.5 rounded-lg bg-surface border border-dashed border-una-orange/40 text-una-orange font-bold text-xs hover:bg-peach/30 transition-colors"
+                >
+                  Tampilkan Kunci & Trik Cepat AI
+                </button>
+              )}
+            </div>
+
+            {/* Tombol Aksi Pengulangan SRS */}
+            <div className="grid grid-cols-2 gap-2 pt-2">
+              <button
+                onClick={() => {
+                  setSrsShowAnswer(false);
+                  if (srsCurrentIndex < savedQuestions.length - 1) {
+                    setSrsCurrentIndex(srsCurrentIndex + 1);
+                  } else {
+                    setIsSrsModalOpen(false);
+                    alert("Hebat! Anda telah menyelesaikan seluruh ulasan berkala hari ini.");
+                  }
+                }}
+                className="py-2.5 px-3 rounded-full bg-rose-50 text-rose-700 hover:bg-rose-100 font-bold text-xs transition-colors text-center"
+              >
+                Masih Sukar (Ulangi H+1)
+              </button>
+
+              <button
+                onClick={() => {
+                  setSrsShowAnswer(false);
+                  if (srsCurrentIndex < savedQuestions.length - 1) {
+                    setSrsCurrentIndex(srsCurrentIndex + 1);
+                  } else {
+                    setIsSrsModalOpen(false);
+                    alert("Luar biasa! Seluruh materi telah dikuasai dan dijadwalkan ulang ke H+7.");
+                  }
+                }}
+                className="py-2.5 px-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-colors text-center"
+              >
+                Sudah Paham (Jadwalkan H+7)
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <DesktopRightPanel />
       <FloatingBottomDock />

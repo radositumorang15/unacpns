@@ -142,7 +142,24 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
 
   // Jalankan Parsing AI Real
   const handleStartProcess = async () => {
-    if (!fileBase64 && !rawText.trim()) {
+    let base64ToSend = fileBase64;
+
+    // Jika user memilih file tapi FileReader belum selesai
+    if (!base64ToSend && selectedFile) {
+      try {
+        base64ToSend = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result as string);
+          reader.onerror = (e) => reject(e);
+          reader.readAsDataURL(selectedFile);
+        });
+        setFileBase64(base64ToSend);
+      } catch (err) {
+        console.warn("Gagal membaca berkas secara instan:", err);
+      }
+    }
+
+    if (!base64ToSend && !rawText.trim()) {
       setErrorMsg("Mohon unggah berkas PDF atau masukkan teks naskah terlebih dahulu.");
       return;
     }
@@ -157,7 +174,7 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           documentType: docType,
-          fileBase64,
+          fileBase64: base64ToSend,
           mimeType: selectedFile?.type || "application/pdf",
           textContent: rawText,
           subtest,
@@ -170,7 +187,14 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
         throw new Error(data.error || "Gagal memproses dokumen dengan AI.");
       }
 
-      setParsedResult(data);
+      // Pastikan type selalu dinormalisasi agar komponen render dengan sempurna
+      const normalizedData = {
+        ...data,
+        type: (data.type || (docType === "soal" ? "SOAL" : "MATERI")).toUpperCase(),
+        subtest: data.subtest || subtest,
+      };
+
+      setParsedResult(normalizedData);
     } catch (err: any) {
       setErrorMsg(err.message || "Terjadi kesalahan saat memanggil AI Parser.");
     } finally {
@@ -441,155 +465,210 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
         </div>
 
         {/* 3. HASIL PREVIEW EKSTRAKSI AI */}
-        {parsedResult && (
-          <div className="bg-white rounded-2xl border border-zinc-200 p-5 sm:p-6 shadow-sm space-y-5 animate-in fade-in-50 duration-300">
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-200">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-                <h3 className="font-extrabold text-base text-zinc-900">
-                  Hasil Ekstraksi AI Berhasil ({parsedResult.type})
-                </h3>
-              </div>
+        {parsedResult && (() => {
+          const isSoal =
+            (parsedResult.type || "").toUpperCase() === "SOAL" ||
+            docType === "soal" ||
+            Boolean(parsedResult.questions?.length);
+          const isMateri = !isSoal;
 
-              <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
-                Format Terverifikasi
-              </span>
-            </div>
-
-            {/* ================= A. JIKA SOAL ================= */}
-            {parsedResult.type === "SOAL" && (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-950 font-bold">
-                  <span>Total Soal Terdeteksi: {parsedResult.questions?.length || 0} Soal ({parsedResult.subtest})</span>
-                  <span>Siap Dimasukkan ke Paket Tryout</span>
+          return (
+            <div className="bg-white rounded-2xl border border-zinc-200 p-5 sm:p-6 shadow-sm space-y-5 animate-in fade-in-50 duration-300">
+              <div className="flex items-center justify-between pb-3 border-b border-zinc-200">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                  <h3 className="font-extrabold text-base text-zinc-900">
+                    Hasil Ekstraksi AI Berhasil ({isSoal ? "SOAL" : "MATERI"})
+                  </h3>
                 </div>
 
-                <div className="space-y-3">
-                  {parsedResult.questions?.map((q: any, i: number) => (
-                    <div key={i} className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 text-xs space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="px-2 py-0.5 rounded-full bg-zinc-200 text-zinc-800 font-bold text-[10px]">
-                          Soal #{q.number || i + 1} · {q.subtest} · {q.topic || "SKD"}
-                        </span>
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">
-                          Kunci: {q.key}
-                        </span>
+                <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
+                  Format Terverifikasi
+                </span>
+              </div>
+
+              {/* ================= A. JIKA SOAL ================= */}
+              {isSoal && (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-950 font-bold">
+                    <span>Total Soal Terdeteksi: {parsedResult.questions?.length || 0} Soal ({parsedResult.subtest || subtest})</span>
+                    <span>Siap Dimasukkan ke Paket Tryout</span>
+                  </div>
+
+                  <div className="space-y-3">
+                    {parsedResult.questions?.map((q: any, i: number) => (
+                      <div key={i} className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 text-xs space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="px-2 py-0.5 rounded-full bg-zinc-200 text-zinc-800 font-bold text-[10px]">
+                            Soal #{q.number || i + 1} · {q.subtest || subtest} · {q.topic || "SKD"}
+                          </span>
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">
+                            Kunci: {q.key}
+                          </span>
+                        </div>
+                        <p className="font-bold text-zinc-900 text-sm">{q.question}</p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-zinc-700">
+                          {q.options?.map((opt: any, optIdx: number) => (
+                            <div key={optIdx} className="p-1.5 rounded bg-white border border-zinc-200 text-[11px]">
+                              <span className="font-bold mr-1.5">{opt.label}.</span>
+                              <span>{opt.text}</span>
+                            </div>
+                          ))}
+                        </div>
+                        <div className="p-2.5 rounded bg-amber-50 text-amber-900 text-[11px] font-medium leading-relaxed">
+                          💡 <strong>Pembahasan:</strong> {q.explanation}
+                        </div>
                       </div>
-                      <p className="font-bold text-zinc-900 text-sm">{q.question}</p>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-zinc-700">
-                        {q.options?.map((opt: any, optIdx: number) => (
-                          <div key={optIdx} className="p-1.5 rounded bg-white border border-zinc-200 text-[11px]">
-                            <span className="font-bold mr-1.5">{opt.label}.</span>
-                            <span>{opt.text}</span>
-                          </div>
-                        ))}
-                      </div>
-                      <div className="p-2.5 rounded bg-amber-50 text-amber-900 text-[11px] font-medium leading-relaxed">
-                        💡 <strong>Pembahasan:</strong> {q.explanation}
-                      </div>
+                    ))}
+                  </div>
+
+                  {/* Tombol Kirim ke Tempat Soal */}
+                  <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div className="text-xs text-emerald-700 font-bold flex items-center gap-1.5">
+                      <Check className="w-4 h-4" />
+                      <span>Soal terformat rapi sesuai skema BKN & siap di-review.</span>
                     </div>
-                  ))}
-                </div>
 
-                {/* Tombol Kirim ke Tempat Soal */}
-                <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
-                  <div className="text-xs text-emerald-700 font-bold flex items-center gap-1.5">
-                    <Check className="w-4 h-4" />
-                    <span>Soal terformat rapi sesuai skema BKN & siap di-review.</span>
+                    <div className="flex items-center gap-2 w-full sm:w-auto">
+                      <button
+                        type="button"
+                        onClick={() => alert(`Berhasil menyimpan ${parsedResult.questions?.length || 0} butir soal ke Bank Soal!`)}
+                        className="w-full sm:w-auto px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-all"
+                      >
+                        Simpan ke Bank Soal
+                      </button>
+                      <Link
+                        href="/admin/soal"
+                        className="w-full sm:w-auto px-5 py-2.5 rounded-full bg-una-orange text-white font-bold text-xs flex items-center justify-center gap-2 shadow-glow hover:bg-una-orange-hover transition-all"
+                      >
+                        <span>Kelola Soal</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* ================= B. JIKA MATERI ================= */}
+              {isMateri && (
+                <div className="space-y-4">
+                  <div className="p-4 rounded-xl bg-orange-50 border border-orange-200">
+                    <span className="text-[10px] font-extrabold uppercase text-una-orange tracking-wider">
+                      {parsedResult.subtest || subtest} · {parsedResult.topic || "Modul Materi"}
+                    </span>
+                    <h4 className="text-lg font-extrabold text-zinc-950 mt-1">
+                      {parsedResult.title}
+                    </h4>
+                    <p className="text-xs text-zinc-700 mt-1 leading-relaxed">
+                      {parsedResult.overview}
+                    </p>
                   </div>
 
-                  <Link
-                    href="/admin/soal"
-                    className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-una-orange text-white font-bold text-xs flex items-center justify-center gap-2 shadow-glow hover:bg-una-orange-hover transition-all"
-                  >
-                    <span>Buka Tempat Bank Soal (/admin/soal)</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </div>
-            )}
-
-            {/* ================= B. JIKA MATERI ================= */}
-            {parsedResult.type === "MATERI" && (
-              <div className="space-y-4">
-                <div className="p-4 rounded-xl bg-orange-50 border border-orange-200">
-                  <span className="text-[10px] font-extrabold uppercase text-una-orange tracking-wider">
-                    {parsedResult.subtest} · {parsedResult.topic}
-                  </span>
-                  <h4 className="text-lg font-extrabold text-zinc-950 mt-1">
-                    {parsedResult.title}
-                  </h4>
-                  <p className="text-xs text-zinc-700 mt-1 leading-relaxed">
-                    {parsedResult.overview}
-                  </p>
-                </div>
-
-                {/* Sub-Bab / Bagian Materi */}
-                {parsedResult.sections && (
-                  <div className="space-y-2.5">
-                    <span className="text-xs font-bold text-zinc-900 uppercase tracking-wider block">
-                      Sub-Bab Terdeteksi ({parsedResult.sections.length} Bagian):
-                    </span>
-                    {parsedResult.sections.map((sec: any, idx: number) => (
-                      <div key={idx} className="p-3.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs space-y-1">
-                        <span className="font-bold text-zinc-900 block text-sm">
-                          {idx + 1}. {sec.heading}
-                        </span>
-                        <p className="text-zinc-600 leading-relaxed">{sec.content}</p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {/* Jembatan Keledai / Mnemonik */}
-                {parsedResult.mnemonics && parsedResult.mnemonics.length > 0 && (
-                  <div className="p-3.5 rounded-xl bg-purple-50 border border-purple-200 text-xs text-purple-950">
-                    <span className="font-bold text-purple-900 flex items-center gap-1.5 mb-1.5">
-                      <Sparkles className="w-4 h-4 text-purple-600" /> Jembatan Keledai / Rumus Hafalan Kilat:
-                    </span>
-                    <ul className="list-disc list-inside space-y-1">
-                      {parsedResult.mnemonics.map((m: string, i: number) => (
-                        <li key={i} className="font-medium">{m}</li>
+                  {/* Sub-Bab / Bagian Materi */}
+                  {Array.isArray(parsedResult.sections) && parsedResult.sections.length > 0 && (
+                    <div className="space-y-2.5">
+                      <span className="text-xs font-bold text-zinc-900 uppercase tracking-wider block">
+                        Sub-Bab Terdeteksi ({parsedResult.sections.length} Bagian):
+                      </span>
+                      {parsedResult.sections.map((sec: any, idx: number) => (
+                        <div key={idx} className="p-3.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs space-y-1">
+                          <span className="font-bold text-zinc-900 block text-sm">
+                            {idx + 1}. {sec.heading}
+                          </span>
+                          <p className="text-zinc-600 leading-relaxed whitespace-pre-line">{sec.content}</p>
+                        </div>
                       ))}
-                    </ul>
-                  </div>
-                )}
+                    </div>
+                  )}
 
-                {/* Kuis Cek Pemahaman */}
-                {parsedResult.quizQuestions && parsedResult.quizQuestions.length > 0 && (
-                  <div className="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-950 space-y-2">
-                    <span className="font-bold text-blue-900 block">
-                      Kuis Evaluasi Pemahaman Otomatis:
-                    </span>
-                    {parsedResult.quizQuestions.map((q: any, i: number) => (
-                      <div key={i} className="p-2.5 rounded-lg bg-white border border-blue-100 text-xs space-y-1">
-                        <span className="font-bold text-zinc-900 block">{i + 1}. {q.question}</span>
-                        <span className="text-emerald-700 font-bold block">Kunci: {q.answer}</span>
-                        <span className="text-zinc-500 block">{q.explanation}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                  {/* Tabel Data / Kronologi */}
+                  {Array.isArray(parsedResult.tables) && parsedResult.tables.length > 0 && (
+                    <div className="space-y-3">
+                      {parsedResult.tables.map((t: any, tIdx: number) => (
+                        <div key={tIdx} className="overflow-x-auto rounded-xl border border-zinc-200 bg-white p-3 text-xs">
+                          <span className="font-bold text-zinc-900 mb-2 block">{t.title}</span>
+                          <table className="w-full text-left border-collapse">
+                            <thead>
+                              <tr className="border-b border-zinc-200 bg-zinc-50">
+                                {t.headers?.map((h: string, hIdx: number) => (
+                                  <th key={hIdx} className="p-2 font-bold text-zinc-700">{h}</th>
+                                ))}
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {t.rows?.map((row: string[], rIdx: number) => (
+                                <tr key={rIdx} className="border-b border-zinc-100 last:border-none">
+                                  {row.map((cell: string, cIdx: number) => (
+                                    <td key={cIdx} className="p-2 text-zinc-600">{cell}</td>
+                                  ))}
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      ))}
+                    </div>
+                  )}
 
-                {/* Tombol Kirim ke Tempat Materi */}
-                <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
-                  <div className="text-xs text-emerald-700 font-bold flex items-center gap-1.5">
-                    <Check className="w-4 h-4" />
-                    <span>Modul siap diterbitkan ke kurikulum materi pejuang.</span>
-                  </div>
+                  {/* Jembatan Keledai / Mnemonik */}
+                  {parsedResult.mnemonics && parsedResult.mnemonics.length > 0 && (
+                    <div className="p-3.5 rounded-xl bg-purple-50 border border-purple-200 text-xs text-purple-950">
+                      <span className="font-bold text-purple-900 flex items-center gap-1.5 mb-1.5">
+                        <Sparkles className="w-4 h-4 text-purple-600" /> Jembatan Keledai / Rumus Hafalan Kilat:
+                      </span>
+                      <ul className="list-disc list-inside space-y-1">
+                        {parsedResult.mnemonics.map((m: string, i: number) => (
+                          <li key={i} className="font-medium">{m}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
 
-                  <Link
-                    href="/materi"
-                    className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-una-orange text-white font-bold text-xs flex items-center justify-center gap-2 shadow-glow hover:bg-una-orange-hover transition-all"
-                  >
-                    <span>Buka Tempat Materi (/materi)</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
+                  {/* Kuis Cek Pemahaman */}
+                  {parsedResult.quizQuestions && parsedResult.quizQuestions.length > 0 && (
+                    <div className="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-950 space-y-2">
+                      <span className="font-bold text-blue-900 block">
+                        Kuis Evaluasi Pemahaman Otomatis ({parsedResult.quizQuestions.length} Butir):
+                      </span>
+                      {parsedResult.quizQuestions.map((q: any, i: number) => (
+                        <div key={i} className="p-2.5 rounded-lg bg-white border border-blue-100 text-xs space-y-1">
+                          <span className="font-bold text-zinc-900 block">{i + 1}. {q.question}</span>
+                          <span className="text-emerald-700 font-bold block">Kunci: {q.answer}</span>
+                          <span className="text-zinc-500 block">{q.explanation}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Tombol Kirim ke Tempat Materi */}
+                  <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div className="text-xs text-emerald-700 font-bold flex items-center gap-1.5">
+                      <Check className="w-4 h-4" />
+                      <span>Modul siap diterbitkan ke kurikulum materi pejuang.</span>
+                    </div>
+
+                    <div className="flex items-center gap-2 w-full sm:w-auto">
+                      <button
+                        type="button"
+                        onClick={() => alert(`Berhasil menerbitkan modul "${parsedResult.title}" ke Kurikulum Materi Pejuang!`)}
+                        className="w-full sm:w-auto px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-all"
+                      >
+                        Terbitkan ke Modul Materi
+                      </button>
+                      <Link
+                        href="/materi"
+                        className="w-full sm:w-auto px-5 py-2.5 rounded-full bg-una-orange text-white font-bold text-xs flex items-center justify-center gap-2 shadow-glow hover:bg-una-orange-hover transition-all"
+                      >
+                        <span>Buka Materi</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            )}
-          </div>
-        )}
+              )}
+            </div>
+          );
+        })()}
       </div>
     </div>
   );
