@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { TopBar } from "@/components/nav/TopBar";
 import { FloatingBottomDock } from "@/components/nav/FloatingBottomDock";
 import { DesktopSidebar } from "@/components/nav/DesktopSidebar";
@@ -18,7 +19,8 @@ import {
 } from "lucide-react";
 import { SubtestType } from "@/types/database";
 
-export default function AiTutorPage() {
+function AiTutorContent() {
+  const searchParams = useSearchParams();
   const [subtest, setSubtest] = useState<SubtestType>("TIU");
   const [questionText, setQuestionText] = useState("");
   const [additionalNotes, setAdditionalNotes] = useState("");
@@ -26,6 +28,17 @@ export default function AiTutorPage() {
   const [result, setResult] = useState<any | null>(null);
   const [activeTab, setActiveTab] = useState<"konsep" | "cepat" | "tkp">("cepat");
   const [savedToast, setSavedToast] = useState(false);
+
+  useEffect(() => {
+    const qParam = searchParams.get("q");
+    const subParam = searchParams.get("subtest");
+    if (qParam) {
+      setQuestionText(qParam);
+    }
+    if (subParam && ["TWK", "TIU", "TKP"].includes(subParam)) {
+      setSubtest(subParam as SubtestType);
+    }
+  }, [searchParams]);
 
   const handleSaveToBookmarks = () => {
     if (!result || !questionText.trim()) return;
@@ -460,5 +473,19 @@ export default function AiTutorPage() {
       <DesktopRightPanel />
       <FloatingBottomDock />
     </div>
+  );
+}
+
+export default function AiTutorPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-canvas flex items-center justify-center">
+          <div className="w-8 h-8 rounded-full border-2 border-una-orange border-t-transparent animate-spin" />
+        </div>
+      }
+    >
+      <AiTutorContent />
+    </Suspense>
   );
 }
