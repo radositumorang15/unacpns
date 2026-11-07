@@ -73,6 +73,22 @@ export default function AdminImporPage() {
     setFileSizeStr(formatBytes(file.size));
     setErrorMsg(null);
 
+    // Auto-detect subtest dari nama berkas
+    const lower = file.name.toLowerCase();
+    if (
+      lower.includes("tiu") ||
+      lower.includes("intelegens") ||
+      lower.includes("verbal") ||
+      lower.includes("numerik") ||
+      lower.includes("deret")
+    ) {
+      setSubtest("TIU");
+    } else if (lower.includes("tkp") || lower.includes("karakteristik")) {
+      setSubtest("TKP");
+    } else if (lower.includes("twk") || lower.includes("kebangsaan") || lower.includes("sejarah") || lower.includes("pancasila")) {
+      setSubtest("TWK");
+    }
+
     const reader = new FileReader();
     reader.onload = () => {
       setFileBase64(reader.result as string);
@@ -220,8 +236,8 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
 
     try {
       const title = parsedResult.title || fileName.replace(/\.pdf$/i, "").replace(/[-_]/g, " ");
-      const subtestType = (parsedResult.subtest || subtest || "TWK") as any;
-      const topicName = parsedResult.topic || "Materi Pembelajaran";
+      const subtestType = (parsedResult.subtest || subtest || "TIU") as any;
+      const topicName = parsedResult.topic || (subtestType === "TIU" ? "Tes Intelegensia Umum" : "Materi Pembelajaran");
 
       let existingCount = 0;
       let existingModules: any[] = [];
@@ -236,84 +252,146 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
       const moduleCode = `M${String(23 + existingCount).padStart(2, "0")}`;
       const moduleId = `mod-custom-${Date.now()}`;
 
+      // Default contextual berdasarkan subtest
+      const getDefaultMnemonic = (idx: number) => {
+        if (subtestType === "TIU") {
+          const tiuMnemonics = [
+            "🧠 SILOGISME: Jika ada kata 'sebagian/beberapa', maka kesimpulan MUTLAK berderajat 'sebagian'.",
+            "⚡ DERET LOMPAT: Pola angka bergelombang naik-turun menandakan deret ganda/bersilang.",
+            "🐟 MINA = Ikan, PEDAGOGI = Pengajaran (Kosakata serapan penting TIU Verbal).",
+          ];
+          return tiuMnemonics[idx % tiuMnemonics.length];
+        } else if (subtestType === "TKP") {
+          const tkpMnemonics = [
+            "🤝 INTEGRITAS: Utamakan kejujuran dan regulasi publik di atas kepentingan pribadi.",
+            "🌟 PELAYANAN: Berikan respons ramah, cepat, solutif, tanpa diskriminasi.",
+            "💡 TEKNOLOGI: Terbuka pada inovasi dan adaptasi sistem kerja digital.",
+          ];
+          return tkpMnemonics[idx % tkpMnemonics.length];
+        }
+        const twkMnemonics = [
+          "👑 KUTAI: Kudungga - Asmawarman - Mulawarman (KAMU yang utama di Kutai).",
+          "📜 UU 12/2011: UUD 45 → TAP MPR → UU/Perppu → PP → Perpres → Perda.",
+          "🚩 TIGA SERANGKAI: Tjipto, Ki Hajar, Danudirja (Indische Partij 1912).",
+        ];
+        return twkMnemonics[idx % twkMnemonics.length];
+      };
+
+      const getDefaultTrap = () => {
+        if (subtestType === "TIU") {
+          return "Waspada terhadap pilihan jawaban yang bermakna antonim (lawan kata) saat diminta sinonim, atau jebakan pola hitung semu.";
+        } else if (subtestType === "TKP") {
+          return "Hindari memilih opsi yang terkesan pasif, melempar tanggung jawab ke orang lain, atau bersikap kaku tanpa solusi.";
+        }
+        return "Hindari menghafal tahun tanpa memahami konteks sebab-akibat dan esensi nilai sejarah pergerakan.";
+      };
+
+      const getDefaultTip = () => {
+        if (subtestType === "TIU") {
+          return "Gunakan trik eliminasi 10 detik: eliminasi opsi dengan kelas kata berbeda atau nilai ekstrem yang tidak realistis.";
+        } else if (subtestType === "TKP") {
+          return "Pilihlah tindakan paling proaktif dan memberi dampak positif paling nyata bagi organisasi publik.";
+        }
+        return "Fokus pada nama regulasi, tokoh pahlawan/pergerakan, dan peran strategisnya bagi kedaulatan bangsa.";
+      };
+
+      const quizList =
+        Array.isArray(parsedResult.quizQuestions) && parsedResult.quizQuestions.length > 0
+          ? parsedResult.quizQuestions
+          : [
+              {
+                question:
+                  subtestType === "TIU"
+                    ? "MINA bermakna sama (sinonim) dengan kata ..."
+                    : "Tujuan utama penguasaan materi modul ini dalam ujian SKD CPNS adalah ...",
+                options:
+                  subtestType === "TIU"
+                    ? ["A. Lembah", "B. Terowongan", "C. Ikan", "D. Arab", "E. Madinah"]
+                    : ["A. Memahami konsep", "B. Menguasai kisi-kisi BKN", "C. Lolos passing grade", "D. Integritas kerja", "E. Semua benar"],
+                answer: subtestType === "TIU" ? "C" : "B",
+                explanation:
+                  subtestType === "TIU"
+                    ? "Mina bermakna ikan (misal: minapolitan, mina padi)."
+                    : "Berdasarkan pedoman kurikulum KepmenPAN-RB No. 321 Tahun 2024.",
+              },
+            ];
+
       const subtopics =
         Array.isArray(parsedResult.sections) && parsedResult.sections.length > 0
-          ? parsedResult.sections.map((sec: any, idx: number) => ({
-              sub_id: `${moduleCode}-${idx + 1}`,
-              module_id: moduleId,
-              title: sec.heading || `Bagian ${idx + 1}`,
-              badge: "pola_terbaru",
-              validated_on: "7 Nov 2026",
-              summary: (sec.content || "").slice(0, 160) + "...",
-              key_points: (sec.content || "")
-                .split("\n")
-                .map((line: string) => line.trim())
-                .filter((line: string) => line.length > 5)
-                .slice(0, 5),
-              mnemonic:
-                parsedResult.mnemonics?.[idx] ||
-                parsedResult.mnemonics?.[0] ||
-                "👑 KUTAI: Kudungga - Asmawarman - Mulawarman",
-              trap: "Hindari menghafal tahun tanpa memahami konteks sebab-akibat peristiwa sejarah.",
-              quick_tip: "Fokus pada nama prasasti, raja peninggalan, dan peran strategisnya.",
-              pancing_question: {
-                stem:
-                  parsedResult.quizQuestions?.[0]?.question ||
-                  "Apa peninggalan sejarah penting dari kerajaan ini?",
-                options: (
-                  parsedResult.quizQuestions?.[0]?.options || [
-                    "A. Prasasti Kebon Kopi",
-                    "B. Prasasti Tugu",
-                    "C. Prasasti Ciaruteun",
-                    "D. Prasasti Cidanghiyang",
-                    "E. Prasasti Muara Cianten",
-                  ]
-                ).map((optText: string) => {
-                  const key = optText.charAt(0);
-                  return {
-                    key,
-                    text: optText.replace(/^[A-E]\.\s*/, ""),
-                    score: key === (parsedResult.quizQuestions?.[0]?.answer || "B") ? 5 : 0,
-                    why: "Berdasarkan catatan peninggalan sejarah resmi BKN.",
-                  };
-                }),
-                answer: parsedResult.quizQuestions?.[0]?.answer || "B",
-                teaser_explanation:
-                  parsedResult.quizQuestions?.[0]?.explanation ||
-                  "Prasasti peninggalan sejarah membuktikan peradaban kuno Nusantara.",
-              },
-              quiz_questions: (parsedResult.quizQuestions || []).map((q: any, qIdx: number) => ({
-                id: `q-custom-${idx}-${qIdx}`,
-                difficulty: "sedang",
-                stem: q.question,
-                options: (q.options || []).map((optText: string) => {
-                  const key = optText.charAt(0);
-                  return {
-                    key,
-                    text: optText.replace(/^[A-E]\.\s*/, ""),
-                    score: key === q.answer ? 5 : 0,
-                    why: q.explanation,
-                  };
-                }),
-                answer: q.answer || "B",
-                explanation: q.explanation || "",
-                shortcut: "Eliminasi opsi yang tidak relevan dengan fakta sejarah.",
-              })),
-            }))
+          ? parsedResult.sections.map((sec: any, idx: number) => {
+              const qForSubtopic = quizList[idx % quizList.length];
+              const pancingOpts = (
+                qForSubtopic.options || [
+                  "A. Pilihan A",
+                  "B. Pilihan B",
+                  "C. Pilihan C",
+                  "D. Pilihan D",
+                  "E. Pilihan E",
+                ]
+              ).map((optText: string) => {
+                const key = optText.charAt(0);
+                return {
+                  key,
+                  text: optText.replace(/^[A-E]\.\s*/, ""),
+                  score: key === (qForSubtopic.answer || "C") ? 5 : 0,
+                  why: qForSubtopic.explanation || "Berdasarkan materi kurikulum resmi.",
+                };
+              });
+
+              return {
+                sub_id: `${moduleCode}-${idx + 1}`,
+                module_id: moduleId,
+                title: sec.heading || `Bagian ${idx + 1}`,
+                badge: "pola_terbaru" as const,
+                validated_on: "7 Nov 2026",
+                summary: sec.content || sec.heading || "Ringkasan modul materi pembelajaran.",
+                key_points: (sec.content || "")
+                  .split("\n")
+                  .map((line: string) => line.trim())
+                  .filter((line: string) => line.length > 5)
+                  .slice(0, 6),
+                mnemonic: parsedResult.mnemonics?.[idx] || getDefaultMnemonic(idx),
+                trap: getDefaultTrap(),
+                quick_tip: getDefaultTip(),
+                pancing_question: {
+                  stem: qForSubtopic.question || "Apa konsep esensial dari bagian materi ini?",
+                  options: pancingOpts,
+                  answer: qForSubtopic.answer || "C",
+                  teaser_explanation: qForSubtopic.explanation || "Pembahasan terverifikasi sesuai materi BKN.",
+                },
+                quiz_questions: quizList.map((q: any, qIdx: number) => ({
+                  id: `q-custom-${idx}-${qIdx}`,
+                  difficulty: "sedang" as const,
+                  stem: q.question,
+                  options: (q.options || []).map((optText: string) => {
+                    const key = optText.charAt(0);
+                    return {
+                      key,
+                      text: optText.replace(/^[A-E]\.\s*/, ""),
+                      score: key === q.answer ? 5 : 0,
+                      why: q.explanation,
+                    };
+                  }),
+                  answer: q.answer || "C",
+                  explanation: q.explanation || "",
+                  shortcut: getDefaultTip(),
+                })),
+              };
+            })
           : [
               {
                 sub_id: `${moduleCode}-1`,
                 module_id: moduleId,
                 title: "Ringkasan Materi Pokok",
-                summary: (parsedResult.overview || "").slice(0, 160),
-                key_points: ["Pahami pokok bahasan utama", "Cermati fakta dan regulasi"],
-                trap: "Jangan tergesa-gesa menjawab tanpa membaca opsi secara tuntas.",
-                quick_tip: "Gunakan trik eliminasi 10 detik.",
+                summary: parsedResult.overview || "Ringkasan modul materi pokok.",
+                key_points: ["Pahami pokok bahasan utama", "Cermati fakta dan regulasi", "Terapkan trik cepat"],
+                trap: getDefaultTrap(),
+                quick_tip: getDefaultTip(),
                 pancing_question: {
-                  stem: "Pertanyaan pemantik materi",
+                  stem: "Pertanyaan pemantik pemahaman materi",
                   options: [{ key: "A", text: "Pilihan A" }, { key: "B", text: "Pilihan B" }],
                   answer: "A",
-                  teaser_explanation: "Penjelasan pemantik",
+                  teaser_explanation: "Penjelasan pemantik sesuai kisi-kisi resmi.",
                 },
                 quiz_questions: [],
               },
@@ -328,7 +406,7 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
         tags: [subtestType, topicName, "Impor AI Resmi"],
         estimated_minutes: 45,
         is_free: true,
-        question_count: parsedResult.quizQuestions?.length || 3,
+        question_count: quizList.length,
         subtopics,
       };
 
@@ -363,19 +441,83 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
   };
 
   // Simpan Soal ke Bank Soal
-  const handleSaveQuestionsToBank = () => {
+  const handleSaveQuestionsToBank = async () => {
     if (!parsedResult || !Array.isArray(parsedResult.questions)) return;
 
     try {
+      const qSubtest = parsedResult.subtest || subtest || "TIU";
+      const questionsToSave = parsedResult.questions.map((q: any, idx: number) => {
+        let opsi_a = q.opsi_a;
+        let opsi_b = q.opsi_b;
+        let opsi_c = q.opsi_c;
+        let opsi_d = q.opsi_d;
+        let opsi_e = q.opsi_e;
+        let skor_a = q.skor_a ?? (q.key === "A" ? 5 : 0);
+        let skor_b = q.skor_b ?? (q.key === "B" ? 5 : 0);
+        let skor_c = q.skor_c ?? (q.key === "C" ? 5 : 0);
+        let skor_d = q.skor_d ?? (q.key === "D" ? 5 : 0);
+        let skor_e = q.skor_e ?? (q.key === "E" ? 5 : 0);
+
+        if (Array.isArray(q.options)) {
+          for (const opt of q.options) {
+            const l = opt.label?.toUpperCase();
+            if (l === "A") { opsi_a = opt.text; if (opt.weight !== undefined) skor_a = opt.weight; }
+            if (l === "B") { opsi_b = opt.text; if (opt.weight !== undefined) skor_b = opt.weight; }
+            if (l === "C") { opsi_c = opt.text; if (opt.weight !== undefined) skor_c = opt.weight; }
+            if (l === "D") { opsi_d = opt.text; if (opt.weight !== undefined) skor_d = opt.weight; }
+            if (l === "E") { opsi_e = opt.text; if (opt.weight !== undefined) skor_e = opt.weight; }
+          }
+        }
+
+        return {
+          id: `custom-q-${Date.now()}-${idx}`,
+          number: q.number || idx + 1,
+          kategori: (q.subtest || q.kategori || qSubtest).toUpperCase(),
+          subkategori: q.topic || q.subkategori || "TIU Impor",
+          pertanyaan: q.question || q.pertanyaan || "",
+          kunci: q.key || q.kunci || "A",
+          pembahasan: q.explanation || q.pembahasan || "",
+          opsi_a: opsi_a || "Opsi A",
+          opsi_b: opsi_b || "Opsi B",
+          opsi_c: opsi_c || "Opsi C",
+          opsi_d: opsi_d || "Opsi D",
+          opsi_e: opsi_e || "Opsi E",
+          skor_a,
+          skor_b,
+          skor_c,
+          skor_d,
+          skor_e,
+          options: q.options,
+          question: q.question || q.pertanyaan,
+          key: q.key || q.kunci,
+          explanation: q.explanation || q.pembahasan,
+          subtest: (q.subtest || q.kategori || qSubtest).toUpperCase(),
+          topic: q.topic || q.subkategori || "TIU Impor",
+          isCustom: true,
+        };
+      });
+
+      // 1. Simpan ke LocalStorage
       const raw = localStorage.getItem("unacpns_custom_questions");
       const existing = raw ? JSON.parse(raw) : [];
-      const updated = [...parsedResult.questions, ...existing];
+      const updated = [...questionsToSave, ...existing];
       localStorage.setItem("unacpns_custom_questions", JSON.stringify(updated));
+
+      // 2. Simpan permanen ke API Server
+      try {
+        await fetch("/api/admin/questions/custom", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(questionsToSave),
+        });
+      } catch (apiErr) {
+        console.warn("Gagal simpan ke API server questions:", apiErr);
+      }
 
       setToast({
         type: "success",
         title: "Soal Berhasil Disimpan!",
-        message: `${parsedResult.questions.length} butir soal pilihan ganda telah disimpan ke Bank Soal SKD (${parsedResult.subtest || subtest}).`,
+        message: `${questionsToSave.length} butir soal pilihan ganda telah disimpan ke Bank Soal SKD (${qSubtest}) dan siap diakses di menu Kelola Soal.`,
         actionText: "Buka Bank Soal (/admin/soal) →",
         actionHref: "/admin/soal",
       });

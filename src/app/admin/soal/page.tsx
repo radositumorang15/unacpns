@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import {
   FileText,
@@ -15,6 +15,7 @@ import {
   Check,
   ChevronDown,
   Layers,
+  Sparkles,
 } from "lucide-react";
 import { SubtestType } from "@/types/database";
 import raw110 from "@/data/package_110_questions.json";
@@ -24,6 +25,116 @@ export default function AdminSoalPage() {
   const [subtestFilter, setSubtestFilter] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [expandedId, setExpandedId] = useState<number | null>(null);
+  const [customQuestions, setCustomQuestions] = useState<any[]>([]);
+
+  // Sinkronkan soal kustom dari LocalStorage dan API Server
+  useEffect(() => {
+    // 1. Ambil dari LocalStorage untuk pemuatan instan
+    try {
+      const raw = localStorage.getItem("unacpns_custom_questions");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setCustomQuestions(parsed);
+        }
+      }
+    } catch (e) {
+      console.warn("Gagal membaca unacpns_custom_questions dari local:", e);
+    }
+
+    // 2. Sinkronkan dengan API Server custom questions
+    fetch("/api/admin/questions/custom")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.questions && Array.isArray(data.questions)) {
+          setCustomQuestions((prev) => {
+            const existingTexts = new Set(prev.map((q) => (q.pertanyaan || q.question || "").trim().toLowerCase()));
+            const newQuestions = data.questions.filter(
+              (q: any) => !existingTexts.has((q.pertanyaan || q.question || "").trim().toLowerCase())
+            );
+            const combined = [...newQuestions, ...prev];
+            try {
+              localStorage.setItem("unacpns_custom_questions", JSON.stringify(combined));
+            } catch {}
+            return combined;
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  // Normalisasi dan gabungkan soal Paket 110 + Soal Kustom Impor AI
+  const allQuestions = useMemo(() => {
+    const rawList = (raw110 as any[]).map((q) => ({
+      ...q,
+      isCustom: false,
+    }));
+
+    const rawTexts = new Set(rawList.map((q) => (q.pertanyaan || "").trim().toLowerCase()));
+
+    const normalizedCustom = customQuestions
+      .filter((q) => !rawTexts.has((q.pertanyaan || q.question || "").trim().toLowerCase()))
+      .map((q, idx) => {
+        let opsi_a = q.opsi_a;
+        let opsi_b = q.opsi_b;
+        let opsi_c = q.opsi_c;
+        let opsi_d = q.opsi_d;
+        let opsi_e = q.opsi_e;
+        let skor_a = q.skor_a ?? (q.kunci === "A" || q.key === "A" ? 5 : 0);
+        let skor_b = q.skor_b ?? (q.kunci === "B" || q.key === "B" ? 5 : 0);
+        let skor_c = q.skor_c ?? (q.kunci === "C" || q.key === "C" ? 5 : 0);
+        let skor_d = q.skor_d ?? (q.kunci === "D" || q.key === "D" ? 5 : 0);
+        let skor_e = q.skor_e ?? (q.kunci === "E" || q.key === "E" ? 5 : 0);
+
+        if (Array.isArray(q.options)) {
+          for (const opt of q.options) {
+            const l = opt.label?.toUpperCase();
+            if (l === "A") { opsi_a = opt.text; if (opt.weight !== undefined) skor_a = opt.weight; }
+            if (l === "B") { opsi_b = opt.text; if (opt.weight !== undefined) skor_b = opt.weight; }
+            if (l === "C") { opsi_c = opt.text; if (opt.weight !== undefined) skor_c = opt.weight; }
+            if (l === "D") { opsi_d = opt.text; if (opt.weight !== undefined) skor_d = opt.weight; }
+            if (l === "E") { opsi_e = opt.text; if (opt.weight !== undefined) skor_e = opt.weight; }
+          }
+        }
+
+        return {
+          id: q.id || `custom-${idx}`,
+          number: q.number || rawList.length + idx + 1,
+          kategori: (q.kategori || q.subtest || "TIU").toUpperCase(),
+          subkategori: q.subkategori || q.topic || "Impor PDF",
+          pertanyaan: q.pertanyaan || q.question || "",
+          opsi_a: opsi_a || "Opsi A",
+          opsi_b: opsi_b || "Opsi B",
+          opsi_c: opsi_c || "Opsi C",
+          opsi_d: opsi_d || "Opsi D",
+          opsi_e: opsi_e || "Opsi E",
+          skor_a,
+          skor_b,
+          skor_c,
+          skor_d,
+          skor_e,
+          kunci: q.kunci || q.key || "A",
+          pembahasan: q.pembahasan || q.explanation || "",
+          isCustom: true,
+        };
+      });
+
+    return [...normalizedCustom, ...rawList];
+  }, [customQuestions]);
+
+  // Hitung jumlah subtes secara dinamis
+  const counts = useMemo(() => {
+    let twk = 0;
+    let tiu = 0;
+    let tkp = 0;
+    allQuestions.forEach((q) => {
+      const k = (q.kategori || "").toUpperCase();
+      if (k === "TWK") twk++;
+      else if (k === "TIU") tiu++;
+      else if (k === "TKP") tkp++;
+    });
+    return { twk, tiu, tkp, total: allQuestions.length };
+  }, [allQuestions]);
 
   // Form State untuk Input Manual
   const [subtest, setSubtest] = useState<SubtestType>("TWK");
@@ -47,7 +158,7 @@ export default function AdminSoalPage() {
 
   // Filter Soal di Bank Soal
   const filteredQuestions = useMemo(() => {
-    return (raw110 as any[]).filter((q) => {
+    return allQuestions.filter((q) => {
       if (subtestFilter !== "ALL" && q.kategori !== subtestFilter) return false;
       if (searchQuery.trim()) {
         const query = searchQuery.toLowerCase();
@@ -57,7 +168,7 @@ export default function AdminSoalPage() {
       }
       return true;
     });
-  }, [subtestFilter, searchQuery]);
+  }, [allQuestions, subtestFilter, searchQuery]);
 
   // Ubah Kunci TWK / TIU (1 Kunci = 5, lainnya = 0)
   const handleSelectKeySingle = (index: number) => {
@@ -139,7 +250,7 @@ export default function AdminSoalPage() {
                 : "text-zinc-600 hover:text-zinc-900"
             }`}
           >
-            📋 Bank Soal ({raw110.length})
+            📋 Bank Soal ({counts.total})
           </button>
           <button
             onClick={() => setActiveTab("input")}
@@ -175,10 +286,10 @@ export default function AdminSoalPage() {
             {/* Subtest Filter Buttons */}
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
               {[
-                { label: "Semua Subtes", val: "ALL" },
-                { label: "TWK (30)", val: "TWK" },
-                { label: "TIU (35)", val: "TIU" },
-                { label: "TKP (45)", val: "TKP" },
+                { label: `Semua Subtes (${counts.total})`, val: "ALL" },
+                { label: `TWK (${counts.twk})`, val: "TWK" },
+                { label: `TIU (${counts.tiu})`, val: "TIU" },
+                { label: `TKP (${counts.tkp})`, val: "TKP" },
               ].map((pill) => (
                 <button
                   key={pill.val}
@@ -223,6 +334,12 @@ export default function AdminSoalPage() {
                       >
                         {q.kategori} · {q.subkategori}
                       </span>
+                      {q.isCustom && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 flex items-center gap-1">
+                          <Sparkles className="w-3 h-3 text-amber-600" />
+                          <span>Hasil Impor</span>
+                        </span>
+                      )}
                     </div>
 
                     <div className="flex items-center gap-2">

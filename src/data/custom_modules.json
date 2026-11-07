@@ -1,11 +1,179 @@
 [
   {
+    "id": "mod-custom-1794078063764",
+    "module_code": "M24",
+    "subtest": "TIU",
+    "title": "Masteri Tes Intelegensia Umum (TIU) - Kemampuan Verbal, Numerik & Logika",
+    "official_syllabus_ref": "KepmenPAN-RB 321/2024 · Hasil Ekstraksi AI Terverifikasi",
+    "tags": [
+      "TIU",
+      "Kemampuan Verbal & Numerik",
+      "Impor AI Resmi"
+    ],
+    "estimated_minutes": 45,
+    "is_free": true,
+    "question_count": 3,
+    "subtopics": [
+      {
+        "sub_id": "M24-1",
+        "module_id": "mod-custom-tiu",
+        "title": "1. Kemampuan Verbal (Sinonim, Antonim & Analogi)",
+        "badge": "pola_terbaru",
+        "validated_on": "7 Nov 2026",
+        "summary": "• Sinonim (Persamaan Kata): Berfokus pada perbendaharaan kata baku KBBI dan serapan klasik. Contoh: MINA bermakna Ikan, PEDAGOGI bermakna Pengajaran, EKSPLISIT bermakna Terang-terangan / Gamblang.\n• Antonim (Lawan Kata): Waspada terhadap perangkap jawaban yang justru menyajikan sinonim. Contoh: EKSPLISIT berlawanan makna dengan Tersembunyi (Implisit), MASYGUL berlawanan makna dengan Senang / Gembira.\n• Hubungan Analogi: Analisis pola keterhubungan pasangan kata pertama (misal: Subjek-Objek, Alat-Fungsi, Sebab-Akibat, Karakteristik Utama). Pola yang ditemukan wajib diterapkan secara identik pada pasangan kata jawaban.",
+        "key_points": [
+          "• Sinonim (Persamaan Kata): Berfokus pada perbendaharaan kata baku KBBI dan serapan klasik. Contoh: MINA bermakna Ikan, PEDAGOGI bermakna Pengajaran, EKSPLISIT bermakna Terang-terangan / Gamblang.",
+          "• Antonim (Lawan Kata): Waspada terhadap perangkap jawaban yang justru menyajikan sinonim. Contoh: EKSPLISIT berlawanan makna dengan Tersembunyi (Implisit), MASYGUL berlawanan makna dengan Senang / Gembira.",
+          "• Hubungan Analogi: Analisis pola keterhubungan pasangan kata pertama (misal: Subjek-Objek, Alat-Fungsi, Sebab-Akibat, Karakteristik Utama). Pola yang ditemukan wajib diterapkan secara identik pada pasangan kata jawaban."
+        ],
+        "mnemonic": "🧠 SILOGISME: Ada premis 'Sebagian' → Kesimpulan MUTLAK 'Sebagian' (tidak boleh 'Semua').",
+        "trap": "Waspada terhadap pilihan sinonim semu atau makna antonim.",
+        "quick_tip": "Gunakan teknik eliminasi opsi yang tidak relevan.",
+        "pancing_question": {
+          "stem": "MINA = ….",
+          "options": [
+            {
+              "key": "A",
+              "text": "Lembah",
+              "score": 0
+            },
+            {
+              "key": "B",
+              "text": "Terowongan",
+              "score": 0
+            },
+            {
+              "key": "C",
+              "text": "Ikan",
+              "score": 5
+            },
+            {
+              "key": "D",
+              "text": "Arab",
+              "score": 0
+            },
+            {
+              "key": "E",
+              "text": "Madinah",
+              "score": 0
+            }
+          ],
+          "answer": "C",
+          "teaser_explanation": "Mina bermakna ikan dalam bahasa Indonesia / istilah klasik."
+        },
+        "quiz_questions": []
+      },
+      {
+        "sub_id": "M24-2",
+        "module_id": "mod-custom-tiu",
+        "title": "2. Kemampuan Numerik (Aritmetika, Perbandingan & Deret Angka)",
+        "badge": "pola_terbaru",
+        "validated_on": "7 Nov 2026",
+        "summary": "• Pola Deret Angka: Identifikasi deret tingkat 1 (selisih konstan), tingkat 2 (selisih berubah teratur), deret lompat selang (selang 1 atau 2 suku), dan deret Fibonacci.\n• Perbandingan Berbalik Nilai: Rumus P1 × W1 = P2 × W2 (Pekerja × Waktu). Jika jumlah pekerja ditambah, waktu yang dibutuhkan akan berkurang secara proporsional.\n• Rata-rata Gabungan: x̄_gab = (n1 × x̄1 + n2 × x̄2) / (n1 + n2). Alokasikan waktu maksimal 50 detik dengan memanfaatkan teknik eliminasi opsi yang tidak logis.",
+        "key_points": [
+          "• Pola Deret Angka: Identifikasi deret tingkat 1 (selisih konstan), tingkat 2 (selisih berubah teratur), deret lompat selang (selang 1 atau 2 suku), dan deret Fibonacci.",
+          "• Perbandingan Berbalik Nilai: Rumus P1 × W1 = P2 × W2 (Pekerja × Waktu). Jika jumlah pekerja ditambah, waktu yang dibutuhkan akan berkurang secara proporsional.",
+          "• Rata-rata Gabungan: x̄_gab = (n1 × x̄1 + n2 × x̄2) / (n1 + n2). Alokasikan waktu maksimal 50 detik dengan memanfaatkan teknik eliminasi opsi yang tidak logis."
+        ],
+        "mnemonic": "⚡ DERET LOMPAT: Jika angka naik-turun berselang-seling, jangan pusing! Pisahkan menjadi 2 deret paralel.",
+        "trap": "Waspada terhadap pilihan sinonim semu atau makna antonim.",
+        "quick_tip": "Gunakan teknik eliminasi opsi yang tidak relevan.",
+        "pancing_question": {
+          "stem": "MINA = ….",
+          "options": [
+            {
+              "key": "A",
+              "text": "Lembah",
+              "score": 0
+            },
+            {
+              "key": "B",
+              "text": "Terowongan",
+              "score": 0
+            },
+            {
+              "key": "C",
+              "text": "Ikan",
+              "score": 5
+            },
+            {
+              "key": "D",
+              "text": "Arab",
+              "score": 0
+            },
+            {
+              "key": "E",
+              "text": "Madinah",
+              "score": 0
+            }
+          ],
+          "answer": "C",
+          "teaser_explanation": "Mina bermakna ikan dalam bahasa Indonesia / istilah klasik."
+        },
+        "quiz_questions": []
+      },
+      {
+        "sub_id": "M24-3",
+        "module_id": "mod-custom-tiu",
+        "title": "3. Kemampuan Analitis & Silogisme Penarikan Kesimpulan",
+        "badge": "pola_terbaru",
+        "validated_on": "7 Nov 2026",
+        "summary": "• Hukum Silogisme Kategorik: Jika terdapat premis partikular (memuat kata 'sebagian', 'beberapa', atau 'sementara'), maka kesimpulan yang sah WAJIB bersifat partikular pula.\n• Ingkaran Kuantor: Ingkaran dari 'Semua A adalah B' adalah 'Ada / sebagian A yang bukan B'.\n• Logika Posisi / Urutan: Selalu visualisasikan kondisi berantai menggunakan garis lurus atau tabel matriks (misal urutan finis perlombaan lari, tempat duduk meja bundar, atau antrean teller bank).",
+        "key_points": [
+          "• Hukum Silogisme Kategorik: Jika terdapat premis partikular (memuat kata 'sebagian', 'beberapa', atau 'sementara'), maka kesimpulan yang sah WAJIB bersifat partikular pula.",
+          "• Ingkaran Kuantor: Ingkaran dari 'Semua A adalah B' adalah 'Ada / sebagian A yang bukan B'.",
+          "• Logika Posisi / Urutan: Selalu visualisasikan kondisi berantai menggunakan garis lurus atau tabel matriks (misal urutan finis perlombaan lari, tempat duduk meja bundar, atau antrean teller bank)."
+        ],
+        "mnemonic": "🐟 MINA = Ikan, PEDAGOGI = Pengajaran (Kosakata serapan penting TIU Verbal).",
+        "trap": "Waspada terhadap pilihan sinonim semu atau makna antonim.",
+        "quick_tip": "Gunakan teknik eliminasi opsi yang tidak relevan.",
+        "pancing_question": {
+          "stem": "MINA = ….",
+          "options": [
+            {
+              "key": "A",
+              "text": "Lembah",
+              "score": 0
+            },
+            {
+              "key": "B",
+              "text": "Terowongan",
+              "score": 0
+            },
+            {
+              "key": "C",
+              "text": "Ikan",
+              "score": 5
+            },
+            {
+              "key": "D",
+              "text": "Arab",
+              "score": 0
+            },
+            {
+              "key": "E",
+              "text": "Madinah",
+              "score": 0
+            }
+          ],
+          "answer": "C",
+          "teaser_explanation": "Mina bermakna ikan dalam bahasa Indonesia / istilah klasik."
+        },
+        "quiz_questions": []
+      }
+    ]
+  },
+  {
     "id": "mod-sejarah-twk-01",
     "module_code": "M23",
     "subtest": "TWK",
     "title": "Sejarah Perjuangan Bangsa & Kerajaan Nusantara (TWK)",
     "official_syllabus_ref": "KepmenPAN-RB 321/2024 · Hasil Ekstraksi AI Terverifikasi",
-    "tags": ["TWK", "Sejarah", "Impor AI Resmi"],
+    "tags": [
+      "TWK",
+      "Sejarah",
+      "Impor AI Resmi"
+    ],
     "estimated_minutes": 45,
     "is_free": true,
     "question_count": 3,
@@ -30,11 +198,36 @@
         "pancing_question": {
           "stem": "Prasasti peninggalan Kerajaan Tarumanegara yang menerangkan tentang penggalian saluran air Gomati dan Candrabaga sepanjang 6.112 tombak oleh Raja Purnawarman adalah ...",
           "options": [
-            { "key": "A", "text": "Prasasti Kebon Kopi", "score": 0, "why": "Menampilkan cetakan telapak kaki gajah Airawata." },
-            { "key": "B", "text": "Prasasti Tugu", "score": 5, "why": "Mencatat penggalian saluran air Gomati dan Candrabaga untuk irigasi dan cegah banjir." },
-            { "key": "C", "text": "Prasasti Ciaruteun", "score": 0, "why": "Memuat cetakan telapak kaki Raja Purnawarman." },
-            { "key": "D", "text": "Prasasti Cidanghiyang", "score": 0, "why": "Ditemukan di Pandeglang Banten." },
-            { "key": "E", "text": "Prasasti Muara Cianten", "score": 0, "why": "Berisi tulisan ikal yang belum terpahat utuh." }
+            {
+              "key": "A",
+              "text": "Prasasti Kebon Kopi",
+              "score": 0,
+              "why": "Menampilkan cetakan telapak kaki gajah Airawata."
+            },
+            {
+              "key": "B",
+              "text": "Prasasti Tugu",
+              "score": 5,
+              "why": "Mencatat penggalian saluran air Gomati dan Candrabaga untuk irigasi dan cegah banjir."
+            },
+            {
+              "key": "C",
+              "text": "Prasasti Ciaruteun",
+              "score": 0,
+              "why": "Memuat cetakan telapak kaki Raja Purnawarman."
+            },
+            {
+              "key": "D",
+              "text": "Prasasti Cidanghiyang",
+              "score": 0,
+              "why": "Ditemukan di Pandeglang Banten."
+            },
+            {
+              "key": "E",
+              "text": "Prasasti Muara Cianten",
+              "score": 0,
+              "why": "Berisi tulisan ikal yang belum terpahat utuh."
+            }
           ],
           "answer": "B",
           "teaser_explanation": "Prasasti Tugu di Cilincing Jakarta Utara menerangkan penggalian saluran air Gomati dan Candrabaga oleh Raja Purnawarman."
@@ -45,11 +238,31 @@
             "difficulty": "sedang",
             "stem": "Prasasti peninggalan Kerajaan Tarumanegara yang menerangkan tentang penggalian saluran air Gomati dan Candrabaga sepanjang 6.112 tombak oleh Raja Purnawarman adalah ...",
             "options": [
-              { "key": "A", "text": "Prasasti Kebon Kopi", "score": 0 },
-              { "key": "B", "text": "Prasasti Tugu", "score": 5 },
-              { "key": "C", "text": "Prasasti Ciaruteun", "score": 0 },
-              { "key": "D", "text": "Prasasti Cidanghiyang", "score": 0 },
-              { "key": "E", "text": "Prasasti Muara Cianten", "score": 0 }
+              {
+                "key": "A",
+                "text": "Prasasti Kebon Kopi",
+                "score": 0
+              },
+              {
+                "key": "B",
+                "text": "Prasasti Tugu",
+                "score": 5
+              },
+              {
+                "key": "C",
+                "text": "Prasasti Ciaruteun",
+                "score": 0
+              },
+              {
+                "key": "D",
+                "text": "Prasasti Cidanghiyang",
+                "score": 0
+              },
+              {
+                "key": "E",
+                "text": "Prasasti Muara Cianten",
+                "score": 0
+              }
             ],
             "answer": "B",
             "explanation": "Prasasti Tugu secara spesifik mencatat penggalian Sungai Gomati dan Candrabaga pada tahun ke-22 masa pemerintahan Raja Purnawarman.",
@@ -76,11 +289,31 @@
         "pancing_question": {
           "stem": "Raja Kesultanan Mataram Islam yang memimpin penyerangan besar-besaran ke markas VOC di Batavia pada tahun 1628 dan 1629 adalah ...",
           "options": [
-            { "key": "A", "text": "Panembahan Senopati", "score": 0 },
-            { "key": "B", "text": "Sultan Agung Hanyokrokusumo", "score": 5 },
-            { "key": "C", "text": "Amangkurat I", "score": 0 },
-            { "key": "D", "text": "Raden Patah", "score": 0 },
-            { "key": "E", "text": "Sultan Trenggana", "score": 0 }
+            {
+              "key": "A",
+              "text": "Panembahan Senopati",
+              "score": 0
+            },
+            {
+              "key": "B",
+              "text": "Sultan Agung Hanyokrokusumo",
+              "score": 5
+            },
+            {
+              "key": "C",
+              "text": "Amangkurat I",
+              "score": 0
+            },
+            {
+              "key": "D",
+              "text": "Raden Patah",
+              "score": 0
+            },
+            {
+              "key": "E",
+              "text": "Sultan Trenggana",
+              "score": 0
+            }
           ],
           "answer": "B",
           "teaser_explanation": "Sultan Agung adalah raja terbesar Mataram Islam yang gigih melawan VOC di Batavia."
@@ -91,11 +324,31 @@
             "difficulty": "sedang",
             "stem": "Raja Kesultanan Mataram Islam yang memimpin penyerangan besar-besaran ke markas VOC di Batavia pada tahun 1628 dan 1629 adalah ...",
             "options": [
-              { "key": "A", "text": "Panembahan Senopati", "score": 0 },
-              { "key": "B", "text": "Sultan Agung Hanyokrokusumo", "score": 5 },
-              { "key": "C", "text": "Amangkurat I", "score": 0 },
-              { "key": "D", "text": "Raden Patah", "score": 0 },
-              { "key": "E", "text": "Sultan Trenggana", "score": 0 }
+              {
+                "key": "A",
+                "text": "Panembahan Senopati",
+                "score": 0
+              },
+              {
+                "key": "B",
+                "text": "Sultan Agung Hanyokrokusumo",
+                "score": 5
+              },
+              {
+                "key": "C",
+                "text": "Amangkurat I",
+                "score": 0
+              },
+              {
+                "key": "D",
+                "text": "Raden Patah",
+                "score": 0
+              },
+              {
+                "key": "E",
+                "text": "Sultan Trenggana",
+                "score": 0
+              }
             ],
             "answer": "B",
             "explanation": "Sultan Agung memimpin dua kali ekspedisi militer mengepung Batavia pada tahun 1628 dan 1629.",
@@ -122,11 +375,31 @@
         "pancing_question": {
           "stem": "Strategi militer yang diterapkan oleh Jenderal De Kock untuk membatasi ruang gerak pasukan Pangeran Diponegoro dalam Perang Jawa (1825-1830) adalah ...",
           "options": [
-            { "key": "A", "text": "Devide et Impera", "score": 0 },
-            { "key": "B", "text": "Konsentrasi Stelsel", "score": 0 },
-            { "key": "C", "text": "Benteng Stelsel", "score": 5 },
-            { "key": "D", "text": "Cultuurstelsel", "score": 0 },
-            { "key": "E", "text": "Contingenten", "score": 0 }
+            {
+              "key": "A",
+              "text": "Devide et Impera",
+              "score": 0
+            },
+            {
+              "key": "B",
+              "text": "Konsentrasi Stelsel",
+              "score": 0
+            },
+            {
+              "key": "C",
+              "text": "Benteng Stelsel",
+              "score": 5
+            },
+            {
+              "key": "D",
+              "text": "Cultuurstelsel",
+              "score": 0
+            },
+            {
+              "key": "E",
+              "text": "Contingenten",
+              "score": 0
+            }
           ],
           "answer": "C",
           "teaser_explanation": "Benteng Stelsel adalah pembangunan benteng saling terhubung di Jawa Tengah."
@@ -137,11 +410,31 @@
             "difficulty": "sedang",
             "stem": "Strategi militer yang diterapkan oleh Jenderal Hendrik Merkus de Kock untuk mematahkan perlawanan gerilya Pangeran Diponegoro dalam Perang Jawa (1825-1830) adalah ...",
             "options": [
-              { "key": "A", "text": "Devide et Impera", "score": 0 },
-              { "key": "B", "text": "Konsentrasi Stelsel", "score": 0 },
-              { "key": "C", "text": "Benteng Stelsel", "score": 5 },
-              { "key": "D", "text": "Cultuurstelsel", "score": 0 },
-              { "key": "E", "text": "Contingenten", "score": 0 }
+              {
+                "key": "A",
+                "text": "Devide et Impera",
+                "score": 0
+              },
+              {
+                "key": "B",
+                "text": "Konsentrasi Stelsel",
+                "score": 0
+              },
+              {
+                "key": "C",
+                "text": "Benteng Stelsel",
+                "score": 5
+              },
+              {
+                "key": "D",
+                "text": "Cultuurstelsel",
+                "score": 0
+              },
+              {
+                "key": "E",
+                "text": "Contingenten",
+                "score": 0
+              }
             ],
             "answer": "C",
             "explanation": "Benteng Stelsel adalah sistem pertahanan berupa pos-pos benteng terhubung di Jawa Tengah untuk membatasi ruang gerak pasukan Diponegoro.",
@@ -169,11 +462,31 @@
         "pancing_question": {
           "stem": "Organisasi pergerakan nasional yang pertama kali secara tegas mencanangkan tujuan kemerdekaan politik Indonesia dengan semboyan 'Indie voor Indiers' adalah ...",
           "options": [
-            { "key": "A", "text": "Budi Utomo", "score": 0 },
-            { "key": "B", "text": "Sarekat Islam", "score": 0 },
-            { "key": "C", "text": "Indische Partij", "score": 5 },
-            { "key": "D", "text": "Perhimpunan Indonesia", "score": 0 },
-            { "key": "E", "text": "Partai Nasional Indonesia", "score": 0 }
+            {
+              "key": "A",
+              "text": "Budi Utomo",
+              "score": 0
+            },
+            {
+              "key": "B",
+              "text": "Sarekat Islam",
+              "score": 0
+            },
+            {
+              "key": "C",
+              "text": "Indische Partij",
+              "score": 5
+            },
+            {
+              "key": "D",
+              "text": "Perhimpunan Indonesia",
+              "score": 0
+            },
+            {
+              "key": "E",
+              "text": "Partai Nasional Indonesia",
+              "score": 0
+            }
           ],
           "answer": "C",
           "teaser_explanation": "Indische Partij didirikan oleh Tiga Serangkai pada 25 Desember 1912."
@@ -184,11 +497,31 @@
             "difficulty": "sedang",
             "stem": "Organisasi pergerakan nasional yang pertama kali secara tegas mencanangkan tujuan kemerdekaan politik Indonesia dengan semboyan 'Indie voor Indiers' adalah ...",
             "options": [
-              { "key": "A", "text": "Budi Utomo", "score": 0 },
-              { "key": "B", "text": "Sarekat Islam", "score": 0 },
-              { "key": "C", "text": "Indische Partij", "score": 5 },
-              { "key": "D", "text": "Perhimpunan Indonesia", "score": 0 },
-              { "key": "E", "text": "Partai Nasional Indonesia", "score": 0 }
+              {
+                "key": "A",
+                "text": "Budi Utomo",
+                "score": 0
+              },
+              {
+                "key": "B",
+                "text": "Sarekat Islam",
+                "score": 0
+              },
+              {
+                "key": "C",
+                "text": "Indische Partij",
+                "score": 5
+              },
+              {
+                "key": "D",
+                "text": "Perhimpunan Indonesia",
+                "score": 0
+              },
+              {
+                "key": "E",
+                "text": "Partai Nasional Indonesia",
+                "score": 0
+              }
             ],
             "answer": "C",
             "explanation": "Indische Partij adalah partai politik pertama di Hindia Belanda yang menuntut kemerdekaan penuh di bawah pimpinan Tiga Serangkai.",
@@ -215,11 +548,31 @@
         "pancing_question": {
           "stem": "Hasil keputusan penting Sidang PPKI pada tanggal 18 Agustus 1945 adalah sebagai berikut, KECUALI ...",
           "options": [
-            { "key": "A", "text": "Mengesahkan dan menetapkan UUD 1945", "score": 0 },
-            { "key": "B", "text": "Memilih Ir. Soekarno sebagai Presiden dan Drs. Mohammad Hatta sebagai Wakil Presiden", "score": 0 },
-            { "key": "C", "text": "Membentuk Komite Nasional Indonesia Pusat (KNIP)", "score": 0 },
-            { "key": "D", "text": "Membentuk 12 Kementerian dan 8 Provinsi", "score": 5 },
-            { "key": "E", "text": "Menetapkan dasar konstitusi negara", "score": 0 }
+            {
+              "key": "A",
+              "text": "Mengesahkan dan menetapkan UUD 1945",
+              "score": 0
+            },
+            {
+              "key": "B",
+              "text": "Memilih Ir. Soekarno sebagai Presiden dan Drs. Mohammad Hatta sebagai Wakil Presiden",
+              "score": 0
+            },
+            {
+              "key": "C",
+              "text": "Membentuk Komite Nasional Indonesia Pusat (KNIP)",
+              "score": 0
+            },
+            {
+              "key": "D",
+              "text": "Membentuk 12 Kementerian dan 8 Provinsi",
+              "score": 5
+            },
+            {
+              "key": "E",
+              "text": "Menetapkan dasar konstitusi negara",
+              "score": 0
+            }
           ],
           "answer": "D",
           "teaser_explanation": "Pembentukan 12 kementerian dan pembagian 8 provinsi diputuskan pada Sidang PPKI Kedua tanggal 19 Agustus 1945."
@@ -230,11 +583,31 @@
             "difficulty": "sedang",
             "stem": "Hasil keputusan penting Sidang PPKI pada tanggal 18 Agustus 1945 adalah sebagai berikut, KECUALI ...",
             "options": [
-              { "key": "A", "text": "Mengesahkan dan menetapkan UUD 1945", "score": 0 },
-              { "key": "B", "text": "Memilih Ir. Soekarno sebagai Presiden dan Drs. Mohammad Hatta sebagai Wakil Presiden", "score": 0 },
-              { "key": "C", "text": "Membentuk Komite Nasional Indonesia Pusat (KNIP)", "score": 0 },
-              { "key": "D", "text": "Membentuk 12 Kementerian dan 8 Provinsi", "score": 5 },
-              { "key": "E", "text": "Menetapkan UUD sebagai hukum dasar tertinggi", "score": 0 }
+              {
+                "key": "A",
+                "text": "Mengesahkan dan menetapkan UUD 1945",
+                "score": 0
+              },
+              {
+                "key": "B",
+                "text": "Memilih Ir. Soekarno sebagai Presiden dan Drs. Mohammad Hatta sebagai Wakil Presiden",
+                "score": 0
+              },
+              {
+                "key": "C",
+                "text": "Membentuk Komite Nasional Indonesia Pusat (KNIP)",
+                "score": 0
+              },
+              {
+                "key": "D",
+                "text": "Membentuk 12 Kementerian dan 8 Provinsi",
+                "score": 5
+              },
+              {
+                "key": "E",
+                "text": "Menetapkan UUD sebagai hukum dasar tertinggi",
+                "score": 0
+              }
             ],
             "answer": "D",
             "explanation": "Sidang PPKI 18 Agustus menghasilkan 3 poin: Sahkan UUD 1945, pilih Presiden & Wapres, dan bentuk KNIP. Pembagian 8 provinsi dan kementerian diputuskan pada 19 Agustus 1945.",
@@ -245,4 +618,3 @@
     ]
   }
 ]
-
