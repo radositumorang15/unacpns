@@ -224,28 +224,48 @@ export default function MateriPage() {
                       ? "bg-tkp border-[#E1BEE7] text-[#4A148C]"
                       : "bg-tryout border-[#FFECB3] text-[#8A4B00]";
 
+                  const icon3d =
+                    mod.subtest === "TWK"
+                      ? "/assets/3d/icon-3d-twk.webp"
+                      : mod.subtest === "TIU"
+                      ? "/assets/3d/icon-3d-tiu.webp"
+                      : mod.subtest === "TKP"
+                      ? "/assets/3d/icon-3d-tkp.webp"
+                      : "/assets/3d/icon-3d-tryout-vip.webp";
+
                   return (
                     <div
                       key={mod.id}
-                      className="p-5 rounded-2xl bg-surface border border-subtle shadow-soft hover:shadow-md transition-all flex flex-col justify-between"
+                      className="p-5 rounded-card bg-surface border border-subtle shadow-soft hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group"
                     >
-                      <div>
-                        <div className="flex items-center justify-between gap-2 mb-2">
+                      {/* Ikon 3D Subtes di Kanan Atas Sesuai DESIGN.md Section 6.1 */}
+                      <div className="absolute top-4 right-4 w-12 h-12 opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all pointer-events-none drop-shadow-[0_8px_12px_rgba(0,0,0,.08)]">
+                        <Image
+                          src={icon3d}
+                          alt={mod.subtest}
+                          width={48}
+                          height={48}
+                          className="object-contain"
+                        />
+                      </div>
+
+                      <div className="pr-12">
+                        <div className="flex items-center gap-2 mb-2">
                           <span
                             className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold border ${subColor}`}
                           >
                             {mod.module_code} · {mod.subtest}
                           </span>
-                          <span className="text-[11px] text-muted font-medium flex items-center gap-1">
+                          <span className="text-[11px] text-muted font-medium flex items-center gap-1 font-mono">
                             <Clock className="w-3.5 h-3.5" />
                             {mod.estimated_minutes} Mnt
                           </span>
                         </div>
 
-                        <h4 className="text-base font-extrabold text-ink leading-tight">
+                        <h4 className="text-base font-extrabold text-ink leading-tight font-sans">
                           {mod.title}
                         </h4>
-                        <p className="text-xs text-muted mt-1 leading-relaxed">
+                        <p className="text-xs text-muted mt-1 leading-relaxed font-body">
                           {mod.official_syllabus_ref}
                         </p>
 
@@ -258,14 +278,14 @@ export default function MateriPage() {
                               className="w-full p-2.5 rounded-xl bg-canvas hover:bg-peach/30 border border-subtle/80 hover:border-una-orange/40 text-left transition-all flex items-center justify-between group"
                             >
                               <div className="min-w-0 pr-2">
-                                <span className="text-xs font-bold text-ink block truncate group-hover:text-una-orange transition-colors">
+                                <span className="text-xs font-bold text-ink block truncate group-hover:text-una-orange transition-colors font-sans">
                                   {st.title}
                                 </span>
-                                <span className="text-[10px] text-muted block truncate">
+                                <span className="text-[10px] text-muted block truncate font-body">
                                   {st.summary}
                                 </span>
                               </div>
-                              <span className="shrink-0 p-1 rounded-lg bg-surface text-una-orange border border-subtle group-hover:bg-una-orange group-hover:text-white transition-all">
+                              <span className="shrink-0 p-1.5 rounded-full bg-surface text-una-orange border border-subtle group-hover:bg-una-orange group-hover:text-white transition-all shadow-sm">
                                 <Play className="w-3 h-3 fill-current" />
                               </span>
                             </Link>

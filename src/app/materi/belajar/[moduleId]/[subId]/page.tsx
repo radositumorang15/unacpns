@@ -203,14 +203,14 @@ export default function BelajarSubtopicPage({
                     key={opt.key}
                     onClick={() => handlePancingSubmit(opt.key)}
                     disabled={pancingSubmitted}
-                    className={`w-full p-4 rounded-xl border text-left text-xs sm:text-sm font-medium flex items-center justify-between transition-all select-none ${
+                    className={`w-full min-h-[56px] p-4 rounded-card border text-left text-xs sm:text-sm font-medium flex items-center justify-between transition-all select-none ${
                       pancingSubmitted
                         ? isCorrect
                           ? "border-emerald-400 bg-emerald-50 text-emerald-950 font-bold"
                           : isSelected
                           ? "border-rose-400 bg-rose-50 text-rose-950"
                           : "border-subtle bg-canvas text-muted opacity-60"
-                        : "border-subtle bg-surface hover:border-una-orange/50 hover:bg-peach/20 text-ink shadow-sm"
+                        : "border-subtle bg-surface hover:border-una-orange/50 hover:bg-peach/20 text-ink shadow-soft"
                     }`}
                   >
                     <div className="flex items-center gap-3">
@@ -253,16 +253,16 @@ export default function BelajarSubtopicPage({
               <span>Langkah 2: Pelajari Konsep & Rangkuman Kunci</span>
             </div>
 
-            <h3 className="text-xl font-extrabold text-ink">{subtopic.title}</h3>
-            <p className="text-sm sm:text-base text-ink/85 leading-relaxed font-serif">
+            <h3 className="text-xl font-extrabold text-ink font-sans">{subtopic.title}</h3>
+            <p className="text-sm sm:text-base text-ink/85 leading-relaxed font-body">
               {subtopic.summary}
             </p>
 
             <div className="pt-4 border-t border-subtle space-y-3">
-              <span className="text-xs sm:text-sm font-extrabold text-ink block">
+              <span className="text-xs sm:text-sm font-extrabold text-ink block font-sans">
                 Poin-Poin Analisis Kunci:
               </span>
-              <ul className="space-y-2 text-xs sm:text-sm text-muted">
+              <ul className="space-y-2 text-xs sm:text-sm text-muted font-body">
                 {subtopic.key_points.map((pt, i) => (
                   <li key={i} className="flex items-start gap-2.5">
                     <span className="text-una-orange font-bold text-base leading-none">•</span>
@@ -273,11 +273,11 @@ export default function BelajarSubtopicPage({
             </div>
 
             {subtopic.mnemonic && (
-              <div className="p-4 bg-peach/60 rounded-xl border border-una-orange/30 flex items-center gap-3 text-xs sm:text-sm">
-                <Sparkles className="w-5 h-5 text-una-orange shrink-0" />
-                <span>
+              <div className="p-4 bg-tkp border border-[#E1BEE7] rounded-card card-texture flex items-center gap-3 text-xs sm:text-sm shadow-soft">
+                <Lightbulb className="w-5 h-5 text-[#4A148C] shrink-0" />
+                <span className="text-[#4A148C]">
                   <strong>Jembatan Keledai (Mnemonik):</strong>{" "}
-                  <span className="font-mono font-bold text-una-orange text-sm">{subtopic.mnemonic}</span>
+                  <span className="font-mono font-extrabold text-[#4A148C] text-sm ml-1">{subtopic.mnemonic}</span>
                 </span>
               </div>
             )}
@@ -330,14 +330,14 @@ export default function BelajarSubtopicPage({
                         key={opt.key}
                         onClick={() => handleQuizAnswer(opt.key)}
                         disabled={quizSubmitted}
-                        className={`w-full p-3.5 rounded-xl border text-left text-xs sm:text-sm font-medium flex items-center justify-between transition-all select-none ${
+                        className={`w-full min-h-[56px] p-4 rounded-card border text-left text-xs sm:text-sm font-medium flex items-center justify-between transition-all select-none ${
                           quizSubmitted
                             ? isCorrect
                               ? "border-emerald-400 bg-emerald-50 text-emerald-950 font-bold"
                               : isSelected
                               ? "border-rose-400 bg-rose-50 text-rose-950"
                               : "border-subtle bg-canvas text-muted opacity-60"
-                            : "border-subtle bg-surface hover:border-una-orange/40 text-ink shadow-sm"
+                            : "border-subtle bg-surface hover:border-una-orange/40 text-ink shadow-soft"
                         }`}
                       >
                         <div className="flex items-center gap-3">
@@ -380,12 +380,12 @@ export default function BelajarSubtopicPage({
               <span>Langkah 5: Jebakan Soal & Refleksi Diri</span>
             </div>
 
-            {/* Kartu Jebakan Soal (Trap Hunter) */}
-            <div className="p-5 rounded-2xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950 space-y-2">
-              <span className="font-extrabold text-amber-900 block flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-amber-600" /> Waspada Jebakan Klasik Asesor:
+            {/* Kartu Jebakan Soal (Trap Hunter) Sesuai DESIGN.md Section 11.4 */}
+            <div className="p-5 rounded-card bg-[#FDE8E8] border border-[#F5B5B5] text-xs sm:text-sm text-ink space-y-2 shadow-soft">
+              <span className="font-extrabold text-[#991B1B] block flex items-center gap-2 font-sans">
+                <AlertTriangle className="w-4 h-4 text-[#DC2626]" /> Waspada Jebakan Klasik Asesor:
               </span>
-              <p className="leading-relaxed">{subtopic.trap}</p>
+              <p className="leading-relaxed font-body">{subtopic.trap}</p>
             </div>
 
             {/* Trik Praktis Singkat */}
@@ -564,3 +564,4 @@ export default function BelajarSubtopicPage({
     </div>
   );
 }
+

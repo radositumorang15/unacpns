@@ -40,6 +40,7 @@ export default function LibraryPage() {
       bg: "bg-tiu",
       border: "border-[#BBDEFB]",
       chipText: "text-[#0D47A1]",
+      icon3d: "/assets/3d/icon-3d-tiu.webp",
       link: "/materi/belajar/M09/M09-1A",
     },
     {
@@ -53,6 +54,7 @@ export default function LibraryPage() {
       bg: "bg-twk",
       border: "border-[#C8E6C9]",
       chipText: "text-[#1B5E20]",
+      icon3d: "/assets/3d/icon-3d-twk.webp",
       link: "/materi/belajar/M02/M02-2A",
     },
     {
@@ -66,6 +68,7 @@ export default function LibraryPage() {
       bg: "bg-tkp",
       border: "border-[#E1BEE7]",
       chipText: "text-[#4A148C]",
+      icon3d: "/assets/3d/icon-3d-tkp.webp",
       link: "/materi/belajar/M16/M16-1A",
     },
     {
@@ -79,6 +82,7 @@ export default function LibraryPage() {
       bg: "bg-tiu",
       border: "border-[#BBDEFB]",
       chipText: "text-[#0D47A1]",
+      icon3d: "/assets/3d/icon-3d-tiu.webp",
       link: "/materi/belajar/M04/M04-4B",
     },
   ];
@@ -140,96 +144,84 @@ export default function LibraryPage() {
         <TopBar />
 
         <main className="max-w-4xl w-full mx-auto px-4 sm:px-6 py-4 space-y-6">
-          {/* Header */}
+          {/* Header Sesuai DESIGN.md Section 5.4: Judul kata 'Koleksi' oranye */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
-                Koleksi <span className="text-una-orange">Saya</span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight font-sans">
+                <span className="text-una-orange">Koleksi</span> Saya
               </h2>
-              <p className="text-xs sm:text-sm text-muted mt-0.5">
-                Bank ulasan pribadi, Spaced Repetition (SRS), dan arsip riwayat tryout CAT.
+              <p className="text-xs sm:text-sm text-muted mt-0.5 font-body">
+                Pantau tryout dan soal tersimpan
               </p>
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="px-3 py-1.5 rounded-full bg-peach text-una-orange text-xs font-mono font-bold flex items-center gap-1.5 border border-una-orange/30">
+              <span className="px-3.5 py-1.5 rounded-full bg-peach text-una-orange text-xs font-mono font-bold flex items-center gap-1.5 border border-una-orange/30">
                 <Sparkles className="w-3.5 h-3.5" />
-                Spaced Repetition Active
+                SRS Spaced Repetition Aktif
               </span>
             </div>
           </div>
 
-          {/* Edukasi Fungsi Koleksi Saya (PRD Alignment Banner) */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-amber-50/90 border border-amber-200 text-xs text-amber-950 space-y-2.5 shadow-sm">
-            <div className="flex items-center gap-2 font-bold text-amber-900 text-sm">
-              <HelpCircle className="w-4 h-4 text-una-orange" />
-              <span>Untuk Apa Menu &quot;Koleksi Saya&quot; Ini?</span>
+          {/* Dua Kartu Counter Berdampingan Sesuai DESIGN.md 5.4 & Screenshot 2 Tengah */}
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
+            <div className="p-4 rounded-card bg-surface border border-subtle shadow-soft flex items-center gap-3.5">
+              <div className="w-12 h-12 rounded-control bg-tiu border border-[#BBDEFB] flex items-center justify-center font-mono font-extrabold text-xl text-[#0D47A1]">
+                12
+              </div>
+              <div>
+                <span className="block font-bold text-xs sm:text-sm text-ink leading-tight font-sans">
+                  Tryout
+                </span>
+                <span className="text-[11px] text-muted font-medium font-body">Selesai</span>
+              </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-              <div className="p-3 rounded-xl bg-white/80 border border-amber-200/70">
-                <span className="font-extrabold text-amber-900 block mb-1">
-                  1. Bank Soal Sukar & SRS
-                </span>
-                <p className="text-[11px] text-amber-900/80 leading-relaxed">
-                  Soal yang Anda bookmark saat ujian/latihan dijadwalkan ulang secara berkala (H+1, H+3, H+7) agar Anda tidak mengulangi kesalahan serupa.
-                </p>
-              </div>
 
-              <div className="p-3 rounded-xl bg-white/80 border border-amber-200/70">
-                <span className="font-extrabold text-amber-900 block mb-1">
-                  2. Riwayat & Rapor CAT
-                </span>
-                <p className="text-[11px] text-amber-900/80 leading-relaxed">
-                  Menyimpan rekam jejak skor total dan per-subtes dari semua paket CAT yang pernah dikerjakan, lengkap dengan status Passing Grade resmi.
-                </p>
+            <div className="p-4 rounded-card bg-surface border border-subtle shadow-soft flex items-center gap-3.5">
+              <div className="w-12 h-12 rounded-control bg-[#FFF8E1] border border-[#FFE082] flex items-center justify-center font-mono font-extrabold text-xl text-[#F57F17]">
+                08
               </div>
-
-              <div className="p-3 rounded-xl bg-white/80 border border-amber-200/70">
-                <span className="font-extrabold text-amber-900 block mb-1">
-                  3. Rumus & Catatan Kilat AI
+              <div>
+                <span className="block font-bold text-xs sm:text-sm text-ink leading-tight font-sans">
+                  Soal
                 </span>
-                <p className="text-[11px] text-amber-900/80 leading-relaxed">
-                  Tempat menyimpan trik eliminasi, jembatan keledai, dan cheat-sheet yang bisa dibaca cepat saat mendekati hari ujian.
-                </p>
+                <span className="text-[11px] text-muted font-medium font-body">Tersimpan</span>
               </div>
             </div>
           </div>
 
-          {/* Dua Kartu Counter Berdampingan */}
-          <div className="grid grid-cols-3 gap-3 sm:gap-4">
-            <div className="p-4 rounded-card bg-surface border border-subtle shadow-soft flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-2xl bg-[#FFF8E1] border border-[#FFE082] flex items-center justify-center font-mono font-extrabold text-xl text-[#F57F17]">
-                08
-              </div>
-              <div>
-                <span className="block font-bold text-xs sm:text-sm text-ink leading-tight">
-                  Soal SRS
-                </span>
-                <span className="text-[11px] text-muted font-medium">Tersimpan</span>
-              </div>
+          {/* Edukasi Fungsi Koleksi Saya (PRD Alignment Banner) */}
+          <div className="p-4 sm:p-5 rounded-hero bg-peach/70 border border-subtle text-xs text-ink space-y-2.5 shadow-soft">
+            <div className="flex items-center gap-2 font-bold text-ink text-sm font-sans">
+              <HelpCircle className="w-4 h-4 text-una-orange" />
+              <span>Untuk Apa Menu &quot;Koleksi Saya&quot; Ini?</span>
             </div>
-
-            <div className="p-4 rounded-card bg-surface border border-subtle shadow-soft flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-2xl bg-tiu border border-[#BBDEFB] flex items-center justify-center font-mono font-extrabold text-xl text-[#0D47A1]">
-                12
-              </div>
-              <div>
-                <span className="block font-bold text-xs sm:text-sm text-ink leading-tight">
-                  Tryout CAT
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+              <div className="p-3.5 rounded-card bg-surface border border-subtle shadow-soft">
+                <span className="font-extrabold text-ink block mb-1 font-sans">
+                  1. Bank Soal Sukar & SRS
                 </span>
-                <span className="text-[11px] text-muted font-medium">Selesai</span>
+                <p className="text-[11px] text-muted leading-relaxed font-body">
+                  Soal yang Anda bookmark saat ujian/latihan dijadwalkan ulang otomatis (H+1, H+3, H+7) agar tidak mengulang kesalahan serupa.
+                </p>
               </div>
-            </div>
 
-            <div className="p-4 rounded-card bg-surface border border-subtle shadow-soft flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-2xl bg-twk border border-[#C8E6C9] flex items-center justify-center font-mono font-extrabold text-xl text-[#1B5E20]">
-                03
-              </div>
-              <div>
-                <span className="block font-bold text-xs sm:text-sm text-ink leading-tight">
-                  Catatan AI
+              <div className="p-3.5 rounded-card bg-surface border border-subtle shadow-soft">
+                <span className="font-extrabold text-ink block mb-1 font-sans">
+                  2. Riwayat & Rapor CAT
                 </span>
-                <span className="text-[11px] text-muted font-medium">Cheat-Sheet</span>
+                <p className="text-[11px] text-muted leading-relaxed font-body">
+                  Menyimpan rekam jejak skor total dan per-subtes seluruh paket CAT, lengkap dengan evaluasi Passing Grade KepmenPAN-RB 321/2024.
+                </p>
+              </div>
+
+              <div className="p-3.5 rounded-card bg-surface border border-subtle shadow-soft">
+                <span className="font-extrabold text-ink block mb-1 font-sans">
+                  3. Catatan Kilat & Trik AI
+                </span>
+                <p className="text-[11px] text-muted leading-relaxed font-body">
+                  Tempat menyimpan trik eliminasi 10 detik, jembatan keledai, dan cheat-sheet untuk dibaca kilat sebelum ujian.
+                </p>
               </div>
             </div>
           </div>
@@ -237,7 +229,7 @@ export default function LibraryPage() {
           {/* Segmented Control Pill: 3 Tab */}
           <SegmentedControl
             options={[
-              { value: "tersimpan", label: "Soal Tersimpan (SRS)" },
+              { value: "tersimpan", label: "Soal Tersimpan" },
               { value: "riwayat", label: "Riwayat Tryout" },
               { value: "catatan", label: "Catatan & Cheat Sheet" },
             ]}
@@ -245,68 +237,83 @@ export default function LibraryPage() {
             onChange={(val) => setActiveTab(val as any)}
           />
 
-          {/* ================= KONTEN TAB TERSIMPAN (SRS) ================= */}
+          {/* ================= KONTEN TAB TERSIMPAN (Sesuai DESIGN.md Section 5.4) ================= */}
           {activeTab === "tersimpan" && (
             <div className="space-y-3">
-              <div className="p-3 bg-surface rounded-xl border border-subtle flex items-center justify-between text-xs">
-                <span className="font-bold text-ink flex items-center gap-1.5">
+              <div className="p-3 bg-surface rounded-card border border-subtle flex items-center justify-between text-xs shadow-soft">
+                <span className="font-bold text-ink flex items-center gap-1.5 font-sans">
                   <RotateCcw className="w-4 h-4 text-una-orange" />
-                  Jadwal Review Berkala Hari Ini: 2 Soal Siap Ulas
+                  Jadwal Pengulangan Berkala: 2 Soal Siap Diulas
                 </span>
                 <Link
                   href="/materi"
-                  className="px-3 py-1 rounded-full bg-una-orange hover:bg-una-orange-hover text-white font-bold text-xs shadow-glow transition-all"
+                  className="px-3.5 py-1.5 rounded-full bg-una-orange hover:bg-una-orange-hover text-white font-bold text-xs shadow-glow transition-all"
                 >
-                  Mulai Review Cepat
+                  Mulai Ulas Cepat
                 </Link>
               </div>
 
               {savedQuestions.map((q) => (
                 <div
                   key={q.id}
-                  className={`p-4 sm:p-5 rounded-card card-texture border ${q.bg} ${q.border} shadow-soft relative`}
+                  className={`p-5 rounded-card card-texture border ${q.bg} ${q.border} shadow-soft relative overflow-hidden`}
                 >
-                  {/* Top Bar: Subtest Chip & Rating */}
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full bg-white/80 backdrop-blur-sm text-[11px] font-bold ${q.chipText}`}
-                      >
-                        {q.subtest} · {q.topic}
-                      </span>
-                      <span className="px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900 text-[10px] font-mono font-bold">
-                        {q.srsDue}
-                      </span>
-                    </div>
+                  {/* Ikon 3D Subtes di Pojok Kanan Atas Sesuai DESIGN.md Section 3.2 */}
+                  <div className="absolute top-4 right-4 w-14 h-14 pointer-events-none drop-shadow-[0_8px_12px_rgba(0,0,0,.08)]">
+                    <Image
+                      src={q.icon3d}
+                      alt={q.subtest}
+                      width={56}
+                      height={56}
+                      className="object-contain"
+                    />
+                  </div>
 
-                    <span className="flex items-center gap-1 text-xs font-bold text-amber-700 bg-white/80 px-2 py-0.5 rounded-full">
+                  {/* Top Bar: Subtest Chip & Rating */}
+                  <div className="flex items-center gap-2 mb-3 pr-16">
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full bg-white/70 backdrop-blur-sm text-[11px] font-bold ${q.chipText}`}
+                    >
+                      {q.subtest} · {q.topic}
+                    </span>
+                    <span className="flex items-center gap-1 text-xs font-bold text-amber-700 bg-white/70 px-2 py-0.5 rounded-full">
                       <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
                       {q.rating}
                     </span>
                   </div>
 
-                  {/* Question Title */}
-                  <h4 className="font-bold text-base sm:text-lg text-ink leading-snug mb-3">
+                  {/* Question Title 2 Baris Sesuai Screenshot 2 */}
+                  <h4 className="font-bold text-base sm:text-lg text-ink leading-snug mb-4 pr-16 line-clamp-2 font-sans">
                     {q.title}
                   </h4>
 
-                  {/* Footer: Date & Buttons */}
-                  <div className="flex items-center justify-between pt-2">
-                    <span className="text-xs text-ink/65 font-medium">{q.savedAt}</span>
+                  {/* Footer Sesuai DESIGN.md 5.4: Waktu Simpan di kiri, tombol bulat putih di kanan */}
+                  <div className="flex items-center justify-between pt-2 border-t border-black/5">
+                    <span className="text-xs text-ink/70 font-medium font-body">
+                      {q.savedAt}
+                    </span>
 
                     <div className="flex items-center gap-2">
                       <Link
                         href={q.link}
-                        className="px-3 py-1.5 rounded-xl bg-white hover:bg-zinc-50 border border-subtle text-xs font-bold text-una-orange shadow-sm flex items-center gap-1 transition-all"
+                        className="px-3.5 py-1.5 rounded-full bg-una-orange hover:bg-una-orange-hover text-white text-xs font-bold shadow-glow flex items-center gap-1.5 transition-all"
                       >
-                        <span>Buka Materi</span>
+                        <span>Pelajari</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </Link>
+
                       <button
                         title="Simpan Bookmark"
-                        className="w-8 h-8 rounded-full bg-white text-ink flex items-center justify-center shadow-sm hover:text-una-orange transition-colors"
+                        className="w-9 h-9 rounded-full bg-white text-ink flex items-center justify-center shadow-soft hover:text-una-orange transition-colors"
                       >
                         <Bookmark className="w-4 h-4 fill-una-orange text-una-orange" />
+                      </button>
+
+                      <button
+                        title="Unduh PDF Pembahasan"
+                        className="w-9 h-9 rounded-full bg-white text-ink flex items-center justify-center shadow-soft hover:text-una-orange transition-colors"
+                      >
+                        <Download className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
@@ -321,14 +328,14 @@ export default function LibraryPage() {
               {tryoutHistory.map((item) => (
                 <div
                   key={item.id}
-                  className="p-4 sm:p-5 rounded-card bg-surface border border-subtle shadow-soft"
+                  className="p-5 rounded-card bg-surface border border-subtle shadow-soft"
                 >
                   <div className="flex items-start justify-between gap-3 mb-2">
                     <div>
-                      <h4 className="font-bold text-base text-ink leading-tight">
+                      <h4 className="font-bold text-base text-ink leading-tight font-sans">
                         {item.packageTitle}
                       </h4>
-                      <span className="text-xs text-muted">{item.date}</span>
+                      <span className="text-xs text-muted font-body">{item.date}</span>
                     </div>
 
                     <span
@@ -340,7 +347,7 @@ export default function LibraryPage() {
                     >
                       {item.isPassed ? (
                         <>
-                          <CheckCircle2 className="w-3.5 h-3.5" /> Lulus PG
+                          <CheckCircle2 className="w-3.5 h-3.5" /> Lulus Passing Grade
                         </>
                       ) : (
                         <>
@@ -387,10 +394,10 @@ export default function LibraryPage() {
               {quickNotes.map((note) => (
                 <div
                   key={note.id}
-                  className="p-4 sm:p-5 rounded-2xl bg-surface border border-subtle shadow-soft space-y-2"
+                  className="p-5 rounded-card bg-surface border border-subtle shadow-soft space-y-2.5"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="px-2 py-0.5 rounded bg-peach text-una-orange text-[10px] font-mono font-bold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-peach text-una-orange text-[10px] font-mono font-bold">
                       {note.tag}
                     </span>
                     <button className="text-muted hover:text-una-orange transition-colors">
@@ -398,11 +405,11 @@ export default function LibraryPage() {
                     </button>
                   </div>
 
-                  <h4 className="font-extrabold text-sm sm:text-base text-ink">
+                  <h4 className="font-extrabold text-sm sm:text-base text-ink font-sans">
                     {note.title}
                   </h4>
 
-                  <p className="text-xs sm:text-sm text-ink/80 bg-canvas p-3 rounded-xl border border-subtle font-mono leading-relaxed">
+                  <p className="text-xs sm:text-sm text-ink/80 bg-canvas p-3.5 rounded-card border border-subtle font-mono leading-relaxed">
                     {note.content}
                   </p>
                 </div>

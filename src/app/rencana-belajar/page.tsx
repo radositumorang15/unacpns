@@ -309,7 +309,7 @@ export default function RencanaBelajarPage() {
             {/* Rekomendasi Alokasi Poin per Subtes */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {/* TWK */}
-              <div className="p-3.5 rounded-2xl bg-twk/40 border border-[#C8E6C9] space-y-1.5">
+              <div className="p-4 rounded-card card-texture bg-twk border border-[#C8E6C9] space-y-1.5 shadow-soft">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-extrabold text-[#1B5E20] font-mono">
                     TWK (Kisi: 30 Soal)
@@ -318,16 +318,16 @@ export default function RencanaBelajarPage() {
                     {twkCurrent} → {twkTarget}
                   </span>
                 </div>
-                <p className="text-xs font-bold text-ink">
+                <p className="text-xs font-bold text-ink font-sans">
                   Kebutuhan: <span className="text-[#1B5E20]">+{twkGap} Poin</span>
                 </p>
-                <p className="text-[11px] text-muted leading-tight">
+                <p className="text-[11px] text-ink/70 leading-tight font-body">
                   Cukup tambah <strong>+{Math.ceil(twkGap / 5)} soal benar</strong> pada Pilar Negara / Bahasa Indonesia.
                 </p>
               </div>
 
               {/* TIU */}
-              <div className="p-3.5 rounded-2xl bg-tiu/40 border border-[#BBDEFB] space-y-1.5">
+              <div className="p-4 rounded-card card-texture bg-tiu border border-[#BBDEFB] space-y-1.5 shadow-soft">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-extrabold text-[#0D47A1] font-mono">
                     TIU (Kisi: 35 Soal)
@@ -336,16 +336,16 @@ export default function RencanaBelajarPage() {
                     {tiuCurrent} → {tiuTarget}
                   </span>
                 </div>
-                <p className="text-xs font-bold text-ink">
+                <p className="text-xs font-bold text-ink font-sans">
                   Kebutuhan: <span className="text-[#0D47A1]">+{tiuGap} Poin</span>
                 </p>
-                <p className="text-[11px] text-muted leading-tight">
+                <p className="text-[11px] text-ink/70 leading-tight font-body">
                   Cukup tambah <strong>+{Math.ceil(tiuGap / 5)} soal benar</strong> pada Deret & Figural Matriks.
                 </p>
               </div>
 
               {/* TKP */}
-              <div className="p-3.5 rounded-2xl bg-tkp/40 border border-[#E1BEE7] space-y-1.5">
+              <div className="p-4 rounded-card card-texture bg-tkp border border-[#E1BEE7] space-y-1.5 shadow-soft">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-extrabold text-[#4A148C] font-mono">
                     TKP (Kisi: 45 Soal)
@@ -354,10 +354,10 @@ export default function RencanaBelajarPage() {
                     {tkpCurrent} → {tkpTarget}
                   </span>
                 </div>
-                <p className="text-xs font-bold text-ink">
+                <p className="text-xs font-bold text-ink font-sans">
                   Kebutuhan: <span className="text-[#4A148C]">+{tkpGap} Poin</span>
                 </p>
-                <p className="text-[11px] text-muted leading-tight">
+                <p className="text-[11px] text-ink/70 leading-tight font-body">
                   Tingkatkan pilihan nilai 5 pada soal Jejaring Kerja & Profesionalisme.
                 </p>
               </div>
@@ -401,9 +401,9 @@ export default function RencanaBelajarPage() {
                 return (
                   <div
                     key={phase.id}
-                    className={`rounded-2xl border transition-all ${
+                    className={`rounded-card border transition-all ${
                       phase.status === "active"
-                        ? "bg-surface border-una-orange/50 shadow-md"
+                        ? "bg-surface border-una-orange/50 shadow-soft"
                         : "bg-surface border-subtle shadow-soft"
                     }`}
                   >
@@ -556,7 +556,7 @@ export default function RencanaBelajarPage() {
               {tasks.map((task) => (
                 <div
                   key={task.id}
-                  className={`p-4 rounded-2xl border shadow-soft flex items-center justify-between transition-all ${
+                  className={`p-4 rounded-card border shadow-soft flex items-center justify-between transition-all ${
                     task.completed
                       ? "bg-zinc-50 border-subtle opacity-75"
                       : "bg-surface border-subtle hover:border-una-orange/50"
@@ -601,7 +601,7 @@ export default function RencanaBelajarPage() {
 
                   <Link
                     href={task.link}
-                    className="shrink-0 ml-3 px-3 py-1.5 rounded-xl bg-canvas hover:bg-peach/50 border border-subtle text-xs font-bold text-una-orange hover:border-una-orange flex items-center gap-1 transition-all"
+                    className="shrink-0 ml-3 px-3.5 py-1.5 rounded-full bg-una-orange-soft hover:bg-una-orange text-una-orange hover:text-white text-xs font-bold shadow-sm flex items-center gap-1 transition-all"
                   >
                     <span>Mulai</span>
                     <ArrowRight className="w-3 h-3" />

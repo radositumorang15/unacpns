@@ -326,8 +326,8 @@ export function UnaBotFloatingCopilot() {
                 <div
                   className={`max-w-[88%] p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed shadow-sm ${
                     msg.role === "user"
-                      ? "bg-una-orange text-white rounded-br-none"
-                      : "bg-canvas border border-subtle text-ink rounded-bl-none font-serif"
+                      ? "bg-una-orange text-white rounded-2xl rounded-br-none"
+                      : "bg-canvas border border-subtle text-ink rounded-2xl rounded-bl-none font-body"
                   }`}
                 >
                   <p className="whitespace-pre-wrap">{msg.text}</p>
@@ -335,18 +335,18 @@ export function UnaBotFloatingCopilot() {
 
                 {/* Suggested Database Action Card */}
                 {msg.suggestedAction && (
-                  <div className="w-[88%] mt-2 p-3.5 rounded-xl bg-amber-50/90 border border-amber-300 text-xs space-y-2 shadow-sm animate-in fade-in">
-                    <div className="flex items-center gap-1.5 font-bold text-amber-900">
+                  <div className="w-[88%] mt-2 p-3.5 rounded-card bg-una-orange-soft/90 border border-una-orange/30 text-xs space-y-2 shadow-soft animate-in fade-in">
+                    <div className="flex items-center gap-1.5 font-bold text-una-orange">
                       <Database className="w-4 h-4 text-una-orange shrink-0" />
                       <span>Rekomendasi Tindakan Database:</span>
                     </div>
-                    <p className="text-amber-900/90 leading-relaxed text-[11px]">
+                    <p className="text-ink/90 leading-relaxed text-[11px] font-body">
                       {msg.suggestedAction.label}
                     </p>
 
                     <button
                       onClick={() => handleExecuteAction(msg.suggestedAction)}
-                      className="w-full py-2 px-3 rounded-lg bg-una-orange hover:bg-una-orange-hover text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-glow transition-all active:scale-95"
+                      className="w-full py-2.5 px-4 rounded-full bg-una-orange hover:bg-una-orange-hover text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-glow transition-all active:scale-95"
                     >
                       <Zap className="w-3.5 h-3.5 fill-current" />
                       <span>Eksekusi ke Database Supabase</span>
@@ -405,3 +405,4 @@ export function UnaBotFloatingCopilot() {
     </>
   );
 }
+
