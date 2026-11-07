@@ -83,3 +83,4 @@ sql += 'END $$;\n';
 
 fs.writeFileSync(path.join(__dirname, '../supabase/seed_package_110.sql'), sql, 'utf8');
 console.log('Successfully generated supabase/seed_package_110.sql! Size:', (sql.length / 1024).toFixed(1), 'KB');
+
