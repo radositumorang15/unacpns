@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import Link from "next/link";
 import {
   Upload,
@@ -18,23 +18,83 @@ import {
   ArrowRight,
   Database,
   Check,
+  FileUp,
+  X,
+  FileCheck,
 } from "lucide-react";
 
 export default function AdminImporPage() {
-  const [docType, setDocType] = useState<"materi" | "soal">("materi");
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Mode: "soal" (default prioritas user) vs "materi"
+  const [docType, setDocType] = useState<"soal" | "materi">("soal");
   const [subtest, setSubtest] = useState("TWK");
-  const [fileName, setFileName] = useState("Bongkar_Materi_CPNS_Sejarah_I_TWK.pdf");
+
+  // File Upload State
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [fileBase64, setFileBase64] = useState<string>("");
+  const [fileName, setFileName] = useState<string>("");
+  const [fileSizeStr, setFileSizeStr] = useState<string>("");
+  const [isDragging, setIsDragging] = useState(false);
+
+  // Manual Text / Fallback State
   const [rawText, setRawText] = useState("");
+  const [showManualText, setShowManualText] = useState(false);
+
+  // Processing State
   const [isProcessing, setIsProcessing] = useState(false);
   const [parsedResult, setParsedResult] = useState<any | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [savedSuccess, setSavedSuccess] = useState(false);
+
+  // Format File Size
+  const formatBytes = (bytes: number) => {
+    if (bytes === 0) return "0 Bytes";
+    const k = 1024;
+    const sizes = ["Bytes", "KB", "MB", "GB"];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
+  };
+
+  // Handle File Input Selection
+  const handleFileChange = (file: File) => {
+    setSelectedFile(file);
+    setFileName(file.name);
+    setFileSizeStr(formatBytes(file.size));
+    setErrorMsg(null);
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      setFileBase64(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      handleFileChange(file);
+    }
+  };
+
+  const handleClearFile = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setSelectedFile(null);
+    setFileBase64("");
+    setFileName("");
+    setFileSizeStr("");
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
 
   // Muat Contoh Materi dari PDF Bongkar Materi CPNS Sejarah
   const handleLoadSampleMateri = () => {
     setDocType("materi");
     setSubtest("TWK");
     setFileName("Bongkar_Materi_CPNS_Sejarah_I_TWK.pdf");
+    setFileSizeStr("2.8 MB");
     setRawText(`PAKET HAPALAN SEJARAH (1) - Zaman Kerajaan & Penjajahan
 1. Kerajaan Hindu - Buddha
 - Kerajaan Kutai (Abad ke-4 M): Pendiri Kudungga, Raja Asmawarman & Mulawarman (Masa Keemasan). Bukti 7 Prasasti Yupa berbahasa Sansekerta huruf Pallawa.
@@ -51,6 +111,7 @@ export default function AdminImporPage() {
 - Perang Padri (1821-1837): Tuanku Imam Bonjol melawan Belanda di Minangkabau.
 - Politik Etis (Van Deventer): Edukasi, Irigasi, Emigrasi.
 - Organisasi Pergerakan Nasional: Budi Utomo (20 Mei 1908), Sarekat Islam (1912), Indische Partij (1912 - Tiga Serangkai), Sumpah Pemuda (28 Okt 1928).`);
+    setShowManualText(true);
   };
 
   // Muat Contoh Soal Latihan
@@ -58,6 +119,7 @@ export default function AdminImporPage() {
     setDocType("soal");
     setSubtest("TWK");
     setFileName("Paket_Latihan_TWK_Sejarah_CPNS.pdf");
+    setFileSizeStr("1.2 MB");
     setRawText(`1. Prasasti peninggalan Kerajaan Tarumanegara yang menerangkan tentang penggalian Sungai Gomati dan Candrabaga sepanjang 6.112 tombak oleh Raja Purnawarman adalah ...
 A. Prasasti Kebon Kopi
 B. Prasasti Tugu
@@ -75,19 +137,19 @@ D. Culture System
 E. Contingenten
 Kunci: C
 Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubung di Jawa Tengah untuk membatasi komunikasi dan ruang gerak pasukan Diponegoro.`);
+    setShowManualText(true);
   };
 
   // Jalankan Parsing AI Real
   const handleStartProcess = async () => {
-    if (!rawText.trim()) {
-      setErrorMsg("Mohon isi atau unggah teks dokumen terlebih dahulu.");
+    if (!fileBase64 && !rawText.trim()) {
+      setErrorMsg("Mohon unggah berkas PDF atau masukkan teks naskah terlebih dahulu.");
       return;
     }
 
     setIsProcessing(true);
     setErrorMsg(null);
     setParsedResult(null);
-    setSavedSuccess(false);
 
     try {
       const res = await fetch("/api/admin/impor", {
@@ -95,9 +157,11 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           documentType: docType,
+          fileBase64,
+          mimeType: selectedFile?.type || "application/pdf",
           textContent: rawText,
           subtest,
-          fileName,
+          fileName: fileName || (docType === "soal" ? "Naskah_Soal_CPNS.pdf" : "Modul_Materi_CPNS.pdf"),
         }),
       });
 
@@ -114,11 +178,6 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
     }
   };
 
-  const handleSaveToTarget = () => {
-    setSavedSuccess(true);
-    setTimeout(() => setSavedSuccess(false), 4000);
-  };
-
   return (
     <div className="min-h-screen bg-zinc-50 text-zinc-900 p-4 sm:p-6 font-sans">
       <div className="max-w-4xl mx-auto space-y-6">
@@ -133,30 +192,17 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
             </Link>
             <div>
               <h1 className="text-xl font-extrabold text-zinc-900">
-                Pusat Impor Dokumen AI (Materi & Bank Soal)
+                Pusat Unggah PDF & AI Parser
               </h1>
               <p className="text-xs text-zinc-500">
-                Deteksi otomatis isi dokumen PDF: otomatis dipilah masuk ke Modul Materi atau Bank Soal Tryout.
+                Unggah dokumen PDF soal ujian atau modul materi pembelajaran untuk diekstrak otomatis.
               </p>
             </div>
           </div>
         </div>
 
-        {/* 1. Selector Tujuan Dokumen: Materi vs Soal */}
+        {/* 1. Selector Tujuan Dokumen: Soal (Prioritas) vs Materi */}
         <div className="p-1.5 bg-zinc-200/80 rounded-2xl grid grid-cols-2 gap-1.5 max-w-lg">
-          <button
-            type="button"
-            onClick={() => setDocType("materi")}
-            className={`py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all ${
-              docType === "materi"
-                ? "bg-white text-zinc-950 shadow-sm"
-                : "text-zinc-600 hover:text-zinc-900"
-            }`}
-          >
-            <BookOpen className="w-4 h-4 text-una-orange" />
-            <span>1. Modul Materi Belajar</span>
-          </button>
-
           <button
             type="button"
             onClick={() => setDocType("soal")}
@@ -167,77 +213,159 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
             }`}
           >
             <Layers className="w-4 h-4 text-una-orange" />
-            <span>2. Bank Soal & Tryout</span>
+            <span>1. Upload Soal PDF (Bank Soal)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setDocType("materi")}
+            className={`py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all ${
+              docType === "materi"
+                ? "bg-white text-zinc-950 shadow-sm"
+                : "text-zinc-600 hover:text-zinc-900"
+            }`}
+          >
+            <BookOpen className="w-4 h-4 text-una-orange" />
+            <span>2. Upload Materi PDF (Modul Belajar)</span>
           </button>
         </div>
 
         {/* Info Banner Alur Otomatis */}
-        <div className="p-4 rounded-2xl bg-orange-50/80 border border-orange-200 text-xs text-orange-950 flex items-start gap-3">
+        <div className="p-4 rounded-2xl bg-orange-50/80 border border-orange-200 text-xs text-orange-950 flex items-start gap-3 shadow-soft">
           <Sparkles className="w-4 h-4 text-una-orange shrink-0 mt-0.5" />
           <div className="leading-relaxed">
             <span className="font-extrabold block mb-0.5">
-              Alur Distribusi Otomatis AI UnaCPNS:
+              Alur Distribusi Otomatis Berkas Anda:
             </span>
-            {docType === "materi" ? (
+            {docType === "soal" ? (
               <span>
-                Dokumen materi akan diekstrak menjadi <strong>Bab & Topik Baru</strong>, tabel fakta historis,
-                jembatan keledai, dan kuis cek pemahaman. Hasilnya otomatis masuk ke{" "}
-                <strong className="text-una-orange">Menu Materi Pembelajaran (/materi)</strong>.
+                Dokumen PDF soal akan diekstrak otomatis menjadi <strong>butir-butir soal pilihan ganda A–E</strong>,
+                kunci jawaban, bobot TKP, dan pembahasan. Hasilnya otomatis masuk ke{" "}
+                <strong className="text-una-orange">Bank Soal & Paket Tryout (/admin/soal)</strong>.
               </span>
             ) : (
               <span>
-                Dokumen soal akan diekstrak menjadi <strong>Butir Soal Pilihan Ganda</strong> (Pertanyaan, Opsi A-E,
-                Kunci, Bobot TKP, & Pembahasan). Hasilnya otomatis masuk ke{" "}
-                <strong className="text-una-orange">Bank Soal & Paket Tryout (/admin/soal)</strong>.
+                Dokumen PDF bahan ajar akan diekstrak menjadi <strong>Bab & Topik Baru</strong>, tabel fakta historis,
+                mnemonik, dan kuis cek pemahaman. Hasilnya otomatis masuk ke{" "}
+                <strong className="text-una-orange">Menu Materi Pembelajaran (/materi)</strong>.
               </span>
             )}
           </div>
         </div>
 
-        {/* 2. Form Input / Upload Dokumen */}
-        <div className="bg-white rounded-2xl border border-zinc-200 p-5 sm:p-6 shadow-sm space-y-4">
-          <div className="flex items-center justify-between flex-wrap gap-2">
-            <label className="text-xs font-bold text-zinc-800 uppercase tracking-wider">
-              Isi Teks / Hasil Scan PDF
-            </label>
+        {/* 2. REAL FILE DROPZONE / UPLOADER PDF */}
+        <div className="bg-white rounded-2xl border border-zinc-200 p-5 sm:p-6 shadow-sm space-y-5">
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <label className="text-xs font-bold text-zinc-800 uppercase tracking-wider">
+                Unggah Berkas PDF {docType === "soal" ? "Soal Ujian" : "Modul Materi"}
+              </label>
 
-            {/* Tombol Contoh Cepat */}
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] text-zinc-400">Contoh Cepat:</span>
-              <button
-                type="button"
-                onClick={handleLoadSampleMateri}
-                className="px-2.5 py-1 rounded-lg bg-orange-100 text-orange-800 text-xs font-bold hover:bg-orange-200 transition-colors"
-              >
-                📜 PDF Materi Sejarah TWK
-              </button>
-              <button
-                type="button"
-                onClick={handleLoadSampleSoal}
-                className="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 text-xs font-bold hover:bg-blue-200 transition-colors"
-              >
-                📝 Lembar Soal Latihan
-              </button>
+              {/* Tombol Contoh Cepat */}
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] text-zinc-400">Contoh Cepat:</span>
+                <button
+                  type="button"
+                  onClick={handleLoadSampleSoal}
+                  className="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 text-xs font-bold hover:bg-blue-200 transition-colors"
+                >
+                  📝 Contoh Soal TWK
+                </button>
+                <button
+                  type="button"
+                  onClick={handleLoadSampleMateri}
+                  className="px-2.5 py-1 rounded-lg bg-orange-100 text-orange-800 text-xs font-bold hover:bg-orange-200 transition-colors"
+                >
+                  📜 PDF Materi Sejarah
+                </button>
+              </div>
+            </div>
+
+            {/* Hidden Native File Input */}
+            <input
+              type="file"
+              ref={fileInputRef}
+              accept=".pdf,application/pdf"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) handleFileChange(file);
+              }}
+            />
+
+            {/* Drag & Drop Visual Area */}
+            <div
+              onClick={() => fileInputRef.current?.click()}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={handleDrop}
+              className={`border-2 border-dashed rounded-2xl p-8 sm:p-10 text-center cursor-pointer transition-all ${
+                isDragging
+                  ? "border-una-orange bg-orange-50/50 scale-[1.01]"
+                  : selectedFile || fileName
+                  ? "border-emerald-400 bg-emerald-50/20"
+                  : "border-zinc-300 hover:border-una-orange hover:bg-orange-50/20 bg-zinc-50/60"
+              }`}
+            >
+              {selectedFile || fileName ? (
+                <div className="flex flex-col items-center justify-center space-y-2">
+                  <div className="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shadow-sm">
+                    <FileCheck className="w-7 h-7" />
+                  </div>
+                  <div>
+                    <h3 className="font-extrabold text-sm sm:text-base text-zinc-900 flex items-center gap-2 justify-center">
+                      <span>{fileName}</span>
+                      <button
+                        type="button"
+                        onClick={handleClearFile}
+                        className="p-1 rounded-full hover:bg-zinc-200 text-zinc-500 hover:text-rose-600 transition-colors"
+                        title="Hapus Berkas"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </h3>
+                    <p className="text-xs text-zinc-500 mt-0.5">
+                      {fileSizeStr || "Format PDF Siap Diproses"} · Klik untuk mengganti berkas
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mt-2">
+                    <CheckCircle2 className="w-3.5 h-3.5" /> Berkas Terpilih & Siap Dipindai Gemini AI
+                  </span>
+                </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center space-y-2">
+                  <div className="w-14 h-14 rounded-2xl bg-una-orange-soft text-una-orange flex items-center justify-center shadow-sm">
+                    <FileUp className="w-7 h-7" />
+                  </div>
+                  <div>
+                    <h3 className="font-extrabold text-sm sm:text-base text-zinc-900">
+                      Klik untuk Memilih Berkas PDF atau Seret ke Sini
+                    </h3>
+                    <p className="text-xs text-zinc-500 max-w-sm mx-auto mt-1 leading-relaxed">
+                      Mendukung PDF naskah soal tryout, modul pembelajaran, atau e-book bimbel (Maksimal 25 MB).
+                    </p>
+                  </div>
+                  <div className="pt-2">
+                    <button
+                      type="button"
+                      className="px-4 py-2 rounded-full bg-white border border-zinc-200 text-xs font-bold text-zinc-800 shadow-sm hover:bg-zinc-100 transition-colors"
+                    >
+                      Pilih Dokumen PDF
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
-
-          <textarea
-            rows={8}
-            value={rawText}
-            onChange={(e) => setRawText(e.target.value)}
-            placeholder={`Salin teks dari berkas PDF atau ketik materi/soal di sini...\n(Contoh: ${
-              docType === "materi"
-                ? "Judul bab, penjelasan kerajaan Hindu-Buddha, masa penjajahan, tabel tokoh, dsb."
-                : "1. Pertanyaan ... A. Opsi A B. Opsi B ... Kunci: B Pembahasan: ..."
-            })`}
-            className="w-full p-4 bg-zinc-50 rounded-xl border border-zinc-200 text-xs sm:text-sm text-zinc-800 font-mono placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-una-orange/30 resize-none leading-relaxed"
-          />
 
           {/* Opsi Kategori Subtes */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
             <div>
               <label className="block text-xs font-bold text-zinc-700 mb-1">
-                Kategori Subtes Utama
+                Kategori Subtes Target
               </label>
               <select
                 value={subtest}
@@ -247,20 +375,41 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                 <option value="TWK">TWK (Tes Wawasan Kebangsaan)</option>
                 <option value="TIU">TIU (Tes Inteligensia Umum)</option>
                 <option value="TKP">TKP (Tes Karakteristik Pribadi)</option>
+                <option value="ALL">Paket Lengkap Campuran (110 Soal)</option>
               </select>
             </div>
 
             <div>
               <label className="block text-xs font-bold text-zinc-700 mb-1">
-                Label Nama Dokumen Asli
+                Target Destinasi
               </label>
-              <input
-                type="text"
-                value={fileName}
-                onChange={(e) => setFileName(e.target.value)}
-                className="w-full h-10 px-3 rounded-lg border border-zinc-200 bg-zinc-50 text-xs font-bold text-zinc-800 focus:outline-none"
-              />
+              <div className="h-10 px-3 rounded-lg border border-zinc-200 bg-zinc-100 flex items-center text-xs font-bold text-zinc-700">
+                {docType === "soal" ? "→ Bank Soal & Paket Tryout (/admin/soal)" : "→ Modul Pembelajaran (/materi)"}
+              </div>
             </div>
+          </div>
+
+          {/* Opsi Tambahan: Ketik / Tempel Teks Manual */}
+          <div className="pt-1">
+            <button
+              type="button"
+              onClick={() => setShowManualText(!showManualText)}
+              className="text-xs font-bold text-una-orange hover:underline flex items-center gap-1"
+            >
+              <span>{showManualText ? "Sembunyikan Input Teks Manual" : "+ Atau Ketik / Tempel Teks Naskah Manual"}</span>
+            </button>
+
+            {showManualText && (
+              <div className="mt-3 space-y-2 animate-in fade-in-50 duration-200">
+                <textarea
+                  rows={6}
+                  value={rawText}
+                  onChange={(e) => setRawText(e.target.value)}
+                  placeholder={`Salin teks dari berkas PDF atau ketik materi/soal di sini...\n(Contoh: 1. Pertanyaan ... A. Opsi A B. Opsi B ... Kunci: B)`}
+                  className="w-full p-3.5 bg-zinc-50 rounded-xl border border-zinc-200 text-xs text-zinc-800 font-mono placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-una-orange/30 resize-none leading-relaxed"
+                />
+              </div>
+            )}
           </div>
 
           {errorMsg && (
@@ -274,18 +423,18 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
           <button
             type="button"
             onClick={handleStartProcess}
-            disabled={isProcessing || !rawText.trim()}
+            disabled={isProcessing || (!fileBase64 && !rawText.trim())}
             className="w-full py-3.5 rounded-xl bg-una-orange text-white font-extrabold text-sm shadow-glow hover:bg-una-orange-hover active:scale-98 transition-all disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2"
           >
             {isProcessing ? (
               <>
                 <div className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
-                <span>Gemini AI Sedang Mengekstrak Dokumen ({docType === "materi" ? "Modul Materi" : "Bank Soal"})...</span>
+                <span>Gemini AI Sedang Memindai Dokumen PDF ({docType === "soal" ? "Bank Soal" : "Modul Materi"})...</span>
               </>
             ) : (
               <>
                 <Sparkles className="w-4 h-4" />
-                <span>Mulai Deteksi & Ekstraksi AI Otomatis</span>
+                <span>Mulai Ekstraksi PDF dengan Gemini AI ({docType === "soal" ? "Ke Bank Soal" : "Ke Materi"})</span>
               </>
             )}
           </button>
@@ -298,7 +447,7 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600" />
                 <h3 className="font-extrabold text-base text-zinc-900">
-                  Hasil Deteksi AI Berhasil ({parsedResult.type})
+                  Hasil Ekstraksi AI Berhasil ({parsedResult.type})
                 </h3>
               </div>
 
@@ -307,7 +456,60 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
               </span>
             </div>
 
-            {/* ================= A. JIKA MATERI ================= */}
+            {/* ================= A. JIKA SOAL ================= */}
+            {parsedResult.type === "SOAL" && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-950 font-bold">
+                  <span>Total Soal Terdeteksi: {parsedResult.questions?.length || 0} Soal ({parsedResult.subtest})</span>
+                  <span>Siap Dimasukkan ke Paket Tryout</span>
+                </div>
+
+                <div className="space-y-3">
+                  {parsedResult.questions?.map((q: any, i: number) => (
+                    <div key={i} className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 text-xs space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="px-2 py-0.5 rounded-full bg-zinc-200 text-zinc-800 font-bold text-[10px]">
+                          Soal #{q.number || i + 1} · {q.subtest} · {q.topic || "SKD"}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">
+                          Kunci: {q.key}
+                        </span>
+                      </div>
+                      <p className="font-bold text-zinc-900 text-sm">{q.question}</p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-zinc-700">
+                        {q.options?.map((opt: any, optIdx: number) => (
+                          <div key={optIdx} className="p-1.5 rounded bg-white border border-zinc-200 text-[11px]">
+                            <span className="font-bold mr-1.5">{opt.label}.</span>
+                            <span>{opt.text}</span>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="p-2.5 rounded bg-amber-50 text-amber-900 text-[11px] font-medium leading-relaxed">
+                        💡 <strong>Pembahasan:</strong> {q.explanation}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Tombol Kirim ke Tempat Soal */}
+                <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
+                  <div className="text-xs text-emerald-700 font-bold flex items-center gap-1.5">
+                    <Check className="w-4 h-4" />
+                    <span>Soal terformat rapi sesuai skema BKN & siap di-review.</span>
+                  </div>
+
+                  <Link
+                    href="/admin/soal"
+                    className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-una-orange text-white font-bold text-xs flex items-center justify-center gap-2 shadow-glow hover:bg-una-orange-hover transition-all"
+                  >
+                    <span>Buka Tempat Bank Soal (/admin/soal)</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </div>
+            )}
+
+            {/* ================= B. JIKA MATERI ================= */}
             {parsedResult.type === "MATERI" && (
               <div className="space-y-4">
                 <div className="p-4 rounded-xl bg-orange-50 border border-orange-200">
@@ -381,59 +583,6 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                     className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-una-orange text-white font-bold text-xs flex items-center justify-center gap-2 shadow-glow hover:bg-una-orange-hover transition-all"
                   >
                     <span>Buka Tempat Materi (/materi)</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </div>
-            )}
-
-            {/* ================= B. JIKA SOAL ================= */}
-            {parsedResult.type === "SOAL" && (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-950 font-bold">
-                  <span>Total Soal Terdeteksi: {parsedResult.questions?.length || 0} Soal ({parsedResult.subtest})</span>
-                  <span>Siap Dimasukkan ke Paket Tryout</span>
-                </div>
-
-                <div className="space-y-3">
-                  {parsedResult.questions?.map((q: any, i: number) => (
-                    <div key={i} className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 text-xs space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="px-2 py-0.5 rounded-full bg-zinc-200 text-zinc-800 font-bold text-[10px]">
-                          Soal #{q.number || i + 1} · {q.subtest}
-                        </span>
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">
-                          Kunci: {q.key}
-                        </span>
-                      </div>
-                      <p className="font-bold text-zinc-900 text-sm">{q.question}</p>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-zinc-700">
-                        {q.options?.map((opt: any, optIdx: number) => (
-                          <div key={optIdx} className="p-1.5 rounded bg-white border border-zinc-200 text-[11px]">
-                            <span className="font-bold mr-1.5">{opt.label}.</span>
-                            <span>{opt.text}</span>
-                          </div>
-                        ))}
-                      </div>
-                      <div className="p-2 rounded bg-amber-50 text-amber-900 text-[11px] font-medium">
-                        💡 <strong>Pembahasan:</strong> {q.explanation}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Tombol Kirim ke Tempat Soal */}
-                <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
-                  <div className="text-xs text-emerald-700 font-bold flex items-center gap-1.5">
-                    <Check className="w-4 h-4" />
-                    <span>Soal terformat rapi sesuai skema BKN & siap di-review.</span>
-                  </div>
-
-                  <Link
-                    href="/admin/soal"
-                    className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-una-orange text-white font-bold text-xs flex items-center justify-center gap-2 shadow-glow hover:bg-una-orange-hover transition-all"
-                  >
-                    <span>Buka Tempat Bank Soal (/admin/soal)</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
