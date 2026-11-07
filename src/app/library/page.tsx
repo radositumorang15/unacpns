@@ -2,49 +2,84 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { TopBar } from "@/components/nav/TopBar";
 import { FloatingBottomDock } from "@/components/nav/FloatingBottomDock";
 import { DesktopSidebar } from "@/components/nav/DesktopSidebar";
 import { DesktopRightPanel } from "@/components/nav/DesktopRightPanel";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { Bookmark, Download, Star, CheckCircle2, XCircle, ArrowUpRight } from "lucide-react";
+import {
+  Bookmark,
+  Download,
+  Star,
+  CheckCircle2,
+  XCircle,
+  ArrowUpRight,
+  Sparkles,
+  RotateCcw,
+  BookOpen,
+  HelpCircle,
+  FileText,
+  Lightbulb,
+  Clock,
+  ArrowRight,
+} from "lucide-react";
 
 export default function LibraryPage() {
-  const [activeTab, setActiveTab] = useState<"riwayat" | "tersimpan">("tersimpan");
+  const [activeTab, setActiveTab] = useState<"tersimpan" | "riwayat" | "catatan">("tersimpan");
 
   const savedQuestions = [
     {
       id: "saved-1",
       subtest: "TIU",
-      topic: "Numerik Deret",
-      title: "Pola Bilangan Bertingkat & Pecahan Campuran",
-      rating: "4.8",
+      topic: "Numerik Deret Bertingkat",
+      title: "Pola Bilangan Bertingkat Dua (+3, +6, +12, +24) & Pecahan",
+      rating: "4.9",
       savedAt: "Disimpan 3 hari lalu",
+      srsDue: "Ulas Hari Ini (H+3)",
       bg: "bg-tiu",
       border: "border-[#BBDEFB]",
       chipText: "text-[#0D47A1]",
+      link: "/materi/belajar/M09/M09-1A",
     },
     {
       id: "saved-2",
       subtest: "TWK",
-      topic: "Pilar Negara",
-      title: "Hierarki Peraturan Perundang-undangan RI (UU No. 12/2011)",
+      topic: "Pilar Negara & Tata Urutan Perundangan",
+      title: "Hierarki Peraturan Perundang-undangan RI Sesuai UU No. 12/2011",
       rating: "4.9",
       savedAt: "Disimpan 1 minggu lalu",
+      srsDue: "Ulas 2 Hari Lagi (H+7)",
       bg: "bg-twk",
       border: "border-[#C8E6C9]",
       chipText: "text-[#1B5E20]",
+      link: "/materi/belajar/M02/M02-2A",
     },
     {
       id: "saved-3",
       subtest: "TKP",
-      topic: "Pelayanan Publik",
-      title: "Penanganan Aduan Pasien Rumah Sakit Tanpa Diskriminasi",
+      topic: "Pelayanan Publik Bebas Pungli",
+      title: "Penanganan Dilema SOP Pasien Gawat Darurat vs Verifikasi Berkas",
       rating: "4.8",
       savedAt: "Disimpan 3 hari lalu",
+      srsDue: "Siap Diuji",
       bg: "bg-tkp",
       border: "border-[#E1BEE7]",
       chipText: "text-[#4A148C]",
+      link: "/materi/belajar/M16/M16-1A",
+    },
+    {
+      id: "saved-4",
+      subtest: "TIU",
+      topic: "Figural Matriks 9-Kotak",
+      title: "Rotasi 90 Derajat Searah Jarum Jam + Eliminasi Bentuk Tengah",
+      rating: "5.0",
+      savedAt: "Disimpan kemarin",
+      srsDue: "Ulas Hari Ini (H+1)",
+      bg: "bg-tiu",
+      border: "border-[#BBDEFB]",
+      chipText: "text-[#0D47A1]",
+      link: "/materi/belajar/M04/M04-4B",
     },
   ];
 
@@ -58,7 +93,7 @@ export default function LibraryPage() {
       scoreTiu: 135,
       scoreTkp: 182,
       isPassed: true,
-      formation: "UMUM",
+      formation: "UMUM (Min: 65/80/166)",
     },
     {
       id: "hist-2",
@@ -69,7 +104,31 @@ export default function LibraryPage() {
       scoreTiu: 110,
       scoreTkp: 180,
       isPassed: false,
-      formation: "UMUM",
+      formation: "UMUM (Min: 65/80/166)",
+    },
+  ];
+
+  const quickNotes = [
+    {
+      id: "note-1",
+      title: "Jembatan Keledai Tata Urutan UU (UU 12/2011)",
+      tag: "TWK • Hafalan",
+      content:
+        "UUD 45 → TAP MPR → UU / PERPPU → PP → PERPRES → PERDA PROV → PERDA KAB/KOTA. (Ingat: 'Udang Taplak Untuk Pak Presiden Provinsi Kota')",
+    },
+    {
+      id: "note-2",
+      title: "Trik Cepat Perbandingan Terbalik TIU",
+      tag: "TIU • Rumus Kilat",
+      content:
+        "Jika pekerja ditambah, hari berkurang. Rumus: (Pekerja 1 × Waktu 1) = (Pekerja 2 × Waktu 2). Jika terhenti X hari, kalikan sisa pekerja dengan sisa hari.",
+    },
+    {
+      id: "note-3",
+      title: "Pola Opsi 5 Poin TKP Jejaring Kerja",
+      tag: "TKP • Strategi",
+      content:
+        "Pilih jawaban yang: 1) Terbuka mendengar pendapat, 2) Berinisiatif menghubungkan tim, 3) Tidak mengutamakan ego pribadi, 4) Menyediakan solusi win-win.",
     },
   ];
 
@@ -82,55 +141,126 @@ export default function LibraryPage() {
 
         <main className="max-w-4xl w-full mx-auto px-4 sm:px-6 py-4 space-y-6">
           {/* Header */}
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
-              Koleksi <span className="text-una-orange">Saya</span>
-            </h2>
-            <p className="text-xs sm:text-sm text-muted mt-0.5">
-              Pantau riwayat tryout dan soal yang Anda simpan untuk ulasan
-            </p>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
+                Koleksi <span className="text-una-orange">Saya</span>
+              </h2>
+              <p className="text-xs sm:text-sm text-muted mt-0.5">
+                Bank ulasan pribadi, Spaced Repetition (SRS), dan arsip riwayat tryout CAT.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className="px-3 py-1.5 rounded-full bg-peach text-una-orange text-xs font-mono font-bold flex items-center gap-1.5 border border-una-orange/30">
+                <Sparkles className="w-3.5 h-3.5" />
+                Spaced Repetition Active
+              </span>
+            </div>
           </div>
 
-          {/* Dua Kartu Counter Berdampingan (Sesuai Screenshot 1 Tengah) */}
-          <div className="grid grid-cols-2 gap-3 sm:gap-4">
+          {/* Edukasi Fungsi Koleksi Saya (PRD Alignment Banner) */}
+          <div className="p-4 sm:p-5 rounded-2xl bg-amber-50/90 border border-amber-200 text-xs text-amber-950 space-y-2.5 shadow-sm">
+            <div className="flex items-center gap-2 font-bold text-amber-900 text-sm">
+              <HelpCircle className="w-4 h-4 text-una-orange" />
+              <span>Untuk Apa Menu &quot;Koleksi Saya&quot; Ini?</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+              <div className="p-3 rounded-xl bg-white/80 border border-amber-200/70">
+                <span className="font-extrabold text-amber-900 block mb-1">
+                  1. Bank Soal Sukar & SRS
+                </span>
+                <p className="text-[11px] text-amber-900/80 leading-relaxed">
+                  Soal yang Anda bookmark saat ujian/latihan dijadwalkan ulang secara berkala (H+1, H+3, H+7) agar Anda tidak mengulangi kesalahan serupa.
+                </p>
+              </div>
+
+              <div className="p-3 rounded-xl bg-white/80 border border-amber-200/70">
+                <span className="font-extrabold text-amber-900 block mb-1">
+                  2. Riwayat & Rapor CAT
+                </span>
+                <p className="text-[11px] text-amber-900/80 leading-relaxed">
+                  Menyimpan rekam jejak skor total dan per-subtes dari semua paket CAT yang pernah dikerjakan, lengkap dengan status Passing Grade resmi.
+                </p>
+              </div>
+
+              <div className="p-3 rounded-xl bg-white/80 border border-amber-200/70">
+                <span className="font-extrabold text-amber-900 block mb-1">
+                  3. Rumus & Catatan Kilat AI
+                </span>
+                <p className="text-[11px] text-amber-900/80 leading-relaxed">
+                  Tempat menyimpan trik eliminasi, jembatan keledai, dan cheat-sheet yang bisa dibaca cepat saat mendekati hari ujian.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Dua Kartu Counter Berdampingan */}
+          <div className="grid grid-cols-3 gap-3 sm:gap-4">
             <div className="p-4 rounded-card bg-surface border border-subtle shadow-soft flex items-center gap-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-tiu border border-[#BBDEFB] flex items-center justify-center font-mono font-extrabold text-xl text-[#0D47A1]">
+              <div className="w-11 h-11 rounded-2xl bg-[#FFF8E1] border border-[#FFE082] flex items-center justify-center font-mono font-extrabold text-xl text-[#F57F17]">
+                08
+              </div>
+              <div>
+                <span className="block font-bold text-xs sm:text-sm text-ink leading-tight">
+                  Soal SRS
+                </span>
+                <span className="text-[11px] text-muted font-medium">Tersimpan</span>
+              </div>
+            </div>
+
+            <div className="p-4 rounded-card bg-surface border border-subtle shadow-soft flex items-center gap-3.5">
+              <div className="w-11 h-11 rounded-2xl bg-tiu border border-[#BBDEFB] flex items-center justify-center font-mono font-extrabold text-xl text-[#0D47A1]">
                 12
               </div>
               <div>
                 <span className="block font-bold text-xs sm:text-sm text-ink leading-tight">
-                  Tryout
+                  Tryout CAT
                 </span>
                 <span className="text-[11px] text-muted font-medium">Selesai</span>
               </div>
             </div>
 
             <div className="p-4 rounded-card bg-surface border border-subtle shadow-soft flex items-center gap-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-[#FFF8E1] border border-[#FFE082] flex items-center justify-center font-mono font-extrabold text-xl text-[#F57F17]">
-                08
+              <div className="w-11 h-11 rounded-2xl bg-twk border border-[#C8E6C9] flex items-center justify-center font-mono font-extrabold text-xl text-[#1B5E20]">
+                03
               </div>
               <div>
                 <span className="block font-bold text-xs sm:text-sm text-ink leading-tight">
-                  Soal
+                  Catatan AI
                 </span>
-                <span className="text-[11px] text-muted font-medium">Tersimpan</span>
+                <span className="text-[11px] text-muted font-medium">Cheat-Sheet</span>
               </div>
             </div>
           </div>
 
-          {/* Segmented Control Pill: Riwayat vs Tersimpan */}
+          {/* Segmented Control Pill: 3 Tab */}
           <SegmentedControl
             options={[
+              { value: "tersimpan", label: "Soal Tersimpan (SRS)" },
               { value: "riwayat", label: "Riwayat Tryout" },
-              { value: "tersimpan", label: "Soal Tersimpan" },
+              { value: "catatan", label: "Catatan & Cheat Sheet" },
             ]}
             value={activeTab}
-            onChange={(val) => setActiveTab(val)}
+            onChange={(val) => setActiveTab(val as any)}
           />
 
-          {/* Konten Tab Tersimpan */}
+          {/* ================= KONTEN TAB TERSIMPAN (SRS) ================= */}
           {activeTab === "tersimpan" && (
             <div className="space-y-3">
+              <div className="p-3 bg-surface rounded-xl border border-subtle flex items-center justify-between text-xs">
+                <span className="font-bold text-ink flex items-center gap-1.5">
+                  <RotateCcw className="w-4 h-4 text-una-orange" />
+                  Jadwal Review Berkala Hari Ini: 2 Soal Siap Ulas
+                </span>
+                <Link
+                  href="/materi"
+                  className="px-3 py-1 rounded-full bg-una-orange hover:bg-una-orange-hover text-white font-bold text-xs shadow-glow transition-all"
+                >
+                  Mulai Review Cepat
+                </Link>
+              </div>
+
               {savedQuestions.map((q) => (
                 <div
                   key={q.id}
@@ -138,12 +268,18 @@ export default function LibraryPage() {
                 >
                   {/* Top Bar: Subtest Chip & Rating */}
                   <div className="flex items-center justify-between mb-2">
-                    <span
-                      className={`px-2.5 py-0.5 rounded-full bg-white/70 backdrop-blur-sm text-[11px] font-bold ${q.chipText}`}
-                    >
-                      {q.subtest} · {q.topic}
-                    </span>
-                    <span className="flex items-center gap-1 text-xs font-bold text-amber-700 bg-white/70 px-2 py-0.5 rounded-full">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full bg-white/80 backdrop-blur-sm text-[11px] font-bold ${q.chipText}`}
+                      >
+                        {q.subtest} · {q.topic}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900 text-[10px] font-mono font-bold">
+                        {q.srsDue}
+                      </span>
+                    </div>
+
+                    <span className="flex items-center gap-1 text-xs font-bold text-amber-700 bg-white/80 px-2 py-0.5 rounded-full">
                       <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
                       {q.rating}
                     </span>
@@ -159,17 +295,18 @@ export default function LibraryPage() {
                     <span className="text-xs text-ink/65 font-medium">{q.savedAt}</span>
 
                     <div className="flex items-center gap-2">
+                      <Link
+                        href={q.link}
+                        className="px-3 py-1.5 rounded-xl bg-white hover:bg-zinc-50 border border-subtle text-xs font-bold text-una-orange shadow-sm flex items-center gap-1 transition-all"
+                      >
+                        <span>Buka Materi</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
                       <button
                         title="Simpan Bookmark"
-                        className="w-9 h-9 rounded-full bg-white text-ink flex items-center justify-center shadow-sm hover:text-una-orange transition-colors"
+                        className="w-8 h-8 rounded-full bg-white text-ink flex items-center justify-center shadow-sm hover:text-una-orange transition-colors"
                       >
                         <Bookmark className="w-4 h-4 fill-una-orange text-una-orange" />
-                      </button>
-                      <button
-                        title="Unduh PDF"
-                        className="w-9 h-9 rounded-full bg-white text-ink flex items-center justify-center shadow-sm hover:text-una-orange transition-colors"
-                      >
-                        <Download className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
@@ -178,7 +315,7 @@ export default function LibraryPage() {
             </div>
           )}
 
-          {/* Konten Tab Riwayat */}
+          {/* ================= KONTEN TAB RIWAYAT ================= */}
           {activeTab === "riwayat" && (
             <div className="space-y-3">
               {tryoutHistory.map((item) => (
@@ -213,19 +350,19 @@ export default function LibraryPage() {
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between pt-3 border-t border-subtle">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-subtle">
                     <div className="flex items-center gap-3">
                       <span className="text-2xl font-extrabold font-mono text-ink">
                         {item.totalScore}
                       </span>
-                      <div className="flex gap-1.5 text-[11px] font-mono">
-                        <span className="px-1.5 py-0.5 rounded bg-twk text-[#1B5E20]">
+                      <div className="flex flex-wrap gap-1.5 text-[11px] font-mono">
+                        <span className="px-2 py-0.5 rounded bg-twk text-[#1B5E20]">
                           TWK: {item.scoreTwk}
                         </span>
-                        <span className="px-1.5 py-0.5 rounded bg-tiu text-[#0D47A1]">
+                        <span className="px-2 py-0.5 rounded bg-tiu text-[#0D47A1]">
                           TIU: {item.scoreTiu}
                         </span>
-                        <span className="px-1.5 py-0.5 rounded bg-tkp text-[#4A148C]">
+                        <span className="px-2 py-0.5 rounded bg-tkp text-[#4A148C]">
                           TKP: {item.scoreTkp}
                         </span>
                       </div>
@@ -233,12 +370,41 @@ export default function LibraryPage() {
 
                     <Link
                       href={`/ujian/demo-session-1/hasil`}
-                      className="flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-una-orange text-white font-bold text-xs shadow-glow hover:bg-una-orange-hover transition-colors"
+                      className="inline-flex items-center justify-center gap-1 px-4 py-2 rounded-full bg-una-orange text-white font-bold text-xs shadow-glow hover:bg-una-orange-hover transition-colors self-end sm:self-auto"
                     >
-                      <span>Lihat Rapor</span>
+                      <span>Lihat Rapor Detail</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* ================= KONTEN TAB CATATAN & CHEAT SHEET ================= */}
+          {activeTab === "catatan" && (
+            <div className="space-y-3">
+              {quickNotes.map((note) => (
+                <div
+                  key={note.id}
+                  className="p-4 sm:p-5 rounded-2xl bg-surface border border-subtle shadow-soft space-y-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="px-2 py-0.5 rounded bg-peach text-una-orange text-[10px] font-mono font-bold">
+                      {note.tag}
+                    </span>
+                    <button className="text-muted hover:text-una-orange transition-colors">
+                      <Download className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <h4 className="font-extrabold text-sm sm:text-base text-ink">
+                    {note.title}
+                  </h4>
+
+                  <p className="text-xs sm:text-sm text-ink/80 bg-canvas p-3 rounded-xl border border-subtle font-mono leading-relaxed">
+                    {note.content}
+                  </p>
                 </div>
               ))}
             </div>
@@ -251,4 +417,3 @@ export default function LibraryPage() {
     </div>
   );
 }
-

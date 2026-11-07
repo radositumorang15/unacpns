@@ -43,7 +43,6 @@ export default function MateriPage() {
   const [activeTab, setActiveTab] = useState<"resmi" | "evolusi" | "legacy" | "lab">("resmi");
   const [subtestFilter, setSubtestFilter] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedSubtopic, setSelectedSubtopic] = useState<CurriculumSubtopic | null>(null);
   const [showMnemonicModal, setShowMnemonicModal] = useState(false);
   const [selectedPlaygroundBlock, setSelectedPlaygroundBlock] = useState<string>("timeline");
 
@@ -253,9 +252,9 @@ export default function MateriPage() {
                         {/* Sub-topik List Items */}
                         <div className="mt-3.5 space-y-1.5 pt-3 border-t border-subtle/80">
                           {mod.subtopics.map((st) => (
-                            <button
+                            <Link
                               key={st.sub_id}
-                              onClick={() => setSelectedSubtopic(st)}
+                              href={`/materi/belajar/${mod.module_code}/${st.sub_id}`}
                               className="w-full p-2.5 rounded-xl bg-canvas hover:bg-peach/30 border border-subtle/80 hover:border-una-orange/40 text-left transition-all flex items-center justify-between group"
                             >
                               <div className="min-w-0 pr-2">
@@ -269,7 +268,7 @@ export default function MateriPage() {
                               <span className="shrink-0 p-1 rounded-lg bg-surface text-una-orange border border-subtle group-hover:bg-una-orange group-hover:text-white transition-all">
                                 <Play className="w-3 h-3 fill-current" />
                               </span>
-                            </button>
+                            </Link>
                           ))}
                         </div>
                       </div>
@@ -279,12 +278,12 @@ export default function MateriPage() {
                           Bank: {mod.question_count} Soal Teruji
                         </span>
                         {mod.subtopics[0] && (
-                          <button
-                            onClick={() => setSelectedSubtopic(mod.subtopics[0])}
+                          <Link
+                            href={`/materi/belajar/${mod.module_code}/${mod.subtopics[0].sub_id}`}
                             className="px-3.5 py-1.5 rounded-full bg-una-orange hover:bg-una-orange-hover text-white text-xs font-bold shadow-glow transition-all"
                           >
                             Mulai Belajar PPMURI
-                          </button>
+                          </Link>
                         )}
                       </div>
                     </div>
@@ -396,16 +395,16 @@ export default function MateriPage() {
 
                       <div className="mt-3 space-y-1.5 pt-3 border-t border-subtle">
                         {mod.subtopics.map((st) => (
-                          <button
+                          <Link
                             key={st.sub_id}
-                            onClick={() => setSelectedSubtopic(st)}
-                            className="w-full p-2.5 rounded-xl bg-canvas hover:bg-subtle border border-subtle text-left transition-all flex items-center justify-between"
+                            href={`/materi/belajar/${mod.module_code}/${st.sub_id}`}
+                            className="w-full p-2.5 rounded-xl bg-canvas hover:bg-subtle border border-subtle text-left transition-all flex items-center justify-between group"
                           >
-                            <span className="text-xs font-bold text-ink truncate pr-2">
+                            <span className="text-xs font-bold text-ink truncate pr-2 group-hover:text-una-orange transition-colors">
                               {st.title}
                             </span>
                             <Play className="w-3.5 h-3.5 text-una-orange shrink-0 fill-current" />
-                          </button>
+                          </Link>
                         ))}
                       </div>
                     </div>
@@ -413,12 +412,12 @@ export default function MateriPage() {
                     <div className="mt-4 pt-3 border-t border-subtle flex items-center justify-between text-xs text-muted">
                       <span>{mod.question_count} Soal Latihan</span>
                       {mod.subtopics[0] && (
-                        <button
-                          onClick={() => setSelectedSubtopic(mod.subtopics[0])}
+                        <Link
+                          href={`/materi/belajar/${mod.module_code}/${mod.subtopics[0].sub_id}`}
                           className="font-bold text-una-orange hover:underline"
                         >
                           Buka Modul ›
-                        </button>
+                        </Link>
                       )}
                     </div>
                   </div>
@@ -496,15 +495,6 @@ export default function MateriPage() {
 
       <DesktopRightPanel />
       <FloatingBottomDock />
-
-      {/* ================= MODAL SIKLUS BELAJAR PPMURI ================= */}
-      {selectedSubtopic && (
-        <PpmuriLessonModal
-          subtopic={selectedSubtopic}
-          onClose={() => setSelectedSubtopic(null)}
-          onComplete={() => {}}
-        />
-      )}
 
       {/* ================= MODAL KAMUS MNEMONIK HAFALAN ================= */}
       {showMnemonicModal && (

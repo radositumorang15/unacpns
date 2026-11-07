@@ -1590,3 +1590,4 @@ export const MNEMONIC_CHEATSHEET = [
     explanation: "Jika nilai total kumulatif peserta kembar di batas 3x formasi, penentu kelulusan diurutkan dari skor TKP, lalu TIU, lalu TWK.",
   },
 ];
+
