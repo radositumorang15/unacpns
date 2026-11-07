@@ -73,7 +73,7 @@ export default function DashboardPage() {
                   bg: "bg-tiu",
                   border: "border-[#BBDEFB]",
                   tagColor: "text-[#0D47A1] bg-white/70",
-                  href: "/materi",
+                  href: "/materi/belajar/M09/M09-1A",
                 },
                 {
                   id: "rec-2",
@@ -84,7 +84,7 @@ export default function DashboardPage() {
                   bg: "bg-twk",
                   border: "border-[#C8E6C9]",
                   tagColor: "text-[#1B5E20] bg-white/70",
-                  href: "/materi",
+                  href: "/materi/belajar/M02/M02-1A",
                 },
                 {
                   id: "rec-3",
@@ -95,7 +95,7 @@ export default function DashboardPage() {
                   bg: "bg-tkp",
                   border: "border-[#E1BEE7]",
                   tagColor: "text-[#4A148C] bg-white/70",
-                  href: "/materi",
+                  href: "/materi/belajar/M16/M16-1A",
                 },
               ].map((item) => (
                 <Link
