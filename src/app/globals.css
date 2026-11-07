@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #FAF8F5;
+  --color-surface: #FFFFFF;
+  --color-subtle: #F3EFEA;
+  --color-peach: #FDEBDD;
+  --color-hero-olive: #EAEFCB;
+  --color-una-orange: #FF6B00;
+  --color-una-orange-hover: #E65C00;
+  --color-una-orange-soft: #FFF0E5;
+  --color-una-gold: #FFD54F;
+  --color-ink: #18181B;
+  --color-muted: #64748B;
+  --color-twk: #E3F1E1;
+  --color-tiu: #DCEEFA;
+  --color-tkp: #EBDDF3;
+  --color-tryout: #FBF1CF;
+  --color-warn-soft: #FDE8E8;
+  --color-warn-border: #F5B5B5;
+
+  --radius-card: 1.5rem;
+  --radius-hero: 1.75rem;
+  --radius-control: 0.875rem;
+
+  --shadow-soft: 0 8px 30px rgba(24, 24, 27, 0.04);
+  --shadow-dock: 0 12px 40px rgba(24, 24, 27, 0.10);
+  --shadow-glow: 0 8px 20px rgba(255, 107, 0, 0.28);
+
+  --font-sans: var(--font-plus-jakarta), system-ui, sans-serif;
+  --font-body: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(1.5deg); }
+}
+
+.animate-3d-float { 
+  animation: float-slow 4s ease-in-out infinite; 
+}
+
+/* Tekstur garis tipis pada kartu pastel (lihat screenshot) */
+.card-texture {
+  background-image: repeating-linear-gradient(
+    135deg, rgba(255,255,255,.35) 0 2px, transparent 2px 22px);
+}
+
+/* Scrollbar subtle styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.2);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-3d-float { animation: none; }
+  * { scroll-behavior: auto !important; }
+}
+
