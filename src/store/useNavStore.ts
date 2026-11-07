@@ -14,3 +14,4 @@ export const useNavStore = create<NavStore>((set) => ({
   toggleMobileSidebar: () =>
     set((state) => ({ isMobileSidebarOpen: !state.isMobileSidebarOpen })),
 }));
+

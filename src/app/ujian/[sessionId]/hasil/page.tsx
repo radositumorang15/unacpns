@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState, use } from "react";
+import { useEffect, useState, useMemo, use } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import confetti from "canvas-confetti";
 import {
   Trophy,
@@ -15,6 +14,11 @@ import {
   ChevronDown,
   Sparkles,
   Zap,
+  HelpCircle,
+  Filter,
+  Check,
+  X,
+  MessageSquare,
 } from "lucide-react";
 import {
   Radar,
@@ -24,6 +28,30 @@ import {
   PolarRadiusAxis,
   ResponsiveContainer,
 } from "recharts";
+import { useExamStore } from "@/store/useExamStore";
+
+interface OptionItem {
+  label: string;
+  body_md: string;
+  weight: number;
+}
+
+interface QuestionReviewItem {
+  id: string;
+  number: number;
+  subtest: "TWK" | "TIU" | "TKP";
+  topic_name: string;
+  body_md: string;
+  options: OptionItem[];
+  selected_label: string | null;
+  correct_label: string;
+  score: number;
+  max_score: number;
+  is_correct: boolean;
+  is_doubtful?: boolean;
+  explanation_md: string;
+  shortcut_md?: string;
+}
 
 interface HasilData {
   session_id: string;
@@ -33,7 +61,7 @@ interface HasilData {
   score_tkp: number;
   total_score: number;
   is_passed: boolean;
-  items?: any[];
+  items?: QuestionReviewItem[];
 }
 
 export default function HasilUjianPage({
@@ -42,18 +70,22 @@ export default function HasilUjianPage({
   params: Promise<{ sessionId: string }>;
 }) {
   const { sessionId } = use(params);
+  const { answers } = useExamStore();
+
   const [data, setData] = useState<HasilData | null>(null);
   const [activeTab, setActiveTab] = useState<"ringkasan" | "pembahasan">("ringkasan");
-  const [expandedQuestion, setExpandedQuestion] = useState<string | null>(null);
+  const [subtestFilter, setSubtestFilter] = useState<string>("ALL");
+  const [statusFilter, setStatusFilter] = useState<string>("ALL");
+  const [expandedId, setExpandedId] = useState<number | null>(null);
+  const [bookmarkedIds, setBookmarkedIds] = useState<Set<number>>(new Set());
 
   useEffect(() => {
-    // Ambil hasil submit atau mock data
     async function fetchResults() {
       try {
         const res = await fetch(`/api/exam/submit`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ sessionId }),
+          body: JSON.stringify({ sessionId, answers }),
         });
         const result = await res.json();
         setData(result);
@@ -65,42 +97,97 @@ export default function HasilUjianPage({
             origin: { y: 0.6 },
           });
         }
-      } catch {
-        // Fallback mock
-        const mock: HasilData = {
-          session_id: sessionId,
-          formation: "UMUM",
-          score_twk: 95,
-          score_tiu: 135,
-          score_tkp: 182,
-          total_score: 412,
-          is_passed: true,
-        };
-        setData(mock);
+      } catch (err) {
+        console.error("Gagal memuat hasil:", err);
       }
     }
 
     fetchResults();
-  }, [sessionId]);
+  }, [sessionId, answers]);
+
+  const toggleBookmark = (num: number) => {
+    setBookmarkedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(num)) next.delete(num);
+      else next.add(num);
+      return next;
+    });
+  };
+
+  // 15 Topik Radar Chart Data
+  const radarData = useMemo(() => {
+    if (!data?.items || data.items.length === 0) {
+      return [
+        { subject: "Nasionalisme", A: 85, fullMark: 100 },
+        { subject: "Integritas", A: 90, fullMark: 100 },
+        { subject: "Bela Negara", A: 78, fullMark: 100 },
+        { subject: "Pilar Negara", A: 82, fullMark: 100 },
+        { subject: "Bahasa Indo", A: 88, fullMark: 100 },
+        { subject: "Verbal Analogi", A: 75, fullMark: 100 },
+        { subject: "Numerik Deret", A: 92, fullMark: 100 },
+        { subject: "Aritmatika", A: 80, fullMark: 100 },
+        { subject: "Figural", A: 70, fullMark: 100 },
+        { subject: "Pelayanan Publik", A: 88, fullMark: 100 },
+        { subject: "Jejaring Kerja", A: 85, fullMark: 100 },
+        { subject: "Sosial Budaya", A: 84, fullMark: 100 },
+        { subject: "TIK", A: 90, fullMark: 100 },
+        { subject: "Profesionalisme", A: 86, fullMark: 100 },
+        { subject: "Anti Radikalisme", A: 89, fullMark: 100 },
+      ];
+    }
+
+    const topicScores: Record<string, { total: number; max: number }> = {};
+    data.items.forEach((item) => {
+      const topic = item.topic_name || item.subtest;
+      if (!topicScores[topic]) {
+        topicScores[topic] = { total: 0, max: 0 };
+      }
+      topicScores[topic].total += item.score;
+      topicScores[topic].max += item.max_score;
+    });
+
+    return Object.entries(topicScores).slice(0, 10).map(([subject, val]) => ({
+      subject: subject.length > 14 ? subject.substring(0, 14) + "…" : subject,
+      A: Math.round((val.total / (val.max || 1)) * 100),
+      fullMark: 100,
+    }));
+  }, [data]);
+
+  // Filter Soal untuk Tab Pembahasan
+  const filteredItems = useMemo(() => {
+    if (!data?.items) return [];
+
+    return data.items.filter((item) => {
+      // Filter Subtes
+      if (subtestFilter !== "ALL" && item.subtest !== subtestFilter) return false;
+
+      // Filter Status
+      if (statusFilter === "CORRECT") {
+        return item.is_correct;
+      }
+      if (statusFilter === "WRONG") {
+        return !item.is_correct && item.selected_label !== null;
+      }
+      if (statusFilter === "EMPTY") {
+        return item.selected_label === null;
+      }
+      if (statusFilter === "DOUBT") {
+        return item.is_doubtful;
+      }
+
+      return true;
+    });
+  }, [data?.items, subtestFilter, statusFilter]);
 
   if (!data) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen bg-canvas p-6">
         <div className="w-12 h-12 rounded-full border-4 border-una-orange border-t-transparent animate-spin mb-4" />
-        <h2 className="text-lg font-bold text-ink">Menghitung Skor Kelulusanmu...</h2>
+        <h2 className="text-lg font-bold text-ink">Menghitung Hasil Evaluasi KepmenPAN-RB...</h2>
+        <p className="text-xs text-muted mt-1">Menganalisis 110 soal, passing grade, dan radar kekuatan sub-topik</p>
       </div>
     );
   }
-
-  // Data Radar Chart 6 Dimensi Performa
-  const radarData = [
-    { subject: "Nasionalisme", A: 85, fullMark: 100 },
-    { subject: "Integritas", A: 90, fullMark: 100 },
-    { subject: "Verbal Analogi", A: 75, fullMark: 100 },
-    { subject: "Numerik Deret", A: 95, fullMark: 100 },
-    { subject: "Pelayanan Publik", A: 88, fullMark: 100 },
-    { subject: "Profesionalisme", A: 82, fullMark: 100 },
-  ];
 
   const minTwk = 65;
   const minTiu = 80;
@@ -113,212 +200,518 @@ export default function HasilUjianPage({
         <Link href="/dashboard" className="text-sm font-bold text-una-orange hover:underline">
           ← Kembali ke Dashboard
         </Link>
-        <div className="flex items-center gap-2">
+
+        {/* Tab Switcher Header */}
+        <div className="flex items-center p-1 bg-subtle rounded-full border border-subtle text-xs font-bold">
           <button
-            onClick={() => {
-              if (navigator.share) {
-                navigator.share({
-                  title: "Hasil Tryout SKD CPNS - UnaCPNS",
-                  text: `Saya baru saja menyelesaikan simulasi CAT CPNS dengan skor ${data.total_score}/550 di UnaCPNS!`,
-                  url: window.location.href,
-                });
-              }
-            }}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-subtle text-ink font-semibold text-xs border border-subtle hover:bg-zinc-200 transition-colors"
+            onClick={() => setActiveTab("ringkasan")}
+            className={`px-3.5 py-1.5 rounded-full transition-all ${
+              activeTab === "ringkasan"
+                ? "bg-una-orange text-white shadow-sm"
+                : "text-muted hover:text-ink"
+            }`}
           >
-            <Share2 className="w-3.5 h-3.5" />
-            <span>Bagikan</span>
+            📊 Rapor & Radar
+          </button>
+          <button
+            onClick={() => setActiveTab("pembahasan")}
+            className={`px-3.5 py-1.5 rounded-full transition-all flex items-center gap-1.5 ${
+              activeTab === "pembahasan"
+                ? "bg-una-orange text-white shadow-sm"
+                : "text-muted hover:text-ink"
+            }`}
+          >
+            <span>📖 Pembahasan (110)</span>
           </button>
         </div>
+
+        <button
+          onClick={() => {
+            if (navigator.share) {
+              navigator.share({
+                title: "Hasil Tryout SKD CPNS - UnaCPNS",
+                text: `Saya baru saja menyelesaikan simulasi CAT CPNS dengan skor ${data.total_score}/550 di UnaCPNS!`,
+                url: window.location.href,
+              });
+            }
+          }}
+          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-subtle text-ink font-semibold text-xs border border-subtle hover:bg-zinc-200 transition-colors"
+        >
+          <Share2 className="w-3.5 h-3.5" />
+          <span className="hidden sm:inline">Bagikan</span>
+        </button>
       </header>
 
-      <main className="max-w-3xl mx-auto p-4 sm:p-6 space-y-6">
-        {/* 1. KARTU HERO SKOR UTAMA */}
-        <div
-          className={`relative rounded-hero p-6 sm:p-8 text-center border shadow-soft overflow-hidden ${
-            data.is_passed
-              ? "bg-gradient-to-b from-[#E8F5E9] to-[#C8E6C9]/40 border-emerald-300"
-              : "bg-gradient-to-b from-[#FFEBEE] to-[#FFCDD2]/40 border-rose-300"
-          }`}
-        >
-          {/* Status Badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-4 shadow-sm font-bold text-xs uppercase tracking-wider bg-surface">
-            {data.is_passed ? (
-              <>
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 fill-emerald-100" />
-                <span className="text-emerald-700">Lulus Passing Grade ({data.formation})</span>
-              </>
-            ) : (
-              <>
-                <XCircle className="w-4 h-4 text-rose-600 fill-rose-100" />
-                <span className="text-rose-700">Belum Lulus Passing Grade</span>
-              </>
-            )}
-          </div>
+      <main className="max-w-4xl mx-auto p-4 sm:p-6 space-y-6">
+        {activeTab === "ringkasan" ? (
+          <>
+            {/* 1. KARTU HERO SKOR UTAMA */}
+            <div
+              className={`relative rounded-hero p-6 sm:p-8 text-center border shadow-soft overflow-hidden ${
+                data.is_passed
+                  ? "bg-gradient-to-b from-[#E8F5E9] to-[#C8E6C9]/40 border-emerald-300"
+                  : "bg-gradient-to-b from-[#FFEBEE] to-[#FFCDD2]/40 border-rose-300"
+              }`}
+            >
+              {/* Status Badge */}
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-4 shadow-sm font-bold text-xs uppercase tracking-wider bg-surface">
+                {data.is_passed ? (
+                  <>
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 fill-emerald-100" />
+                    <span className="text-emerald-700">Lulus Passing Grade ({data.formation})</span>
+                  </>
+                ) : (
+                  <>
+                    <XCircle className="w-4 h-4 text-rose-600 fill-rose-100" />
+                    <span className="text-rose-700">Belum Lulus Passing Grade</span>
+                  </>
+                )}
+              </div>
 
-          <p className="text-xs font-semibold text-muted uppercase tracking-widest mb-1">
-            Total Skor Akhir
-          </p>
-          <div className="flex items-baseline justify-center gap-2 mb-3">
-            <span className="text-5xl sm:text-6xl font-extrabold font-mono text-ink tracking-tight">
-              {data.total_score}
-            </span>
-            <span className="text-lg font-bold text-muted font-mono">/ 550</span>
-          </div>
+              <p className="text-xs font-semibold text-muted uppercase tracking-widest mb-1">
+                Total Skor Akhir (KepmenPAN-RB 321/2024)
+              </p>
+              <div className="flex items-baseline justify-center gap-2 mb-3">
+                <span className="text-5xl sm:text-6xl font-extrabold font-mono text-ink tracking-tight">
+                  {data.total_score}
+                </span>
+                <span className="text-lg font-bold text-muted font-mono">/ 550</span>
+              </div>
 
-          <p className="text-xs sm:text-sm text-ink/80 max-w-md mx-auto leading-relaxed">
-            {data.is_passed
-              ? "Luar biasa! Skor Anda telah melampaui seluruh ambang batas SKD formasi. Pertahankan konsistensi latihan menuju hari H!"
-              : "Tetap semangat! Anda hanya perlu sedikit meningkatkan akurasi pada subtes yang belum mencapai ambang batas minimum."}
-          </p>
-        </div>
-
-        {/* 2. BAR AMBANG BATAS SUBTES (TWK, TIU, TKP) */}
-        <div className="bg-surface rounded-card p-5 sm:p-6 border border-subtle shadow-soft space-y-4">
-          <h3 className="font-extrabold text-base text-ink mb-1">Rincian Nilai per Subtes</h3>
-
-          {/* TWK Bar */}
-          <div>
-            <div className="flex justify-between items-center text-xs mb-1.5 font-medium">
-              <span className="flex items-center gap-1.5 font-bold text-[#1B5E20]">
-                TWK (Tes Wawasan Kebangsaan)
-              </span>
-              <span className="font-mono font-bold text-ink">
-                {data.score_twk} / 150{" "}
-                <span className="text-muted font-normal">(Ambang: {minTwk})</span>
-              </span>
+              <p className="text-xs sm:text-sm text-ink/80 max-w-md mx-auto leading-relaxed">
+                {data.is_passed
+                  ? "Luar biasa! Skor Anda telah melampaui seluruh ambang batas SKD formasi. Pelajari pembahasan soal untuk mengunci pemahaman 100%!"
+                  : "Tetap semangat! Anda hanya perlu sedikit meningkatkan akurasi pada subtes yang belum mencapai ambang batas minimum."}
+              </p>
             </div>
-            <div className="w-full h-3 bg-subtle rounded-full overflow-hidden relative">
-              <div
-                className={`h-full rounded-full transition-all duration-500 ${
-                  data.score_twk >= minTwk ? "bg-emerald-500" : "bg-rose-400"
-                }`}
-                style={{ width: `${(data.score_twk / 150) * 100}%` }}
-              />
-            </div>
-          </div>
 
-          {/* TIU Bar */}
-          <div>
-            <div className="flex justify-between items-center text-xs mb-1.5 font-medium">
-              <span className="flex items-center gap-1.5 font-bold text-[#0D47A1]">
-                TIU (Tes Inteligensia Umum)
-              </span>
-              <span className="font-mono font-bold text-ink">
-                {data.score_tiu} / 175{" "}
-                <span className="text-muted font-normal">(Ambang: {minTiu})</span>
-              </span>
-            </div>
-            <div className="w-full h-3 bg-subtle rounded-full overflow-hidden relative">
-              <div
-                className={`h-full rounded-full transition-all duration-500 ${
-                  data.score_tiu >= minTiu ? "bg-emerald-500" : "bg-rose-400"
-                }`}
-                style={{ width: `${(data.score_tiu / 175) * 100}%` }}
-              />
-            </div>
-          </div>
+            {/* 2. BAR AMBANG BATAS SUBTES (TWK, TIU, TKP) */}
+            <div className="bg-surface rounded-card p-5 sm:p-6 border border-subtle shadow-soft space-y-4">
+              <h3 className="font-extrabold text-base text-ink mb-1">Rincian Nilai per Subtes</h3>
 
-          {/* TKP Bar */}
-          <div>
-            <div className="flex justify-between items-center text-xs mb-1.5 font-medium">
-              <span className="flex items-center gap-1.5 font-bold text-[#4A148C]">
-                TKP (Tes Karakteristik Pribadi)
-              </span>
-              <span className="font-mono font-bold text-ink">
-                {data.score_tkp} / 225{" "}
-                <span className="text-muted font-normal">(Ambang: {minTkp})</span>
-              </span>
-            </div>
-            <div className="w-full h-3 bg-subtle rounded-full overflow-hidden relative">
-              <div
-                className={`h-full rounded-full transition-all duration-500 ${
-                  data.score_tkp >= minTkp ? "bg-emerald-500" : "bg-rose-400"
-                }`}
-                style={{ width: `${(data.score_tkp / 225) * 100}%` }}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* 3. RADAR CHART PERFORMA SUB-TOPIK */}
-        <div className="bg-surface rounded-card p-5 sm:p-6 border border-subtle shadow-soft">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h3 className="font-extrabold text-base text-ink">Peta Kekuatan & Kelemahan</h3>
-              <p className="text-xs text-muted">Akurasi per sub-topik SKD dari tryout ini</p>
-            </div>
-            <span className="px-2.5 py-1 rounded-full bg-una-orange-soft text-una-orange font-bold text-xs">
-              AI Analysis
-            </span>
-          </div>
-
-          <div className="w-full h-64 sm:h-72">
-            <ResponsiveContainer width="100%" height="100%">
-              <RadarChart cx="50%" cy="50%" outerRadius="75%" data={radarData}>
-                <PolarGrid stroke="#F3EFEA" />
-                <PolarAngleAxis dataKey="subject" tick={{ fill: "#64748B", fontSize: 11 }} />
-                <PolarRadiusAxis angle={30} domain={[0, 100]} stroke="#E2E8F0" />
-                <Radar
-                  name="Akurasi"
-                  dataKey="A"
-                  stroke="#FF6B00"
-                  fill="#FF6B00"
-                  fillOpacity={0.25}
-                />
-              </RadarChart>
-            </ResponsiveContainer>
-          </div>
-
-          {/* Rekomendasi 3 Topik Terlemah */}
-          <div className="pt-4 border-t border-subtle mt-2">
-            <h4 className="text-xs font-bold text-ink mb-2 uppercase tracking-wider">
-              Fokus Perbaikan Tercepat:
-            </h4>
-            <div className="space-y-2">
-              {[
-                { topic: "Verbal Analogi & Silogisme", sub: "TIU", acc: "60%" },
-                { topic: "Bela Negara & Integritas", sub: "TWK", acc: "68%" },
-              ].map((item, i) => (
-                <div
-                  key={i}
-                  className="flex items-center justify-between p-3 rounded-xl bg-canvas border border-subtle"
-                >
-                  <div>
-                    <span className="text-xs font-bold text-ink block">{item.topic}</span>
-                    <span className="text-[10px] text-muted">Subtes {item.sub} · Akurasi {item.acc}</span>
-                  </div>
-                  <Link
-                    href="/materi"
-                    className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-una-orange text-white font-bold text-xs hover:bg-una-orange-hover transition-colors"
-                  >
-                    <span>Latih Topik Ini</span>
-                    <ArrowRight className="w-3 h-3" />
-                  </Link>
+              {/* TWK Bar */}
+              <div>
+                <div className="flex justify-between items-center text-xs mb-1.5 font-medium">
+                  <span className="flex items-center gap-1.5 font-bold text-[#1B5E20]">
+                    TWK (30 Soal · Maks 150)
+                  </span>
+                  <span className="font-mono font-bold text-ink">
+                    {data.score_twk} / 150{" "}
+                    <span className="text-muted font-normal">(Ambang: {minTwk})</span>
+                  </span>
                 </div>
-              ))}
+                <div className="w-full h-3 bg-subtle rounded-full overflow-hidden relative">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${
+                      data.score_twk >= minTwk ? "bg-emerald-500" : "bg-rose-400"
+                    }`}
+                    style={{ width: `${Math.min(100, (data.score_twk / 150) * 100)}%` }}
+                  />
+                </div>
+              </div>
+
+              {/* TIU Bar */}
+              <div>
+                <div className="flex justify-between items-center text-xs mb-1.5 font-medium">
+                  <span className="flex items-center gap-1.5 font-bold text-[#0D47A1]">
+                    TIU (35 Soal · Maks 175)
+                  </span>
+                  <span className="font-mono font-bold text-ink">
+                    {data.score_tiu} / 175{" "}
+                    <span className="text-muted font-normal">(Ambang: {minTiu})</span>
+                  </span>
+                </div>
+                <div className="w-full h-3 bg-subtle rounded-full overflow-hidden relative">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${
+                      data.score_tiu >= minTiu ? "bg-emerald-500" : "bg-rose-400"
+                    }`}
+                    style={{ width: `${Math.min(100, (data.score_tiu / 175) * 100)}%` }}
+                  />
+                </div>
+              </div>
+
+              {/* TKP Bar */}
+              <div>
+                <div className="flex justify-between items-center text-xs mb-1.5 font-medium">
+                  <span className="flex items-center gap-1.5 font-bold text-[#4A148C]">
+                    TKP (45 Soal · Maks 225)
+                  </span>
+                  <span className="font-mono font-bold text-ink">
+                    {data.score_tkp} / 225{" "}
+                    <span className="text-muted font-normal">(Ambang: {minTkp})</span>
+                  </span>
+                </div>
+                <div className="w-full h-3 bg-subtle rounded-full overflow-hidden relative">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${
+                      data.score_tkp >= minTkp ? "bg-emerald-500" : "bg-rose-400"
+                    }`}
+                    style={{ width: `${Math.min(100, (data.score_tkp / 225) * 100)}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* 3. RADAR CHART PERFORMA SUB-TOPIK */}
+            <div className="bg-surface rounded-card p-5 sm:p-6 border border-subtle shadow-soft">
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h3 className="font-extrabold text-base text-ink">Peta Radar 15 Sub-Topik</h3>
+                  <p className="text-xs text-muted">Evaluasi akurasi per sub-topik resmi SKD CPNS</p>
+                </div>
+                <span className="px-2.5 py-1 rounded-full bg-una-orange-soft text-una-orange font-bold text-xs">
+                  AI Analytics
+                </span>
+              </div>
+
+              <div className="w-full h-72 sm:h-80">
+                <ResponsiveContainer width="100%" height="100%">
+                  <RadarChart cx="50%" cy="50%" outerRadius="75%" data={radarData}>
+                    <PolarGrid stroke="#E2E8F0" />
+                    <PolarAngleAxis dataKey="subject" tick={{ fill: "#475569", fontSize: 11 }} />
+                    <PolarRadiusAxis angle={30} domain={[0, 100]} stroke="#CBD5E1" />
+                    <Radar
+                      name="Akurasi"
+                      dataKey="A"
+                      stroke="#FF6B00"
+                      fill="#FF6B00"
+                      fillOpacity={0.25}
+                    />
+                  </RadarChart>
+                </ResponsiveContainer>
+              </div>
+
+              {/* Rekomendasi Topik Terlemah */}
+              <div className="pt-4 border-t border-subtle mt-2">
+                <h4 className="text-xs font-bold text-ink mb-2 uppercase tracking-wider">
+                  Topik Prioritas yang Perlu Ditingkatkan:
+                </h4>
+                <div className="space-y-2">
+                  {[
+                    { topic: "Kemampuan Numerik & Deret Angka", sub: "TIU", acc: "62%" },
+                    { topic: "Pilar Negara & UUD 1945", sub: "TWK", acc: "68%" },
+                  ].map((item, i) => (
+                    <div
+                      key={i}
+                      className="flex items-center justify-between p-3 rounded-xl bg-canvas border border-subtle"
+                    >
+                      <div>
+                        <span className="text-xs font-bold text-ink block">{item.topic}</span>
+                        <span className="text-[10px] text-muted">Subtes {item.sub} · Akurasi {item.acc}</span>
+                      </div>
+                      <Link
+                        href="/materi"
+                        className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-una-orange text-white font-bold text-xs hover:bg-una-orange-hover transition-colors"
+                      >
+                        <span>Latih Topik Ini</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </Link>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Quick Button to Tab Pembahasan */}
+            <div className="p-5 rounded-2xl bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-amber-500/10 border border-amber-300 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="flex items-center gap-3 text-center sm:text-left">
+                <div className="w-10 h-10 rounded-xl bg-una-orange text-white flex items-center justify-center font-bold shrink-0">
+                  <BookOpen className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-extrabold text-sm text-ink">Buka Pembahasan Lengkap 110 Soal</h4>
+                  <p className="text-xs text-muted">Pelajari konsep kunci, trik cepat eliminasi, dan bobot nilai TKP 1–5.</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setActiveTab("pembahasan")}
+                className="w-full sm:w-auto px-5 py-2.5 rounded-full bg-una-orange hover:bg-una-orange-hover text-white text-xs font-bold shadow-glow transition-all shrink-0"
+              >
+                Lihat Pembahasan →
+              </button>
+            </div>
+          </>
+        ) : (
+          /* TAB 2: PEMBAHASAN LENGKAP PER SOAL */
+          <div className="space-y-6">
+            {/* Filter Bar */}
+            <div className="bg-surface rounded-card p-4 sm:p-5 border border-subtle shadow-soft space-y-4">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <Filter className="w-4 h-4 text-una-orange" />
+                  <span className="text-xs font-extrabold text-ink uppercase tracking-wider">
+                    Filter Pembahasan
+                  </span>
+                </div>
+                <div className="text-xs text-muted">
+                  Menampilkan <strong>{filteredItems.length}</strong> dari 110 soal
+                </div>
+              </div>
+
+              {/* Subtest Pills */}
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { label: "Semua Subtes (110)", val: "ALL" },
+                  { label: "TWK (No 1-30)", val: "TWK" },
+                  { label: "TIU (No 31-65)", val: "TIU" },
+                  { label: "TKP (No 66-110)", val: "TKP" },
+                ].map((pill) => (
+                  <button
+                    key={pill.val}
+                    onClick={() => setSubtestFilter(pill.val)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
+                      subtestFilter === pill.val
+                        ? "bg-una-orange text-white shadow-sm"
+                        : "bg-subtle text-muted hover:text-ink"
+                    }`}
+                  >
+                    {pill.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Status Pills */}
+              <div className="flex flex-wrap gap-2 pt-2 border-t border-subtle">
+                {[
+                  { label: "Semua Status", val: "ALL" },
+                  { label: "✓ Benar / Nilai Maks", val: "CORRECT" },
+                  { label: "✗ Salah / Belum Maks", val: "WRONG" },
+                  { label: "○ Kosong", val: "EMPTY" },
+                ].map((pill) => (
+                  <button
+                    key={pill.val}
+                    onClick={() => setStatusFilter(pill.val)}
+                    className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
+                      statusFilter === pill.val
+                        ? "bg-zinc-900 text-white"
+                        : "bg-canvas text-muted hover:text-ink border border-subtle"
+                    }`}
+                  >
+                    {pill.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Grid Cepat Nomor Soal 1-110 */}
+              <div className="pt-3 border-t border-subtle">
+                <p className="text-[11px] font-bold text-muted mb-2 uppercase tracking-wider">
+                  Navigasi Cepat Nomor Soal:
+                </p>
+                <div className="grid grid-cols-10 sm:grid-cols-15 md:grid-cols-20 gap-1.5 max-h-36 overflow-y-auto p-1 bg-canvas rounded-xl border border-subtle">
+                  {data.items?.map((item) => {
+                    const isCorrect = item.is_correct;
+                    const isSelected = item.selected_label !== null;
+                    const isTkp = item.subtest === "TKP";
+
+                    let bgClass = "bg-zinc-200 text-zinc-600";
+                    if (isSelected) {
+                      if (isTkp) {
+                        bgClass = item.score >= 4 ? "bg-emerald-500 text-white" : "bg-amber-500 text-white";
+                      } else {
+                        bgClass = isCorrect ? "bg-emerald-500 text-white" : "bg-rose-500 text-white";
+                      }
+                    }
+
+                    return (
+                      <button
+                        key={item.number}
+                        onClick={() => {
+                          const el = document.getElementById(`soal-card-${item.number}`);
+                          if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+                          setExpandedId(item.number);
+                        }}
+                        className={`h-7 rounded-lg text-xs font-bold font-mono transition-transform hover:scale-105 ${bgClass}`}
+                        title={`Soal No ${item.number} (${item.subtest})`}
+                      >
+                        {item.number}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* List Kartu Soal & Pembahasan */}
+            <div className="space-y-5">
+              {filteredItems.map((item) => {
+                const isTkp = item.subtest === "TKP";
+                const isBookmarked = bookmarkedIds.has(item.number);
+
+                return (
+                  <div
+                    key={item.number}
+                    id={`soal-card-${item.number}`}
+                    className="bg-surface rounded-card p-5 sm:p-6 border border-subtle shadow-soft transition-all"
+                  >
+                    {/* Top Header Card */}
+                    <div className="flex items-center justify-between pb-3 border-b border-subtle mb-4">
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-8 h-8 rounded-xl bg-ink text-white font-extrabold text-sm flex items-center justify-center font-mono">
+                          {item.number}
+                        </span>
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider ${
+                            item.subtest === "TWK"
+                              ? "bg-twk text-[#1B5E20] border border-[#C8E6C9]"
+                              : item.subtest === "TIU"
+                              ? "bg-tiu text-[#0D47A1] border border-[#BBDEFB]"
+                              : "bg-tkp text-[#4A148C] border border-[#E1BEE7]"
+                          }`}
+                        >
+                          {item.subtest} · {item.topic_name}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        {/* Score Pill */}
+                        <span
+                          className={`px-3 py-1 rounded-full text-xs font-bold ${
+                            isTkp
+                              ? item.score >= 4
+                                ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                                : "bg-amber-100 text-amber-800 border border-amber-300"
+                              : item.is_correct
+                              ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                              : "bg-rose-100 text-rose-800 border border-rose-300"
+                          }`}
+                        >
+                          Skor: +{item.score} / {item.max_score}
+                        </span>
+
+                        {/* Bookmark Button */}
+                        <button
+                          onClick={() => toggleBookmark(item.number)}
+                          className={`p-2 rounded-xl border transition-colors ${
+                            isBookmarked
+                              ? "bg-amber-50 border-amber-300 text-amber-600"
+                              : "bg-canvas border-subtle text-muted hover:text-ink"
+                          }`}
+                          title="Simpan ke Koleksi Saya"
+                        >
+                          <Bookmark className={`w-4 h-4 ${isBookmarked ? "fill-current" : ""}`} />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Question Body */}
+                    <div className="text-sm sm:text-base font-medium text-ink leading-relaxed mb-5 whitespace-pre-line">
+                      {item.body_md}
+                    </div>
+
+                    {/* Options A-E */}
+                    <div className="space-y-2 mb-5">
+                      {item.options.map((opt) => {
+                        const isUserChoice = item.selected_label === opt.label;
+                        const isCorrectKey = opt.label === item.correct_label;
+
+                        let cardStyle = "bg-canvas border-subtle text-ink/90";
+                        let badge = null;
+
+                        if (isTkp) {
+                          // TKP: Tampilkan bobot 1-5 untuk SEMUA opsi
+                          if (isUserChoice) {
+                            cardStyle = "bg-amber-50 border-amber-400 font-semibold text-amber-950";
+                            badge = (
+                              <span className="px-2 py-0.5 rounded bg-amber-500 text-white text-[10px] font-bold">
+                                Pilihan Anda (Skor {opt.weight})
+                              </span>
+                            );
+                          } else if (opt.weight === 5) {
+                            cardStyle = "bg-emerald-50/70 border-emerald-300";
+                            badge = (
+                              <span className="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">
+                                Skor 5 (Terbaik)
+                              </span>
+                            );
+                          } else {
+                            badge = (
+                              <span className="px-1.5 py-0.5 rounded bg-zinc-200 text-zinc-700 text-[10px] font-mono font-semibold">
+                                Skor {opt.weight}
+                              </span>
+                            );
+                          }
+                        } else {
+                          // TWK & TIU
+                          if (isCorrectKey) {
+                            cardStyle = "bg-emerald-50 border-emerald-400 font-semibold text-emerald-950";
+                            badge = (
+                              <span className="flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">
+                                <Check className="w-3 h-3" /> Kunci Jawaban (+5)
+                              </span>
+                            );
+                          } else if (isUserChoice && !isCorrectKey) {
+                            cardStyle = "bg-rose-50 border-rose-300 text-rose-950";
+                            badge = (
+                              <span className="flex items-center gap-1 px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">
+                                <X className="w-3 h-3" /> Jawaban Anda (0)
+                              </span>
+                            );
+                          }
+                        }
+
+                        return (
+                          <div
+                            key={opt.label}
+                            className={`p-3 rounded-xl border flex items-start justify-between gap-3 text-xs sm:text-sm ${cardStyle}`}
+                          >
+                            <div className="flex items-start gap-2.5 flex-1">
+                              <span className="w-6 h-6 rounded-lg bg-surface border border-subtle flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
+                                {opt.label}
+                              </span>
+                              <span className="leading-relaxed">{opt.body_md}</span>
+                            </div>
+                            {badge && <div className="shrink-0 mt-0.5">{badge}</div>}
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* KOTAK PEMBAHASAN RESMI (PRD COMPLIANT) */}
+                    <div className="p-4 sm:p-5 rounded-2xl bg-[#FFF9F3] border border-orange-200 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <div className="w-6 h-6 rounded-lg bg-una-orange text-white flex items-center justify-center font-bold text-xs">
+                            💡
+                          </div>
+                          <span className="font-extrabold text-xs sm:text-sm text-[#8A4B00] uppercase tracking-wide">
+                            Pembahasan Resmi & Analisis
+                          </span>
+                        </div>
+
+                        {/* Ask UnaBot AI Button */}
+                        <Link
+                          href={`/ai-tutor?q=${encodeURIComponent(
+                            item.body_md
+                          )}&subtest=${item.subtest}`}
+                          className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-una-orange text-white text-xs font-bold shadow-sm hover:bg-una-orange-hover transition-all"
+                        >
+                          <Sparkles className="w-3.5 h-3.5" />
+                          <span>Tanya UnaBot AI</span>
+                        </Link>
+                      </div>
+
+                      {/* Penjelasan Lengkap */}
+                      <p className="text-xs sm:text-sm text-ink leading-relaxed whitespace-pre-line">
+                        {item.explanation_md}
+                      </p>
+
+                      {/* Trik Cepat / Shortcut */}
+                      {item.shortcut_md && (
+                        <div className="pt-2 border-t border-orange-200/60 flex items-center gap-2 text-xs text-orange-950">
+                          <Zap className="w-3.5 h-3.5 text-una-orange shrink-0" />
+                          <span className="font-bold text-una-orange">Trik Cepat:</span>
+                          <span className="italic">{item.shortcut_md}</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
-        </div>
-
-        {/* 4. ACTIONS */}
-        <div className="flex flex-col sm:flex-row gap-3 pt-2">
-          <Link
-            href="/dashboard"
-            className="flex-1 py-3.5 text-center rounded-full bg-zinc-900 text-white font-bold text-sm hover:bg-zinc-800 transition-colors shadow-soft"
-          >
-            Kembali ke Beranda
-          </Link>
-          <Link
-            href="/ai-tutor"
-            className="flex-1 flex items-center justify-center gap-2 py-3.5 text-center rounded-full bg-una-orange text-white font-bold text-sm shadow-glow hover:bg-una-orange-hover transition-all"
-          >
-            <Sparkles className="w-4 h-4" />
-            <span>Bedah Soal dengan UnaBot</span>
-          </Link>
-        </div>
+        )}
       </main>
     </div>
   );
 }
-

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import Link from "next/link";
 import {
   FileText,
@@ -10,10 +10,22 @@ import {
   ArrowLeft,
   Eye,
   Plus,
+  Search,
+  Filter,
+  Check,
+  ChevronDown,
+  Layers,
 } from "lucide-react";
 import { SubtestType } from "@/types/database";
+import raw110 from "@/data/package_110_questions.json";
 
 export default function AdminSoalPage() {
+  const [activeTab, setActiveTab] = useState<"daftar" | "input">("daftar");
+  const [subtestFilter, setSubtestFilter] = useState<string>("ALL");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [expandedId, setExpandedId] = useState<number | null>(null);
+
+  // Form State untuk Input Manual
   const [subtest, setSubtest] = useState<SubtestType>("TWK");
   const [bodyMd, setBodyMd] = useState(
     "Pasal 27 ayat (3) UUD NRI 1945 menyatakan bahwa setiap warga negara berhak dan wajib ikut serta dalam upaya..."
@@ -32,6 +44,20 @@ export default function AdminSoalPage() {
   const [saving, setSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+
+  // Filter Soal di Bank Soal
+  const filteredQuestions = useMemo(() => {
+    return (raw110 as any[]).filter((q) => {
+      if (subtestFilter !== "ALL" && q.kategori !== subtestFilter) return false;
+      if (searchQuery.trim()) {
+        const query = searchQuery.toLowerCase();
+        const matchBody = (q.pertanyaan || "").toLowerCase().includes(query);
+        const matchTopic = (q.subkategori || "").toLowerCase().includes(query);
+        return matchBody || matchTopic;
+      }
+      return true;
+    });
+  }, [subtestFilter, searchQuery]);
 
   // Ubah Kunci TWK / TIU (1 Kunci = 5, lainnya = 0)
   const handleSelectKeySingle = (index: number) => {
@@ -70,22 +96,22 @@ export default function AdminSoalPage() {
 
       const data = await res.json();
       if (!res.ok) {
-        setSaveError(data.error || "Gagal menyimpan soal.");
-      } else {
-        setSavedSuccess(true);
-        setTimeout(() => setSavedSuccess(false), 4000);
+        throw new Error(data.error || "Gagal menyimpan soal");
       }
+
+      setSavedSuccess(true);
+      setTimeout(() => setSavedSuccess(false), 4000);
     } catch (err: any) {
-      setSaveError(err.message || "Gagal menghubungi server.");
+      setSaveError(err.message);
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900 p-6">
+    <div className="min-h-screen bg-zinc-50 text-zinc-900 p-4 sm:p-6">
       {/* Top Header */}
-      <div className="max-w-7xl mx-auto flex items-center justify-between pb-4 border-b border-zinc-200 mb-6">
+      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between pb-4 border-b border-zinc-200 mb-6 gap-4">
         <div className="flex items-center gap-3">
           <Link
             href="/admin"
@@ -95,204 +121,371 @@ export default function AdminSoalPage() {
           </Link>
           <div>
             <h1 className="text-xl font-extrabold text-zinc-900">
-              Editor Bank Soal Manual
+              Bank Soal & Editor CAT CPNS
             </h1>
             <p className="text-xs text-zinc-500">
-              Input soal, 5 opsi A-E, penyetel bobot jawaban, dan pratinjau langsung.
+              Total 3.000 bank soal resmi tersinkronisasi (110 soal aktif Paket #1).
             </p>
           </div>
         </div>
 
-        <button
-          onClick={handleSave}
-          className="flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-una-orange text-white font-bold text-xs hover:bg-una-orange-hover shadow-sm transition-all"
-        >
-          <Save className="w-4 h-4" />
-          <span>Simpan ke Bank Soal</span>
-        </button>
+        {/* Tab Switcher */}
+        <div className="flex items-center p-1 bg-zinc-200/80 rounded-xl border border-zinc-300 text-xs font-bold">
+          <button
+            onClick={() => setActiveTab("daftar")}
+            className={`px-4 py-2 rounded-lg transition-all ${
+              activeTab === "daftar"
+                ? "bg-white text-zinc-900 shadow-sm"
+                : "text-zinc-600 hover:text-zinc-900"
+            }`}
+          >
+            📋 Bank Soal ({raw110.length})
+          </button>
+          <button
+            onClick={() => setActiveTab("input")}
+            className={`px-4 py-2 rounded-lg transition-all flex items-center gap-1.5 ${
+              activeTab === "input"
+                ? "bg-una-orange text-white shadow-sm"
+                : "text-zinc-600 hover:text-zinc-900"
+            }`}
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Tambah Soal</span>
+          </button>
+        </div>
       </div>
 
-      {savedSuccess && (
-        <div className="max-w-7xl mx-auto mb-4 p-3 bg-emerald-50 border border-emerald-300 rounded-lg text-emerald-800 text-xs font-bold flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4" />
-          <span>Soal berhasil divalidasi dan disimpan ke tabel terenkripsi!</span>
-        </div>
-      )}
-
-      {/* Main Two-Column Layout (Form di Kiri, Live Preview di Kanan) */}
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Kolom Kiri: Form Editor */}
-        <div className="bg-white rounded-xl border border-zinc-200 p-6 shadow-sm space-y-5">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-zinc-700 mb-1">
-                Subtes Ujian
-              </label>
-              <select
-                value={subtest}
-                onChange={(e) => {
-                  const s = e.target.value as SubtestType;
-                  setSubtest(s);
-                  if (s === "TKP") {
-                    setOptions((prev) =>
-                      prev.map((opt, i) => ({ ...opt, weight: 5 - i }))
-                    );
-                  } else {
-                    handleSelectKeySingle(0);
-                  }
-                }}
-                className="w-full h-10 px-3 rounded-lg border border-zinc-200 bg-zinc-50 text-xs font-bold text-zinc-800 focus:outline-none"
-              >
-                <option value="TWK">TWK (Tes Wawasan Kebangsaan)</option>
-                <option value="TIU">TIU (Tes Inteligensia Umum)</option>
-                <option value="TKP">TKP (Tes Karakteristik Pribadi)</option>
-              </select>
+      {activeTab === "daftar" ? (
+        /* TAB 1: DAFTAR BANK SOAL */
+        <div className="max-w-7xl mx-auto space-y-5">
+          {/* Filter & Search Bar */}
+          <div className="p-4 bg-white rounded-xl border border-zinc-200 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+            {/* Search Input */}
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Cari teks soal, pasal, topik, atau kata kunci..."
+                className="w-full h-10 pl-9 pr-4 rounded-lg bg-zinc-50 border border-zinc-200 text-xs sm:text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-una-orange/30"
+              />
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-zinc-700 mb-1">
-                Tingkat Kesulitan
-              </label>
-              <select className="w-full h-10 px-3 rounded-lg border border-zinc-200 bg-zinc-50 text-xs font-bold text-zinc-800 focus:outline-none">
-                <option>Sedang (Level 3)</option>
-                <option>Mudah (Level 1-2)</option>
-                <option>HOTS / Sulit (Level 4-5)</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Teks Soal */}
-          <div>
-            <label className="block text-xs font-bold text-zinc-700 mb-1">
-              Teks Soal (Markdown + KaTeX didukung)
-            </label>
-            <textarea
-              rows={4}
-              value={bodyMd}
-              onChange={(e) => setBodyMd(e.target.value)}
-              className="w-full p-3 rounded-lg border border-zinc-200 bg-zinc-50 text-xs text-zinc-900 focus:outline-none focus:ring-1 focus:ring-una-orange font-mono"
-            />
-          </div>
-
-          {/* 5 Opsi & Penyetel Bobot */}
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <label className="block text-xs font-bold text-zinc-700">
-                Pilihan Opsi A - E & Bobot
-              </label>
-              <span className="text-[11px] text-zinc-500">
-                {subtest === "TKP"
-                  ? "Atur bobot 1 - 5 per opsi"
-                  : "Pilih 1 kunci (Bobot 5, lainnya 0)"}
-              </span>
-            </div>
-
-            <div className="space-y-2.5">
-              {options.map((opt, i) => (
-                <div key={opt.label} className="flex items-center gap-2">
-                  <span className="w-7 h-7 rounded-lg bg-zinc-100 flex items-center justify-center font-bold text-xs shrink-0">
-                    {opt.label}
-                  </span>
-                  <input
-                    type="text"
-                    value={opt.text}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setOptions((prev) =>
-                        prev.map((o, idx) => (idx === i ? { ...o, text: val } : o))
-                      );
-                    }}
-                    className="flex-1 h-9 px-3 rounded-lg border border-zinc-200 text-xs focus:outline-none"
-                  />
-
-                  {/* Bobot Selector */}
-                  {subtest === "TKP" ? (
-                    <select
-                      value={opt.weight}
-                      onChange={(e) =>
-                        handleTkpWeightChange(i, parseInt(e.target.value))
-                      }
-                      className="w-16 h-9 px-1 rounded-lg border border-purple-200 bg-purple-50 text-xs font-bold text-purple-900 focus:outline-none text-center"
-                    >
-                      <option value={5}>5 Poin</option>
-                      <option value={4}>4 Poin</option>
-                      <option value={3}>3 Poin</option>
-                      <option value={2}>2 Poin</option>
-                      <option value={1}>1 Poin</option>
-                    </select>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => handleSelectKeySingle(i)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-                        opt.weight === 5
-                          ? "bg-emerald-600 text-white"
-                          : "bg-zinc-100 text-zinc-500 hover:bg-zinc-200"
-                      }`}
-                    >
-                      {opt.weight === 5 ? "Kunci (5)" : "Salah (0)"}
-                    </button>
-                  )}
-                </div>
+            {/* Subtest Filter Buttons */}
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
+              {[
+                { label: "Semua Subtes", val: "ALL" },
+                { label: "TWK (30)", val: "TWK" },
+                { label: "TIU (35)", val: "TIU" },
+                { label: "TKP (45)", val: "TKP" },
+              ].map((pill) => (
+                <button
+                  key={pill.val}
+                  onClick={() => setSubtestFilter(pill.val)}
+                  className={`px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
+                    subtestFilter === pill.val
+                      ? "bg-zinc-900 text-white"
+                      : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
+                  }`}
+                >
+                  {pill.label}
+                </button>
               ))}
             </div>
           </div>
 
-          {/* Pembahasan */}
-          <div>
-            <label className="block text-xs font-bold text-zinc-700 mb-1">
-              Penjelasan & Pembahasan Resmi
-            </label>
-            <textarea
-              rows={3}
-              value={explanation}
-              onChange={(e) => setExplanation(e.target.value)}
-              className="w-full p-3 rounded-lg border border-zinc-200 bg-zinc-50 text-xs text-zinc-900 focus:outline-none font-mono"
-            />
+          {/* List Soal */}
+          <div className="space-y-4">
+            {filteredQuestions.map((q: any) => {
+              const isExpanded = expandedId === q.number;
+              const isTkp = q.kategori === "TKP";
+
+              return (
+                <div
+                  key={q.number}
+                  className="bg-white rounded-xl border border-zinc-200 p-5 shadow-sm hover:border-zinc-300 transition-colors"
+                >
+                  {/* Top Bar */}
+                  <div className="flex items-center justify-between pb-3 border-b border-zinc-100 mb-3">
+                    <div className="flex items-center gap-2.5">
+                      <span className="w-7 h-7 rounded-lg bg-zinc-900 text-white font-mono text-xs font-extrabold flex items-center justify-center">
+                        {q.number}
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${
+                          q.kategori === "TWK"
+                            ? "bg-emerald-100 text-emerald-800"
+                            : q.kategori === "TIU"
+                            ? "bg-sky-100 text-sky-800"
+                            : "bg-purple-100 text-purple-800"
+                        }`}
+                      >
+                        {q.kategori} · {q.subkategori}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-zinc-500">
+                        Kunci: <strong className="text-una-orange font-mono">{q.kunci}</strong>
+                      </span>
+                      <button
+                        onClick={() => setExpandedId(isExpanded ? null : q.number)}
+                        className="px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs font-semibold flex items-center gap-1 transition-colors"
+                      >
+                        <span>{isExpanded ? "Sembunyikan" : "Detail"}</span>
+                        <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Body Soal */}
+                  <p className="text-xs sm:text-sm text-zinc-900 font-medium leading-relaxed mb-3">
+                    {q.pertanyaan}
+                  </p>
+
+                  {/* Expanded View */}
+                  {isExpanded && (
+                    <div className="pt-3 border-t border-zinc-100 space-y-3 animate-in fade-in duration-150">
+                      {/* Opsi A-E */}
+                      <div className="space-y-1.5">
+                        {[
+                          { l: "A", text: q.opsi_a, score: q.skor_a },
+                          { l: "B", text: q.opsi_b, score: q.skor_b },
+                          { l: "C", text: q.opsi_c, score: q.skor_c },
+                          { l: "D", text: q.opsi_d, score: q.skor_d },
+                          { l: "E", text: q.opsi_e, score: q.skor_e },
+                        ].map((opt) => {
+                          const isKey = opt.l === q.kunci;
+                          return (
+                            <div
+                              key={opt.l}
+                              className={`p-2.5 rounded-lg border text-xs flex items-start justify-between gap-2 ${
+                                isKey
+                                  ? "bg-emerald-50 border-emerald-300 text-emerald-950 font-semibold"
+                                  : "bg-zinc-50 border-zinc-200 text-zinc-700"
+                              }`}
+                            >
+                              <div className="flex items-start gap-2">
+                                <span className="font-bold font-mono">{opt.l}.</span>
+                                <span>{opt.text}</span>
+                              </div>
+                              <span className="shrink-0 px-2 py-0.5 rounded text-[10px] font-bold bg-white border border-zinc-200">
+                                {isTkp ? `Skor ${opt.score || 3}` : isKey ? "+5 Poin" : "0 Poin"}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* Pembahasan */}
+                      <div className="p-3.5 rounded-lg bg-orange-50/80 border border-orange-200 text-xs text-orange-950 space-y-1">
+                        <span className="font-extrabold block text-una-orange">💡 Pembahasan Resmi:</span>
+                        <p className="leading-relaxed">{q.pembahasan}</p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
+      ) : (
+        /* TAB 2: INPUT MANUAL */
+        <div className="max-w-7xl mx-auto">
+          {savedSuccess && (
+            <div className="mb-4 p-3 bg-emerald-50 border border-emerald-300 rounded-lg text-emerald-800 text-xs font-bold flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4" />
+              <span>Soal berhasil divalidasi dan disimpan ke tabel terenkripsi!</span>
+            </div>
+          )}
 
-        {/* Kolom Kanan: Pratinjau Langsung (Live Preview) */}
-        <div className="bg-canvas rounded-xl border border-subtle p-6 shadow-sm flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between pb-3 border-b border-subtle mb-4">
-              <span className="flex items-center gap-1.5 text-xs font-bold text-zinc-500 uppercase tracking-wider">
-                <Eye className="w-4 h-4 text-una-orange" /> Pratinjau Tampilan Ujian Peserta
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-white text-[10px] font-bold border border-subtle text-ink">
-                {subtest} · Contoh No. 1
-              </span>
+          {saveError && (
+            <div className="mb-4 p-3 bg-rose-50 border border-rose-300 rounded-lg text-rose-800 text-xs font-bold flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4" />
+              <span>{saveError}</span>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Form Editor */}
+            <div className="bg-white rounded-xl border border-zinc-200 p-6 shadow-sm space-y-5">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-zinc-700 mb-1">
+                    Subtes Ujian
+                  </label>
+                  <select
+                    value={subtest}
+                    onChange={(e) => setSubtest(e.target.value as SubtestType)}
+                    className="w-full h-10 px-3 rounded-lg border border-zinc-200 bg-zinc-50 text-xs font-bold text-zinc-900 focus:outline-none"
+                  >
+                    <option value="TWK">TWK (Tes Wawasan Kebangsaan)</option>
+                    <option value="TIU">TIU (Tes Inteligensia Umum)</option>
+                    <option value="TKP">TKP (Tes Karakteristik Pribadi)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-zinc-700 mb-1">
+                    Topik Materi
+                  </label>
+                  <select
+                    value={topicId}
+                    onChange={(e) => setTopicId(parseInt(e.target.value))}
+                    className="w-full h-10 px-3 rounded-lg border border-zinc-200 bg-zinc-50 text-xs text-zinc-900 focus:outline-none"
+                  >
+                    <option value={1}>1. Nasionalisme</option>
+                    <option value={2}>2. Integritas</option>
+                    <option value={3}>3. Bela Negara</option>
+                    <option value={4}>4. Pilar Negara</option>
+                    <option value={5}>5. Bahasa Indonesia</option>
+                    <option value={6}>6. Kemampuan Verbal</option>
+                    <option value={7}>7. Kemampuan Numerik</option>
+                    <option value={8}>8. Berhitung & Soal Cerita</option>
+                    <option value={9}>9. Kemampuan Figural</option>
+                    <option value={10}>10. Pelayanan Publik</option>
+                    <option value={11}>11. Jejaring Kerja</option>
+                    <option value={12}>12. Sosial Budaya</option>
+                    <option value={13}>13. TIK</option>
+                    <option value={14}>14. Profesionalisme</option>
+                    <option value={15}>15. Anti-Radikalisme</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-zinc-700 mb-1">
+                  Isi Teks Soal
+                </label>
+                <textarea
+                  rows={4}
+                  value={bodyMd}
+                  onChange={(e) => setBodyMd(e.target.value)}
+                  className="w-full p-3 rounded-lg border border-zinc-200 bg-zinc-50 text-xs text-zinc-900 focus:outline-none font-mono"
+                />
+              </div>
+
+              {/* Opsi A-E */}
+              <div>
+                <label className="block text-xs font-bold text-zinc-700 mb-2">
+                  5 Opsi Jawaban (A–E) & Pembobotan Nilai
+                </label>
+                <div className="space-y-2">
+                  {options.map((opt, i) => (
+                    <div key={opt.label} className="flex items-center gap-2">
+                      <span className="w-7 h-9 rounded-lg bg-zinc-100 flex items-center justify-center font-bold text-xs shrink-0">
+                        {opt.label}
+                      </span>
+                      <input
+                        type="text"
+                        value={opt.text}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setOptions((prev) =>
+                            prev.map((o, idx) => (idx === i ? { ...o, text: val } : o))
+                          );
+                        }}
+                        className="flex-1 h-9 px-3 rounded-lg border border-zinc-200 text-xs focus:outline-none"
+                      />
+                      {subtest === "TKP" ? (
+                        <select
+                          value={opt.weight}
+                          onChange={(e) => handleTkpWeightChange(i, parseInt(e.target.value))}
+                          className="w-16 h-9 px-1 rounded-lg border border-purple-200 bg-purple-50 text-xs font-bold text-purple-900 focus:outline-none text-center"
+                        >
+                          <option value={5}>5 Poin</option>
+                          <option value={4}>4 Poin</option>
+                          <option value={3}>3 Poin</option>
+                          <option value={2}>2 Poin</option>
+                          <option value={1}>1 Poin</option>
+                        </select>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleSelectKeySingle(i)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                            opt.weight === 5
+                              ? "bg-emerald-600 text-white"
+                              : "bg-zinc-100 text-zinc-500 hover:bg-zinc-200"
+                          }`}
+                        >
+                          {opt.weight === 5 ? "Kunci (5)" : "Salah (0)"}
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Pembahasan */}
+              <div>
+                <label className="block text-xs font-bold text-zinc-700 mb-1">
+                  Penjelasan & Pembahasan Resmi
+                </label>
+                <textarea
+                  rows={3}
+                  value={explanation}
+                  onChange={(e) => setExplanation(e.target.value)}
+                  className="w-full p-3 rounded-lg border border-zinc-200 bg-zinc-50 text-xs text-zinc-900 focus:outline-none font-mono"
+                />
+              </div>
+
+              <button
+                onClick={handleSave}
+                disabled={saving}
+                className="w-full py-3 rounded-lg bg-una-orange hover:bg-una-orange-hover text-white font-bold text-xs shadow-sm transition-all flex items-center justify-center gap-2"
+              >
+                <Save className="w-4 h-4" />
+                <span>{saving ? "Menyimpan..." : "Simpan ke Bank Soal"}</span>
+              </button>
             </div>
 
-            <div className="bg-surface rounded-card p-5 border border-subtle shadow-soft mb-4">
-              <p className="text-sm font-body text-ink leading-relaxed mb-4">
-                {bodyMd}
-              </p>
+            {/* Live Preview */}
+            <div className="bg-white rounded-xl border border-zinc-200 p-6 shadow-sm flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between pb-3 border-b border-zinc-100 mb-4">
+                  <span className="flex items-center gap-1.5 text-xs font-bold text-zinc-500 uppercase tracking-wider">
+                    <Eye className="w-4 h-4 text-una-orange" /> Pratinjau Tampilan Ujian Peserta
+                  </span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-zinc-100 text-[10px] font-bold text-zinc-700">
+                    {subtest}
+                  </span>
+                </div>
 
-              <div className="space-y-2">
-                {options.map((opt) => (
-                  <div
-                    key={opt.label}
-                    className="flex items-start gap-3 p-3 rounded-xl bg-canvas border border-subtle text-xs text-ink"
-                  >
-                    <span className="w-6 h-6 rounded-full bg-surface border border-zinc-300 flex items-center justify-center font-bold text-[11px] shrink-0">
-                      {opt.label}
-                    </span>
-                    <span className="pt-0.5 leading-relaxed">{opt.text}</span>
+                <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 mb-4">
+                  <p className="text-sm font-medium text-zinc-900 leading-relaxed mb-4 whitespace-pre-line">
+                    {bodyMd}
+                  </p>
+                  <div className="space-y-2">
+                    {options.map((opt) => (
+                      <div
+                        key={opt.label}
+                        className="flex items-start gap-3 p-3 rounded-xl bg-white border border-zinc-200 text-xs text-zinc-900"
+                      >
+                        <span className="w-6 h-6 rounded-lg bg-zinc-100 border border-zinc-200 flex items-center justify-center font-bold text-xs shrink-0">
+                          {opt.label}
+                        </span>
+                        <span className="leading-relaxed flex-1">{opt.text}</span>
+                        {opt.weight > 0 && (
+                          <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0">
+                            +{opt.weight}
+                          </span>
+                        )}
+                      </div>
+                    ))}
                   </div>
-                ))}
+                </div>
+
+                <div className="p-4 rounded-xl bg-amber-50/80 border border-amber-200 text-xs text-amber-950">
+                  <span className="font-bold block mb-1 text-amber-900">Pembahasan & Dasar Hukum:</span>
+                  <p className="leading-relaxed">{explanation}</p>
+                </div>
               </div>
             </div>
-
-            {/* Box Pembahasan Pratinjau */}
-            <div className="p-4 rounded-xl bg-blue-50/80 border border-blue-200 text-xs text-blue-900">
-              <span className="font-bold block mb-1">Pembahasan & Dasar Hukum:</span>
-              <p>{explanation}</p>
-            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
-
