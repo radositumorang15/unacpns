@@ -7,207 +7,67 @@ import { TopBar } from "@/components/nav/TopBar";
 import { FloatingBottomDock } from "@/components/nav/FloatingBottomDock";
 import { DesktopSidebar } from "@/components/nav/DesktopSidebar";
 import { DesktopRightPanel } from "@/components/nav/DesktopRightPanel";
-import { SubjectCard } from "@/components/cards/SubjectCard";
-import { Search, Sparkles, BookOpen, Award, ArrowRight } from "lucide-react";
+import {
+  Search,
+  Sparkles,
+  BookOpen,
+  Award,
+  ArrowRight,
+  Layers,
+  History,
+  Gamepad2,
+  Bookmark,
+  CheckCircle2,
+  Clock,
+  Lightbulb,
+  X,
+  Play,
+} from "lucide-react";
+import {
+  CURRICULUM_MODULES,
+  LEGACY_MODULES,
+  OLD_VS_NEW_COMPARISONS,
+  MNEMONIC_CHEATSHEET,
+} from "@/data/curriculumData";
+import { CurriculumSubtopic, CurriculumModule } from "@/types/curriculum";
+import { PpmuriLessonModal } from "@/components/materi/PpmuriLessonModal";
+import { TimelineBuilder } from "@/components/materi/interactive/TimelineBuilder";
+import { VennLab } from "@/components/materi/interactive/VennLab";
+import { DeretDetective } from "@/components/materi/interactive/DeretDetective";
+import { XYTester } from "@/components/materi/interactive/XYTester";
+import { SwipeBaku } from "@/components/materi/interactive/SwipeBaku";
+import { ScenarioBranching } from "@/components/materi/interactive/ScenarioBranching";
+import { FiguralLab } from "@/components/materi/interactive/FiguralLab";
 
 export default function MateriPage() {
-  const [activeFilter, setActiveFilter] = useState("Semua");
+  const [activeTab, setActiveTab] = useState<"resmi" | "evolusi" | "legacy" | "lab">("resmi");
+  const [subtestFilter, setSubtestFilter] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedSubtopic, setSelectedSubtopic] = useState<CurriculumSubtopic | null>(null);
+  const [showMnemonicModal, setShowMnemonicModal] = useState(false);
+  const [selectedPlaygroundBlock, setSelectedPlaygroundBlock] = useState<string>("timeline");
 
-  const filters = ["Semua", "TWK", "TIU", "TKP", "Terpopuler", "HOTS"];
-
-  // 15 Topik Resmi Kurikulum SKD CPNS (KepmenPAN-RB 321/2024)
-  // Jumlah soal sinkron dengan 3.000 bank soal yang tersimpan di Supabase
-  const curriculumTopics = [
-    // TWK (1-5)
-    {
-      id: "twk-1",
-      topicId: 1,
-      subtest: "TWK" as const,
-      slug: "nasionalisme",
-      title: "Nasionalisme & Wawasan Kebangsaan",
-      description: "Menghayati nilai kebangsaan, cinta tanah air, sejarah pergerakan nasional, serta integrasi NKRI.",
-      questionCount: 100,
-      viewsCount: "12,4 rb",
-      isHots: false,
-    },
-    {
-      id: "twk-2",
-      topicId: 2,
-      subtest: "TWK" as const,
-      slug: "integritas",
-      title: "Integritas & Anti-Korupsi",
-      description: "Kejujuran, keteguhan etika publik, nilai anti-korupsi KPK, dan transparansi aparatur sipil negara.",
-      questionCount: 196,
-      viewsCount: "9,8 rb",
-      isHots: true,
-    },
-    {
-      id: "twk-3",
-      topicId: 3,
-      subtest: "TWK" as const,
-      slug: "bela-negara",
-      title: "Bela Negara & Pertahanan",
-      description: "Hak dan kewajiban warga negara, penanganan ancaman militer dan non-militer, serta cinta tanah air.",
-      questionCount: 97,
-      viewsCount: "8,1 rb",
-      isHots: false,
-    },
-    {
-      id: "twk-4",
-      topicId: 4,
-      subtest: "TWK" as const,
-      slug: "pilar-negara",
-      title: "Pilar Negara: Pancasila & UUD 1945",
-      description: "Amandemen UUD 1945, hubungan lembaga tinggi negara, butir Pancasila, Bhinneka Tunggal Ika, dan NKRI.",
-      questionCount: 336,
-      viewsCount: "18,5 rb",
-      isHots: true,
-    },
-    {
-      id: "twk-5",
-      topicId: 5,
-      subtest: "TWK" as const,
-      slug: "bahasa-indonesia",
-      title: "Bahasa Indonesia & EYD V",
-      description: "Penggunaan kalimat efektif, ejaan resmi EYD edisi V, pemahaman wacana paragraf, dan koherensi ide.",
-      questionCount: 171,
-      viewsCount: "7,3 rb",
-      isHots: false,
-    },
-
-    // TIU (6-9)
-    {
-      id: "tiu-1",
-      topicId: 6,
-      subtest: "TIU" as const,
-      slug: "kemampuan-verbal",
-      title: "Kemampuan Verbal: Analogi & Silogisme",
-      description: "Penalaran logis modus ponens/tollens, silogisme kuantor, analogi kata, dan penalaran analitis posisi.",
-      questionCount: 391,
-      viewsCount: "21,2 rb",
-      isHots: true,
-    },
-    {
-      id: "tiu-2",
-      topicId: 7,
-      subtest: "TIU" as const,
-      slug: "kemampuan-numerik",
-      title: "Kemampuan Numerik & Deret Angka",
-      description: "Pola deret angka bertingkat, pola larik fibonacci, barisan aritmatika & geometri, dan trik hitung 10 detik.",
-      questionCount: 350,
-      viewsCount: "19,8 rb",
-      isHots: true,
-    },
-    {
-      id: "tiu-3",
-      topicId: 8,
-      subtest: "TIU" as const,
-      slug: "berhitung-soal-cerita",
-      title: "Berhitung Cepat & Aljabar Cerita",
-      description: "Pecahan, persen, perbandingan senilai/berbalik nilai, kecepatan rata-rata, debit air, dan untung rugi.",
-      questionCount: 245,
-      viewsCount: "16,4 rb",
-      isHots: false,
-    },
-    {
-      id: "tiu-4",
-      topicId: 9,
-      subtest: "TIU" as const,
-      slug: "kemampuan-figural",
-      title: "Penalaran Figural: Pola 2D & 3D",
-      description: "Serial pola gambar berputar, analogi bentuk, ketidaksamaan visual, serta pencerminan bangun ruang.",
-      questionCount: 64,
-      viewsCount: "14,7 rb",
-      isHots: false,
-    },
-
-    // TKP (10-15)
-    {
-      id: "tkp-1",
-      topicId: 10,
-      subtest: "TKP" as const,
-      slug: "pelayanan-publik",
-      title: "Pelayanan Publik & Kepuasan Warga",
-      description: "Orientasi melayani masyarakat tanpa pamrih, responsif menangani keluhan, dan integritas birokrasi ramah.",
-      questionCount: 175,
-      viewsCount: "15,2 rb",
-      isHots: true,
-    },
-    {
-      id: "tkp-2",
-      topicId: 11,
-      subtest: "TKP" as const,
-      slug: "jejaring-kerja",
-      title: "Jejaring Kerja & Kolaborasi Tim",
-      description: "Membangun kemitraan strategis, negosiasi, sinergi lintas instansi, dan penyelesaian konflik kerja.",
-      questionCount: 175,
-      viewsCount: "11,9 rb",
-      isHots: false,
-    },
-    {
-      id: "tkp-3",
-      topicId: 12,
-      subtest: "TKP" as const,
-      slug: "sosial-budaya",
-      title: "Sosial Budaya & Perekat Bangsa",
-      description: "Toleransi keberagaman suku & agama, adaptasi lingkungan baru, empati sosial, dan non-diskriminatif.",
-      questionCount: 175,
-      viewsCount: "10,8 rb",
-      isHots: false,
-    },
-    {
-      id: "tkp-4",
-      topicId: 13,
-      subtest: "TKP" as const,
-      slug: "tik",
-      title: "Teknologi Informasi & Komunikasi (TIK)",
-      description: "Pemanfaatan sistem digital, adaptasi software pemerintahan (SPBE), kecerdasan buatan, dan keamanan data.",
-      questionCount: 175,
-      viewsCount: "13,6 rb",
-      isHots: true,
-    },
-    {
-      id: "tkp-5",
-      topicId: 14,
-      subtest: "TKP" as const,
-      slug: "profesionalisme",
-      title: "Profesionalisme ASN & Kinerja Unggul",
-      description: "Dedikasi tugas kedinasan, disiplin waktu, target terukur, etos kerja tinggi, dan pemisahan urusan pribadi.",
-      questionCount: 176,
-      viewsCount: "14,1 rb",
-      isHots: false,
-    },
-    {
-      id: "tkp-6",
-      topicId: 15,
-      subtest: "TKP" as const,
-      slug: "anti-radikalisme",
-      title: "Anti-Radikalisme & Komitmen Negara",
-      description: "Mendeteksi paham ekstremisme, membentengi lingkungan kerja dari intoleransi, dan setia pada Pancasila.",
-      questionCount: 174,
-      viewsCount: "12,9 rb",
-      isHots: true,
-    },
-  ];
-
-  const filteredTopics = curriculumTopics.filter((topic) => {
-    // 1. Text Search Filter
+  // Filter 22 Modul Resmi
+  const filteredResmiModules = CURRICULUM_MODULES.filter((mod) => {
+    if (subtestFilter !== "ALL" && mod.subtest !== subtestFilter) return false;
     if (searchQuery.trim() !== "") {
       const q = searchQuery.toLowerCase();
-      const matchTitle = topic.title.toLowerCase().includes(q);
-      const matchDesc = topic.description.toLowerCase().includes(q);
-      const matchSub = topic.subtest.toLowerCase().includes(q);
-      if (!matchTitle && !matchDesc && !matchSub) return false;
+      const matchTitle = mod.title.toLowerCase().includes(q);
+      const matchTag = mod.tags.some((t) => t.toLowerCase().includes(q));
+      const matchCode = mod.module_code.toLowerCase().includes(q);
+      if (!matchTitle && !matchTag && !matchCode) return false;
     }
+    return true;
+  });
 
-    // 2. Category Filter
-    if (activeFilter === "TWK") return topic.subtest === "TWK";
-    if (activeFilter === "TIU") return topic.subtest === "TIU";
-    if (activeFilter === "TKP") return topic.subtest === "TKP";
-    if (activeFilter === "HOTS") return topic.isHots;
-    if (activeFilter === "Terpopuler") return parseInt(topic.viewsCount) >= 14;
-
+  // Filter Legacy Modules
+  const filteredLegacyModules = LEGACY_MODULES.filter((mod) => {
+    if (searchQuery.trim() !== "") {
+      const q = searchQuery.toLowerCase();
+      const matchTitle = mod.title.toLowerCase().includes(q);
+      const matchTag = mod.tags.some((t) => t.toLowerCase().includes(q));
+      if (!matchTitle && !matchTag) return false;
+    }
     return true;
   });
 
@@ -219,21 +79,39 @@ export default function MateriPage() {
         <TopBar />
 
         <main className="max-w-4xl w-full mx-auto px-4 sm:px-6 py-4 space-y-6">
-          {/* Header Banner Kurikulum & Bank Soal */}
+          {/* Header Banner Kurikulum Interaktif */}
           <div className="relative p-5 sm:p-6 bg-peach rounded-hero overflow-hidden shadow-soft flex items-center justify-between">
             <div className="relative z-10 max-w-md">
               <span className="inline-flex items-center gap-1 text-xs font-bold text-una-orange mb-1">
-                <Sparkles className="w-3.5 h-3.5" /> Kurikulum Resmi KepmenPAN-RB 321/2024
+                <Sparkles className="w-3.5 h-3.5" /> PRD Versi 3.1 & KepmenPAN-RB 321/2024
               </span>
               <h2 className="text-xl sm:text-2xl font-extrabold text-ink tracking-tight leading-snug">
-                Bank Materi & Latihan <span className="text-una-orange">3.000 Soal SKD</span>
+                Kurikulum Interaktif <span className="text-una-orange">SKD CPNS 2026</span>
               </h2>
-              <p className="text-xs text-ink/75 mt-1 font-medium">
-                900 TWK · 1.050 TIU · 1.050 TKP terstruktur dalam 15 topik resmi lengkap dengan trik cepat.
+              <p className="text-xs text-ink/75 mt-1 font-medium leading-relaxed">
+                22 Modul Resmi, 8 Materi Pengayaan Klasik, dan Siklus Belajar PPMURI (Pancing → Pelajari → Mainkan → Uji → Refleksi → Ingat).
               </p>
+
+              <div className="flex flex-wrap items-center gap-2.5 mt-4">
+                <button
+                  onClick={() => setShowMnemonicModal(true)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface text-ink text-xs font-extrabold border border-subtle shadow-sm hover:border-una-orange/50 transition-all"
+                >
+                  <Lightbulb className="w-3.5 h-3.5 text-una-orange" />
+                  <span>Kamus Mnemonik Hafalan</span>
+                </button>
+
+                <Link
+                  href="/tryout"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-una-orange text-white text-xs font-extrabold shadow-glow hover:bg-una-orange-hover transition-all"
+                >
+                  <Award className="w-3.5 h-3.5" />
+                  <span>Simulasi CAT 110 Soal</span>
+                </Link>
+              </div>
             </div>
 
-            <div className="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0 animate-3d-float">
+            <div className="relative w-24 h-24 sm:w-32 sm:h-32 shrink-0 animate-3d-float">
               <Image
                 src="/assets/3d/unabot-mascot.webp"
                 alt="UnaBot Mascot"
@@ -244,139 +122,438 @@ export default function MateriPage() {
             </div>
           </div>
 
-          {/* Banner Pemisah Tryout CAT (Sesuai PRD: Tryout memiliki menu terpisah) */}
-          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200/80 shadow-soft flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-una-orange/15 text-una-orange flex items-center justify-center font-extrabold shrink-0">
-                <Award className="w-5 h-5" />
+          {/* 4 TAB UTAMA KURIKULUM LENGKAP */}
+          <div className="flex items-center gap-2 border-b border-subtle overflow-x-auto no-scrollbar pb-1">
+            <button
+              onClick={() => setActiveTab("resmi")}
+              className={`pb-2.5 px-3 text-xs sm:text-sm font-extrabold flex items-center gap-2 whitespace-nowrap transition-all border-b-2 ${
+                activeTab === "resmi"
+                  ? "border-una-orange text-una-orange"
+                  : "border-transparent text-muted hover:text-ink"
+              }`}
+            >
+              <BookOpen className="w-4 h-4" />
+              <span>22 Modul Resmi (100% Kisi-Kisi)</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab("evolusi")}
+              className={`pb-2.5 px-3 text-xs sm:text-sm font-extrabold flex items-center gap-2 whitespace-nowrap transition-all border-b-2 ${
+                activeTab === "evolusi"
+                  ? "border-una-orange text-una-orange"
+                  : "border-transparent text-muted hover:text-ink"
+              }`}
+            >
+              <History className="w-4 h-4" />
+              <span>Pola Baru vs Lama (FR Terkini)</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab("legacy")}
+              className={`pb-2.5 px-3 text-xs sm:text-sm font-extrabold flex items-center gap-2 whitespace-nowrap transition-all border-b-2 ${
+                activeTab === "legacy"
+                  ? "border-una-orange text-una-orange"
+                  : "border-transparent text-muted hover:text-ink"
+              }`}
+            >
+              <Layers className="w-4 h-4" />
+              <span>Materi Lama & Pengayaan (L01–L08)</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab("lab")}
+              className={`pb-2.5 px-3 text-xs sm:text-sm font-extrabold flex items-center gap-2 whitespace-nowrap transition-all border-b-2 ${
+                activeTab === "lab"
+                  ? "border-una-orange text-una-orange"
+                  : "border-transparent text-muted hover:text-ink"
+              }`}
+            >
+              <Gamepad2 className="w-4 h-4" />
+              <span>Laboratorium Interaktif</span>
+            </button>
+          </div>
+
+          {/* Bar Pencarian Topik */}
+          {(activeTab === "resmi" || activeTab === "legacy") && (
+            <div className="relative">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Cari modul (misal: Sila 2 vs 5, Analogi Kalimat, Figural Matrix, Silogisme)..."
+                className="w-full h-11 pl-11 pr-4 bg-surface rounded-full border border-subtle shadow-soft text-xs sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-una-orange/40"
+              />
+            </div>
+          )}
+
+          {/* ================= TAB 1: 22 MODUL RESMI ================= */}
+          {activeTab === "resmi" && (
+            <div className="space-y-4">
+              {/* Subtest Selector Pills */}
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                {[
+                  { id: "ALL", label: "Semua Subtes (22 Modul)" },
+                  { id: "TWK", label: "TWK (M01–M05)" },
+                  { id: "TIU", label: "TIU (M06–M15)" },
+                  { id: "TKP", label: "TKP (M16–M21)" },
+                  { id: "VIP", label: "Simulasi CAT (M22)" },
+                ].map((pill) => (
+                  <button
+                    key={pill.id}
+                    onClick={() => setSubtestFilter(pill.id)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
+                      subtestFilter === pill.id
+                        ? "bg-una-orange text-white shadow-glow"
+                        : "bg-surface text-ink hover:bg-subtle border border-subtle"
+                    }`}
+                  >
+                    {pill.label}
+                  </button>
+                ))}
               </div>
-              <div>
-                <h4 className="text-sm font-extrabold text-ink">
-                  Mencari Simulasi Tryout Akbar CAT 110 Soal?
-                </h4>
-                <p className="text-xs text-muted">
-                  Simulasi CAT lengkap dengan timer 100 menit & passing grade resmi kini tersedia di menu khusus Tryout.
+
+              {/* Grid 22 Modul */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {filteredResmiModules.map((mod) => {
+                  const subColor =
+                    mod.subtest === "TWK"
+                      ? "bg-twk border-[#C8E6C9] text-[#1B5E20]"
+                      : mod.subtest === "TIU"
+                      ? "bg-tiu border-[#BBDEFB] text-[#0D47A1]"
+                      : mod.subtest === "TKP"
+                      ? "bg-tkp border-[#E1BEE7] text-[#4A148C]"
+                      : "bg-tryout border-[#FFECB3] text-[#8A4B00]";
+
+                  return (
+                    <div
+                      key={mod.id}
+                      className="p-5 rounded-2xl bg-surface border border-subtle shadow-soft hover:shadow-md transition-all flex flex-col justify-between"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2 mb-2">
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold border ${subColor}`}
+                          >
+                            {mod.module_code} · {mod.subtest}
+                          </span>
+                          <span className="text-[11px] text-muted font-medium flex items-center gap-1">
+                            <Clock className="w-3.5 h-3.5" />
+                            {mod.estimated_minutes} Mnt
+                          </span>
+                        </div>
+
+                        <h4 className="text-base font-extrabold text-ink leading-tight">
+                          {mod.title}
+                        </h4>
+                        <p className="text-xs text-muted mt-1 leading-relaxed">
+                          {mod.official_syllabus_ref}
+                        </p>
+
+                        {/* Sub-topik List Items */}
+                        <div className="mt-3.5 space-y-1.5 pt-3 border-t border-subtle/80">
+                          {mod.subtopics.map((st) => (
+                            <button
+                              key={st.sub_id}
+                              onClick={() => setSelectedSubtopic(st)}
+                              className="w-full p-2.5 rounded-xl bg-canvas hover:bg-peach/30 border border-subtle/80 hover:border-una-orange/40 text-left transition-all flex items-center justify-between group"
+                            >
+                              <div className="min-w-0 pr-2">
+                                <span className="text-xs font-bold text-ink block truncate group-hover:text-una-orange transition-colors">
+                                  {st.title}
+                                </span>
+                                <span className="text-[10px] text-muted block truncate">
+                                  {st.summary}
+                                </span>
+                              </div>
+                              <span className="shrink-0 p-1 rounded-lg bg-surface text-una-orange border border-subtle group-hover:bg-una-orange group-hover:text-white transition-all">
+                                <Play className="w-3 h-3 fill-current" />
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="mt-4 pt-3 border-t border-subtle flex items-center justify-between">
+                        <span className="text-[11px] text-ink/70 font-semibold">
+                          Bank: {mod.question_count} Soal Teruji
+                        </span>
+                        {mod.subtopics[0] && (
+                          <button
+                            onClick={() => setSelectedSubtopic(mod.subtopics[0])}
+                            className="px-3.5 py-1.5 rounded-full bg-una-orange hover:bg-una-orange-hover text-white text-xs font-bold shadow-glow transition-all"
+                          >
+                            Mulai Belajar PPMURI
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* ================= TAB 2: POLA BARU VS LAMA (EVOLUSI) ================= */}
+          {activeTab === "evolusi" && (
+            <div className="space-y-4">
+              <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200/80 text-xs text-amber-950 space-y-1">
+                <span className="font-extrabold text-amber-900 block flex items-center gap-1.5">
+                  <Sparkles className="w-4 h-4 text-una-orange" /> Mengapa Memahami Pola Lama vs Baru Sangat Penting?
+                </span>
+                <p className="leading-relaxed">
+                  Buku-buku latihan lama dan bimbel non-resmi masih banyak memuat soal hafalan butir atau sinonim tunggal. Ujian SKD resmi terbaru (2024–2026) telah bertransformasi menjadi <strong>HOTS penalaran studi kasus</strong>. Pahami perbedaannya agar belajar Anda tepat sasaran!
                 </p>
               </div>
-            </div>
-            <Link
-              href="/tryout"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-una-orange hover:bg-una-orange-hover text-white text-xs font-extrabold shadow-glow shrink-0 transition-all active:scale-95"
-            >
-              <span>Buka Menu Tryout</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
 
-          {/* Quick Subtest Counter Badges */}
-          <div className="grid grid-cols-3 gap-3">
-            <button
-              onClick={() => setActiveFilter("TWK")}
-              className={`p-3 rounded-2xl border text-center transition-all ${
-                activeFilter === "TWK"
-                  ? "bg-twk/60 border-twk shadow-md ring-2 ring-[#2E7D32]/30"
-                  : "bg-surface border-subtle hover:bg-twk/20"
-              }`}
-            >
-              <span className="text-[10px] font-bold text-[#1B5E20] uppercase block">TWK (5 Topik)</span>
-              <span className="text-lg font-extrabold text-ink">900 Soal</span>
-              <span className="text-[10px] text-muted block">Nasionalisme s/d Bhs Indo</span>
-            </button>
+              <div className="space-y-4">
+                {OLD_VS_NEW_COMPARISONS.map((comp, idx) => (
+                  <div
+                    key={idx}
+                    className="p-5 rounded-2xl bg-surface border border-subtle shadow-soft space-y-3"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-extrabold text-ink uppercase tracking-wider">
+                        {comp.topic_name}
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full bg-peach text-una-orange text-[10px] font-extrabold border border-una-orange/30">
+                        {comp.evidence_source}
+                      </span>
+                    </div>
 
-            <button
-              onClick={() => setActiveFilter("TIU")}
-              className={`p-3 rounded-2xl border text-center transition-all ${
-                activeFilter === "TIU"
-                  ? "bg-tiu/60 border-tiu shadow-md ring-2 ring-[#1565C0]/30"
-                  : "bg-surface border-subtle hover:bg-tiu/20"
-              }`}
-            >
-              <span className="text-[10px] font-bold text-[#0D47A1] uppercase block">TIU (4 Topik)</span>
-              <span className="text-lg font-extrabold text-ink">1.050 Soal</span>
-              <span className="text-[10px] text-muted block">Verbal, Deret, Cerita, Figural</span>
-            </button>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
+                      {/* Kolom Dulu */}
+                      <div className="p-4 rounded-xl bg-canvas border border-subtle space-y-2">
+                        <span className="text-[11px] font-bold text-muted uppercase block">
+                          🕰️ {comp.old_pattern.label}
+                        </span>
+                        <p className="text-xs text-ink/80 leading-relaxed font-serif">
+                          {comp.old_pattern.description}
+                        </p>
+                        <div className="p-2.5 rounded-lg bg-surface border border-subtle text-[11px] text-muted italic">
+                          Contoh: {comp.old_pattern.sample_question}
+                        </div>
+                      </div>
 
-            <button
-              onClick={() => setActiveFilter("TKP")}
-              className={`p-3 rounded-2xl border text-center transition-all ${
-                activeFilter === "TKP"
-                  ? "bg-tkp/60 border-tkp shadow-md ring-2 ring-[#6A1B9A]/30"
-                  : "bg-surface border-subtle hover:bg-tkp/20"
-              }`}
-            >
-              <span className="text-[10px] font-bold text-[#4A148C] uppercase block">TKP (6 Topik)</span>
-              <span className="text-lg font-extrabold text-ink">1.050 Soal</span>
-              <span className="text-[10px] text-muted block">Pelayanan Publik s/d Anti-Radikalisme</span>
-            </button>
-          </div>
+                      {/* Kolom Kini */}
+                      <div className="p-4 rounded-xl bg-peach/40 border border-una-orange/40 space-y-2">
+                        <span className="text-[11px] font-bold text-una-orange uppercase block flex items-center gap-1">
+                          ⚡ {comp.new_pattern.label}
+                        </span>
+                        <p className="text-xs text-ink font-medium leading-relaxed font-serif">
+                          {comp.new_pattern.description}
+                        </p>
+                        <div className="p-2.5 rounded-lg bg-surface border border-una-orange/30 text-[11px] text-ink font-semibold">
+                          Contoh: {comp.new_pattern.sample_question}
+                        </div>
+                      </div>
+                    </div>
 
-          {/* Search Input Bar */}
-          <div className="relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari materi, rumus cepat, pasal, silogisme, atau topik..."
-              className="w-full h-12 pl-11 pr-4 bg-surface rounded-full border border-subtle shadow-soft text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-una-orange/40"
-            />
-          </div>
-
-          {/* Filter Pills (Scroll Horizontal di Mobile) */}
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
-            {filters.map((filter) => {
-              const isActive = activeFilter === filter;
-              return (
-                <button
-                  key={filter}
-                  onClick={() => setActiveFilter(filter)}
-                  className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all shadow-sm ${
-                    isActive
-                      ? "bg-una-orange text-white shadow-glow"
-                      : "bg-surface text-ink hover:bg-subtle border border-subtle"
-                  }`}
-                >
-                  {filter}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Grid Subjek Cards */}
-          <section>
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-una-orange" />
-                <h3 className="text-lg font-extrabold text-ink tracking-tight">
-                  {activeFilter === "Semua" ? "15 Topik Resmi Kurikulum SKD" : `Daftar Modul Topik: ${activeFilter}`}
-                </h3>
+                    <div className="p-3 bg-surface rounded-xl border border-subtle text-xs text-ink/80 flex items-center gap-2">
+                      <Lightbulb className="w-4 h-4 text-una-orange shrink-0" />
+                      <span>
+                        <strong>Tips Menghadapi:</strong> {comp.new_pattern.tips}
+                      </span>
+                    </div>
+                  </div>
+                ))}
               </div>
-              <span className="text-xs text-muted font-medium">
-                {filteredTopics.length} modul aktif
-              </span>
             </div>
+          )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {filteredTopics.map((item) => (
-                <SubjectCard
-                  key={item.id}
-                  id={item.id}
-                  subtest={item.subtest}
-                  title={item.title}
-                  description={item.description}
-                  questionCount={item.questionCount}
-                  viewsCount={item.viewsCount}
-                  href={`/materi/${item.subtest.toLowerCase()}/${item.slug}/bab-1`}
-                  actionText="Buka Modul"
-                />
-              ))}
+          {/* ================= TAB 3: LEGACY PACK (L01 - L08) ================= */}
+          {activeTab === "legacy" && (
+            <div className="space-y-4">
+              <div className="p-4 rounded-2xl bg-canvas border border-subtle text-xs text-muted space-y-1">
+                <span className="font-extrabold text-ink block">
+                  Catatan Materi Lama & Pengayaan (Legacy Pack):
+                </span>
+                <p className="leading-relaxed">
+                  Modul ini tidak tercantum eksplisit sebagai kisi-kisi utama PermenPAN-RB terbaru, namun sering muncul di simulasi bimbel dan sangat bermanfaat memperkuat fondasi logika teks, kosa kata, dan tata negara.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {filteredLegacyModules.map((mod) => (
+                  <div
+                    key={mod.id}
+                    className="p-5 rounded-2xl bg-surface border border-subtle shadow-soft flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-subtle text-muted border border-subtle">
+                          {mod.module_code} · Materi Pengayaan
+                        </span>
+                        <span className="text-[11px] text-muted">{mod.estimated_minutes} Mnt</span>
+                      </div>
+
+                      <h4 className="text-base font-extrabold text-ink leading-tight">
+                        {mod.title}
+                      </h4>
+                      <p className="text-xs text-muted mt-1 leading-relaxed">
+                        {mod.official_syllabus_ref}
+                      </p>
+
+                      <div className="mt-3 space-y-1.5 pt-3 border-t border-subtle">
+                        {mod.subtopics.map((st) => (
+                          <button
+                            key={st.sub_id}
+                            onClick={() => setSelectedSubtopic(st)}
+                            className="w-full p-2.5 rounded-xl bg-canvas hover:bg-subtle border border-subtle text-left transition-all flex items-center justify-between"
+                          >
+                            <span className="text-xs font-bold text-ink truncate pr-2">
+                              {st.title}
+                            </span>
+                            <Play className="w-3.5 h-3.5 text-una-orange shrink-0 fill-current" />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="mt-4 pt-3 border-t border-subtle flex items-center justify-between text-xs text-muted">
+                      <span>{mod.question_count} Soal Latihan</span>
+                      {mod.subtopics[0] && (
+                        <button
+                          onClick={() => setSelectedSubtopic(mod.subtopics[0])}
+                          className="font-bold text-una-orange hover:underline"
+                        >
+                          Buka Modul ›
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
-          </section>
+          )}
+
+          {/* ================= TAB 4: LABORATORIUM INTERAKTIF ================= */}
+          {activeTab === "lab" && (
+            <div className="space-y-4">
+              <div className="p-4 rounded-2xl bg-peach/40 border border-subtle text-xs text-ink space-y-1">
+                <span className="font-extrabold text-una-orange block flex items-center gap-1.5">
+                  <Gamepad2 className="w-4 h-4" /> Laboratorium Belajar Berbasis Tindakan (Hands-on)
+                </span>
+                <p className="leading-relaxed">
+                  Prinsip PRD: <em>Maksimal 90 detik membaca, sisanya berbuat dengan tangan!</em> Pilih simulator di bawah ini untuk mencoba komponen interaktif secara langsung:
+                </p>
+              </div>
+
+              {/* Selector Simulator */}
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                {[
+                  { id: "timeline", label: "IB-01 Garis Waktu Sejarah" },
+                  { id: "venn", label: "IB-11 Venn Lab Silogisme" },
+                  { id: "deret", label: "IB-16 Deret Detective" },
+                  { id: "xy", label: "IB-17 Tabel X-Y Tester" },
+                  { id: "figural", label: "IB-19 Figural Transformasi Lab" },
+                  { id: "swipe", label: "IB-07 Swipe Kata Baku" },
+                  { id: "scenario", label: "IB-06 Skenario Komplain TKP" },
+                ].map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => setSelectedPlaygroundBlock(item.id)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
+                      selectedPlaygroundBlock === item.id
+                        ? "bg-una-orange text-white shadow-glow"
+                        : "bg-surface text-ink hover:bg-subtle border border-subtle"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Display Component Sesuai Pilihan */}
+              <div className="pt-2">
+                {selectedPlaygroundBlock === "timeline" && (
+                  <TimelineBuilder
+                    items={[
+                      { id: "t1", label: "Perundingan Linggarjati", hint: "Pengakuan de facto Jawa, Madura, Sumatera", order: 1 },
+                      { id: "t2", label: "Perundingan Renville", hint: "Garis Van Mook & Kapal USS Renville", order: 2 },
+                      { id: "t3", label: "Perundingan Roem-Roijen", hint: "Pemerintah RI kembali ke Yogyakarta", order: 3 },
+                      { id: "t4", label: "Konferensi Meja Bundar (KMB)", hint: "Pengakuan kedaulatan 27 Desember 1949", order: 4 },
+                    ]}
+                  />
+                )}
+
+                {selectedPlaygroundBlock === "venn" && <VennLab />}
+
+                {selectedPlaygroundBlock === "deret" && <DeretDetective />}
+
+                {selectedPlaygroundBlock === "xy" && <XYTester />}
+
+                {selectedPlaygroundBlock === "figural" && <FiguralLab />}
+
+                {selectedPlaygroundBlock === "swipe" && <SwipeBaku />}
+
+                {selectedPlaygroundBlock === "scenario" && <ScenarioBranching />}
+              </div>
+            </div>
+          )}
         </main>
       </div>
 
       <DesktopRightPanel />
       <FloatingBottomDock />
+
+      {/* ================= MODAL SIKLUS BELAJAR PPMURI ================= */}
+      {selectedSubtopic && (
+        <PpmuriLessonModal
+          subtopic={selectedSubtopic}
+          onClose={() => setSelectedSubtopic(null)}
+          onComplete={() => {}}
+        />
+      )}
+
+      {/* ================= MODAL KAMUS MNEMONIK HAFALAN ================= */}
+      {showMnemonicModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/60 backdrop-blur-sm animate-in fade-in duration-150">
+          <div className="bg-surface rounded-hero max-w-lg w-full max-h-[85vh] flex flex-col shadow-2xl border border-subtle overflow-hidden">
+            <div className="p-4 border-b border-subtle flex items-center justify-between bg-canvas shrink-0">
+              <div className="flex items-center gap-2">
+                <Lightbulb className="w-5 h-5 text-una-orange" />
+                <h3 className="text-sm font-extrabold text-ink">
+                  Kamus Mnemonik & Rumus Sakti SKD CPNS
+                </h3>
+              </div>
+              <button
+                onClick={() => setShowMnemonicModal(false)}
+                className="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-subtle"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-4 overflow-y-auto space-y-2.5">
+              {MNEMONIC_CHEATSHEET.map((m, i) => (
+                <div key={i} className="p-3 rounded-xl bg-canvas border border-subtle space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono font-extrabold text-xs text-una-orange bg-peach px-2 py-0.5 rounded-md">
+                      {m.code}
+                    </span>
+                    <span className="text-[10px] font-bold text-muted uppercase">
+                      {m.subtest} · {m.topic}
+                    </span>
+                  </div>
+                  <p className="text-xs text-ink/80 leading-relaxed font-serif pt-1">
+                    {m.explanation}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div className="p-4 border-t border-subtle bg-canvas text-center shrink-0">
+              <button
+                onClick={() => setShowMnemonicModal(false)}
+                className="px-5 py-2 rounded-full bg-una-orange text-white text-xs font-bold shadow-glow"
+              >
+                Tutup Kamus
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
