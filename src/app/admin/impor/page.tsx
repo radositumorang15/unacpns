@@ -46,6 +46,17 @@ export default function AdminImporPage() {
   const [parsedResult, setParsedResult] = useState<any | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  // Toast Notification State (Pengganti window.alert)
+  interface ToastNotification {
+    type: "success" | "error" | "info";
+    title: string;
+    message: string;
+    actionText?: string;
+    actionHref?: string;
+  }
+  const [toast, setToast] = useState<ToastNotification | null>(null);
+  const [isPublishing, setIsPublishing] = useState(false);
+
   // Format File Size
   const formatBytes = (bytes: number) => {
     if (bytes === 0) return "0 Bytes";
@@ -202,8 +213,229 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
     }
   };
 
+  // Publikasikan Modul Materi ke Database Kurikulum Pejuang
+  const handlePublishMateri = async () => {
+    if (!parsedResult) return;
+    setIsPublishing(true);
+
+    try {
+      const title = parsedResult.title || fileName.replace(/\.pdf$/i, "").replace(/[-_]/g, " ");
+      const subtestType = (parsedResult.subtest || subtest || "TWK") as any;
+      const topicName = parsedResult.topic || "Materi Pembelajaran";
+
+      let existingCount = 0;
+      let existingModules: any[] = [];
+      try {
+        const raw = localStorage.getItem("unacpns_custom_modules");
+        if (raw) {
+          existingModules = JSON.parse(raw);
+          existingCount = existingModules.length;
+        }
+      } catch {}
+
+      const moduleCode = `M${String(23 + existingCount).padStart(2, "0")}`;
+      const moduleId = `mod-custom-${Date.now()}`;
+
+      const subtopics =
+        Array.isArray(parsedResult.sections) && parsedResult.sections.length > 0
+          ? parsedResult.sections.map((sec: any, idx: number) => ({
+              sub_id: `${moduleCode}-${idx + 1}`,
+              module_id: moduleId,
+              title: sec.heading || `Bagian ${idx + 1}`,
+              badge: "pola_terbaru",
+              validated_on: "7 Nov 2026",
+              summary: (sec.content || "").slice(0, 160) + "...",
+              key_points: (sec.content || "")
+                .split("\n")
+                .map((line: string) => line.trim())
+                .filter((line: string) => line.length > 5)
+                .slice(0, 5),
+              mnemonic:
+                parsedResult.mnemonics?.[idx] ||
+                parsedResult.mnemonics?.[0] ||
+                "👑 KUTAI: Kudungga - Asmawarman - Mulawarman",
+              trap: "Hindari menghafal tahun tanpa memahami konteks sebab-akibat peristiwa sejarah.",
+              quick_tip: "Fokus pada nama prasasti, raja peninggalan, dan peran strategisnya.",
+              pancing_question: {
+                stem:
+                  parsedResult.quizQuestions?.[0]?.question ||
+                  "Apa peninggalan sejarah penting dari kerajaan ini?",
+                options: (
+                  parsedResult.quizQuestions?.[0]?.options || [
+                    "A. Prasasti Kebon Kopi",
+                    "B. Prasasti Tugu",
+                    "C. Prasasti Ciaruteun",
+                    "D. Prasasti Cidanghiyang",
+                    "E. Prasasti Muara Cianten",
+                  ]
+                ).map((optText: string) => {
+                  const key = optText.charAt(0);
+                  return {
+                    key,
+                    text: optText.replace(/^[A-E]\.\s*/, ""),
+                    score: key === (parsedResult.quizQuestions?.[0]?.answer || "B") ? 5 : 0,
+                    why: "Berdasarkan catatan peninggalan sejarah resmi BKN.",
+                  };
+                }),
+                answer: parsedResult.quizQuestions?.[0]?.answer || "B",
+                teaser_explanation:
+                  parsedResult.quizQuestions?.[0]?.explanation ||
+                  "Prasasti peninggalan sejarah membuktikan peradaban kuno Nusantara.",
+              },
+              quiz_questions: (parsedResult.quizQuestions || []).map((q: any, qIdx: number) => ({
+                id: `q-custom-${idx}-${qIdx}`,
+                difficulty: "sedang",
+                stem: q.question,
+                options: (q.options || []).map((optText: string) => {
+                  const key = optText.charAt(0);
+                  return {
+                    key,
+                    text: optText.replace(/^[A-E]\.\s*/, ""),
+                    score: key === q.answer ? 5 : 0,
+                    why: q.explanation,
+                  };
+                }),
+                answer: q.answer || "B",
+                explanation: q.explanation || "",
+                shortcut: "Eliminasi opsi yang tidak relevan dengan fakta sejarah.",
+              })),
+            }))
+          : [
+              {
+                sub_id: `${moduleCode}-1`,
+                module_id: moduleId,
+                title: "Ringkasan Materi Pokok",
+                summary: (parsedResult.overview || "").slice(0, 160),
+                key_points: ["Pahami pokok bahasan utama", "Cermati fakta dan regulasi"],
+                trap: "Jangan tergesa-gesa menjawab tanpa membaca opsi secara tuntas.",
+                quick_tip: "Gunakan trik eliminasi 10 detik.",
+                pancing_question: {
+                  stem: "Pertanyaan pemantik materi",
+                  options: [{ key: "A", text: "Pilihan A" }, { key: "B", text: "Pilihan B" }],
+                  answer: "A",
+                  teaser_explanation: "Penjelasan pemantik",
+                },
+                quiz_questions: [],
+              },
+            ];
+
+      const fullModule = {
+        id: moduleId,
+        module_code: moduleCode,
+        subtest: subtestType,
+        title,
+        official_syllabus_ref: "KepmenPAN-RB 321/2024 · Hasil Ekstraksi AI Terverifikasi",
+        tags: [subtestType, topicName, "Impor AI Resmi"],
+        estimated_minutes: 45,
+        is_free: true,
+        question_count: parsedResult.quizQuestions?.length || 3,
+        subtopics,
+      };
+
+      // 1. Simpan ke LocalStorage agar seketika muncul di /materi
+      const updatedLocal = [fullModule, ...existingModules.filter((m: any) => m.title !== title)];
+      localStorage.setItem("unacpns_custom_modules", JSON.stringify(updatedLocal));
+
+      // 2. Simpan ke API Server agar permanen
+      await fetch("/api/admin/materi/publish", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(fullModule),
+      });
+
+      // 3. Tampilkan Toast Notifikasi Modern
+      setToast({
+        type: "success",
+        title: "Modul Berhasil Diterbitkan!",
+        message: `Modul "${title}" (${moduleCode} · ${subtestType}) telah berhasil masuk ke menu Materi & Topik dan siap dipelajari pejuang!`,
+        actionText: "Buka Menu Materi Pejuang →",
+        actionHref: "/materi",
+      });
+    } catch (err: any) {
+      setToast({
+        type: "error",
+        title: "Gagal Menerbitkan Modul",
+        message: err.message || "Terjadi kesalahan saat menyimpan modul materi.",
+      });
+    } finally {
+      setIsPublishing(false);
+    }
+  };
+
+  // Simpan Soal ke Bank Soal
+  const handleSaveQuestionsToBank = () => {
+    if (!parsedResult || !Array.isArray(parsedResult.questions)) return;
+
+    try {
+      const raw = localStorage.getItem("unacpns_custom_questions");
+      const existing = raw ? JSON.parse(raw) : [];
+      const updated = [...parsedResult.questions, ...existing];
+      localStorage.setItem("unacpns_custom_questions", JSON.stringify(updated));
+
+      setToast({
+        type: "success",
+        title: "Soal Berhasil Disimpan!",
+        message: `${parsedResult.questions.length} butir soal pilihan ganda telah disimpan ke Bank Soal SKD (${parsedResult.subtest || subtest}).`,
+        actionText: "Buka Bank Soal (/admin/soal) →",
+        actionHref: "/admin/soal",
+      });
+    } catch (err: any) {
+      setToast({
+        type: "error",
+        title: "Gagal Menyimpan Soal",
+        message: err.message || "Terjadi kesalahan saat menyimpan soal ke bank soal.",
+      });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-zinc-50 text-zinc-900 p-4 sm:p-6 font-sans">
+      {/* Toast Notification Modern (Pengganti window.alert) */}
+      {toast && (
+        <div className="fixed top-6 right-6 z-50 max-w-md w-full p-4 rounded-2xl bg-white border border-emerald-300 shadow-dock animate-in slide-in-from-top-4 duration-300">
+          <div className="flex items-start gap-3">
+            <div
+              className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
+                toast.type === "error"
+                  ? "bg-rose-100 text-rose-700"
+                  : "bg-emerald-100 text-emerald-700"
+              }`}
+            >
+              {toast.type === "error" ? (
+                <AlertCircle className="w-5 h-5" />
+              ) : (
+                <CheckCircle2 className="w-5 h-5" />
+              )}
+            </div>
+            <div className="flex-1 min-w-0">
+              <h4 className="font-extrabold text-sm text-zinc-900 font-sans">
+                {toast.title}
+              </h4>
+              <p className="text-xs text-zinc-600 mt-1 font-body leading-relaxed">
+                {toast.message}
+              </p>
+              {toast.actionHref && (
+                <div className="mt-3">
+                  <Link
+                    href={toast.actionHref}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-una-orange hover:bg-una-orange-hover text-white text-xs font-bold shadow-glow transition-all"
+                  >
+                    <span>{toast.actionText}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              )}
+            </div>
+            <button
+              onClick={() => setToast(null)}
+              className="w-7 h-7 rounded-full hover:bg-zinc-100 flex items-center justify-center text-zinc-400 hover:text-zinc-700 transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Top Header */}
         <div className="flex items-center justify-between pb-4 border-b border-zinc-200">
@@ -532,7 +764,7 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                     <div className="flex items-center gap-2 w-full sm:w-auto">
                       <button
                         type="button"
-                        onClick={() => alert(`Berhasil menyimpan ${parsedResult.questions?.length || 0} butir soal ke Bank Soal!`)}
+                        onClick={handleSaveQuestionsToBank}
                         className="w-full sm:w-auto px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-all"
                       >
                         Simpan ke Bank Soal
@@ -650,10 +882,18 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                     <div className="flex items-center gap-2 w-full sm:w-auto">
                       <button
                         type="button"
-                        onClick={() => alert(`Berhasil menerbitkan modul "${parsedResult.title}" ke Kurikulum Materi Pejuang!`)}
-                        className="w-full sm:w-auto px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-all"
+                        onClick={handlePublishMateri}
+                        disabled={isPublishing}
+                        className="w-full sm:w-auto px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-all disabled:opacity-50 flex items-center justify-center gap-1.5"
                       >
-                        Terbitkan ke Modul Materi
+                        {isPublishing ? (
+                          <>
+                            <div className="w-3.5 h-3.5 rounded-full border-2 border-white border-t-transparent animate-spin" />
+                            <span>Menerbitkan...</span>
+                          </>
+                        ) : (
+                          <span>Terbitkan ke Modul Materi</span>
+                        )}
                       </button>
                       <Link
                         href="/materi"

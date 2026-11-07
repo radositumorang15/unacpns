@@ -1,0 +1,247 @@
+[
+  {
+    "id": "mod-sejarah-twk-01",
+    "module_code": "M23",
+    "subtest": "TWK",
+    "title": "Sejarah Perjuangan Bangsa & Kerajaan Nusantara (TWK)",
+    "official_syllabus_ref": "KepmenPAN-RB 321/2024 · Hasil Ekstraksi AI Terverifikasi",
+    "tags": ["TWK", "Sejarah", "Impor AI Resmi"],
+    "estimated_minutes": 45,
+    "is_free": true,
+    "question_count": 3,
+    "subtopics": [
+      {
+        "sub_id": "M23-1",
+        "module_id": "mod-sejarah-twk-01",
+        "title": "1. Zaman Kerajaan Hindu - Buddha di Nusantara",
+        "badge": "pola_terbaru",
+        "validated_on": "7 Nov 2026",
+        "summary": "Kerajaan Kutai (Yupa), Tarumanegara (Sungai Gomati/Prasasti Tugu), Sriwijaya (Kemaritiman), Mataram Kuno (Borobudur & Prambanan), serta Majapahit (Sumpah Palapa).",
+        "key_points": [
+          "Kerajaan Kutai (Abad ke-4 M): Kerajaan tertua, dipimpin Kudungga, Asmawarman, dan Mulawarman dengan bukti 7 Prasasti Yupa.",
+          "Kerajaan Tarumanegara: Raja Purnawarman membangun saluran air Gomati & Candrabaga (11 km) untuk irigasi.",
+          "Kerajaan Sriwijaya: Pusat maritim dan agama Buddha Asia Tenggara (Prasasti Kedukan Bukit & Talang Tuwo).",
+          "Kerajaan Mataram Kuno: Dinasti Sanjaya (Prambanan) dan Dinasti Syailendra (Borobudur).",
+          "Kerajaan Majapahit (1293 M): Sumpah Palapa Gajah Mada dan semboyan Bhinneka Tunggal Ika dalam Kitab Sutasoma Mpu Tantular."
+        ],
+        "mnemonic": "👑 KUTAI: Kudungga - Asmawarman - Mulawarman (KAMU yang utama di Kutai).",
+        "trap": "Jangan tertukar antara Raja pendiri (Kudungga) dan Raja masa kejayaan (Mulawarman).",
+        "quick_tip": "Fokus pada nama prasasti, isi penemuan, dan nama raja pembuatnya.",
+        "pancing_question": {
+          "stem": "Prasasti peninggalan Kerajaan Tarumanegara yang menerangkan tentang penggalian saluran air Gomati dan Candrabaga sepanjang 6.112 tombak oleh Raja Purnawarman adalah ...",
+          "options": [
+            { "key": "A", "text": "Prasasti Kebon Kopi", "score": 0, "why": "Menampilkan cetakan telapak kaki gajah Airawata." },
+            { "key": "B", "text": "Prasasti Tugu", "score": 5, "why": "Mencatat penggalian saluran air Gomati dan Candrabaga untuk irigasi dan cegah banjir." },
+            { "key": "C", "text": "Prasasti Ciaruteun", "score": 0, "why": "Memuat cetakan telapak kaki Raja Purnawarman." },
+            { "key": "D", "text": "Prasasti Cidanghiyang", "score": 0, "why": "Ditemukan di Pandeglang Banten." },
+            { "key": "E", "text": "Prasasti Muara Cianten", "score": 0, "why": "Berisi tulisan ikal yang belum terpahat utuh." }
+          ],
+          "answer": "B",
+          "teaser_explanation": "Prasasti Tugu di Cilincing Jakarta Utara menerangkan penggalian saluran air Gomati dan Candrabaga oleh Raja Purnawarman."
+        },
+        "quiz_questions": [
+          {
+            "id": "q-m23-1",
+            "difficulty": "sedang",
+            "stem": "Prasasti peninggalan Kerajaan Tarumanegara yang menerangkan tentang penggalian saluran air Gomati dan Candrabaga sepanjang 6.112 tombak oleh Raja Purnawarman adalah ...",
+            "options": [
+              { "key": "A", "text": "Prasasti Kebon Kopi", "score": 0 },
+              { "key": "B", "text": "Prasasti Tugu", "score": 5 },
+              { "key": "C", "text": "Prasasti Ciaruteun", "score": 0 },
+              { "key": "D", "text": "Prasasti Cidanghiyang", "score": 0 },
+              { "key": "E", "text": "Prasasti Muara Cianten", "score": 0 }
+            ],
+            "answer": "B",
+            "explanation": "Prasasti Tugu secara spesifik mencatat penggalian Sungai Gomati dan Candrabaga pada tahun ke-22 masa pemerintahan Raja Purnawarman.",
+            "shortcut": "Kata kunci 'penggalian sungai/saluran air' selalu merujuk pada Prasasti Tugu."
+          }
+        ]
+      },
+      {
+        "sub_id": "M23-2",
+        "module_id": "mod-sejarah-twk-01",
+        "title": "2. Kerajaan Islam & Jalur Perniagaan Samudera",
+        "badge": "pola_terbaru",
+        "validated_on": "7 Nov 2026",
+        "summary": "Samudera Pasai (Marah Silu), Kesultanan Demak (Raden Patah & Pati Unus), Mataram Islam (Sultan Agung), dan Gowa-Tallo (Sultan Hasanuddin).",
+        "key_points": [
+          "Samudera Pasai (Abad ke-13 M): Kerajaan Islam pertama di Indonesia yang dipimpin Sultan Malik Al-Saleh.",
+          "Demak: Kerajaan Islam pertama di Jawa, didirikan Raden Patah. Pati Unus memimpin armada menyerang Portugis di Malaka.",
+          "Mataram Islam: Mencapai masa kejayaan di bawah Sultan Agung Hanyokrokusumo (1613-1645) yang dua kali menyerang VOC di Batavia.",
+          "Gowa-Tallo: Dipimpin Sultan Hasanuddin ('Ayam Jantan dari Timur') yang menentang monopoli dagang VOC hingga Perjanjian Bongaya 1667."
+        ],
+        "mnemonic": "⚔️ DEMAK-MATARAM: Demak menyerang Malaka, Sultan Agung Mataram menyerang Batavia.",
+        "trap": "Jangan tertukar antara Kesultanan Demak dan Mataram Islam.",
+        "quick_tip": "Ingat julukan Sultan Hasanuddin: Ayam Jantan dari Timur.",
+        "pancing_question": {
+          "stem": "Raja Kesultanan Mataram Islam yang memimpin penyerangan besar-besaran ke markas VOC di Batavia pada tahun 1628 dan 1629 adalah ...",
+          "options": [
+            { "key": "A", "text": "Panembahan Senopati", "score": 0 },
+            { "key": "B", "text": "Sultan Agung Hanyokrokusumo", "score": 5 },
+            { "key": "C", "text": "Amangkurat I", "score": 0 },
+            { "key": "D", "text": "Raden Patah", "score": 0 },
+            { "key": "E", "text": "Sultan Trenggana", "score": 0 }
+          ],
+          "answer": "B",
+          "teaser_explanation": "Sultan Agung adalah raja terbesar Mataram Islam yang gigih melawan VOC di Batavia."
+        },
+        "quiz_questions": [
+          {
+            "id": "q-m23-2",
+            "difficulty": "sedang",
+            "stem": "Raja Kesultanan Mataram Islam yang memimpin penyerangan besar-besaran ke markas VOC di Batavia pada tahun 1628 dan 1629 adalah ...",
+            "options": [
+              { "key": "A", "text": "Panembahan Senopati", "score": 0 },
+              { "key": "B", "text": "Sultan Agung Hanyokrokusumo", "score": 5 },
+              { "key": "C", "text": "Amangkurat I", "score": 0 },
+              { "key": "D", "text": "Raden Patah", "score": 0 },
+              { "key": "E", "text": "Sultan Trenggana", "score": 0 }
+            ],
+            "answer": "B",
+            "explanation": "Sultan Agung memimpin dua kali ekspedisi militer mengepung Batavia pada tahun 1628 dan 1629.",
+            "shortcut": "Penyerangan Batavia 1628/1629 = Sultan Agung Mataram."
+          }
+        ]
+      },
+      {
+        "sub_id": "M23-3",
+        "module_id": "mod-sejarah-twk-01",
+        "title": "3. Kolonialisme Barat & Perlawanan Rakyat",
+        "badge": "pola_terbaru",
+        "validated_on": "7 Nov 2026",
+        "summary": "Hak Oktroi VOC, Jalan Raya Pos Daendels, Cultuurstelsel Van den Bosch, dan Perang Diponegoro (taktik Benteng Stelsel).",
+        "key_points": [
+          "VOC (1602-1799): Hak istimewa Oktroi (mencetak uang, memelihara tentara, menyatakan perang). Bubar karena korupsi.",
+          "Herman Willem Daendels: Jalan Raya Pos Anyer-Panarukan 1.000 km.",
+          "Tanam Paksa (Cultuurstelsel, 1830): Johannes van den Bosch mewajibkan 20% tanah untuk tanaman ekspor.",
+          "Perang Diponegoro (1825-1830): Perang gerilya Gua Selarong dilawan dengan sistem Benteng Stelsel oleh Jenderal De Kock."
+        ],
+        "mnemonic": "🏰 BENTENG STELSEL: Taktik Jenderal De Kock memagari gerilya Diponegoro.",
+        "trap": "Jangan keliru antara Daendels (Jalan Pos) dan Van den Bosch (Tanam Paksa).",
+        "quick_tip": "Benteng Stelsel = Perang Diponegoro (1825-1830).",
+        "pancing_question": {
+          "stem": "Strategi militer yang diterapkan oleh Jenderal De Kock untuk membatasi ruang gerak pasukan Pangeran Diponegoro dalam Perang Jawa (1825-1830) adalah ...",
+          "options": [
+            { "key": "A", "text": "Devide et Impera", "score": 0 },
+            { "key": "B", "text": "Konsentrasi Stelsel", "score": 0 },
+            { "key": "C", "text": "Benteng Stelsel", "score": 5 },
+            { "key": "D", "text": "Cultuurstelsel", "score": 0 },
+            { "key": "E", "text": "Contingenten", "score": 0 }
+          ],
+          "answer": "C",
+          "teaser_explanation": "Benteng Stelsel adalah pembangunan benteng saling terhubung di Jawa Tengah."
+        },
+        "quiz_questions": [
+          {
+            "id": "q-m23-3",
+            "difficulty": "sedang",
+            "stem": "Strategi militer yang diterapkan oleh Jenderal Hendrik Merkus de Kock untuk mematahkan perlawanan gerilya Pangeran Diponegoro dalam Perang Jawa (1825-1830) adalah ...",
+            "options": [
+              { "key": "A", "text": "Devide et Impera", "score": 0 },
+              { "key": "B", "text": "Konsentrasi Stelsel", "score": 0 },
+              { "key": "C", "text": "Benteng Stelsel", "score": 5 },
+              { "key": "D", "text": "Cultuurstelsel", "score": 0 },
+              { "key": "E", "text": "Contingenten", "score": 0 }
+            ],
+            "answer": "C",
+            "explanation": "Benteng Stelsel adalah sistem pertahanan berupa pos-pos benteng terhubung di Jawa Tengah untuk membatasi ruang gerak pasukan Diponegoro.",
+            "shortcut": "De Kock vs Diponegoro = Benteng Stelsel."
+          }
+        ]
+      },
+      {
+        "sub_id": "M23-4",
+        "module_id": "mod-sejarah-twk-01",
+        "title": "4. Kebangkitan Nasional & Sumpah Pemuda 1928",
+        "badge": "pola_terbaru",
+        "validated_on": "7 Nov 2026",
+        "summary": "Trilogi Van Deventer, Budi Utomo 1908, Sarekat Islam, Indische Partij 1912, dan Kongres Pemuda II 28 Oktober 1928.",
+        "key_points": [
+          "Politik Etis: Edukasi, Irigasi, Emigrasi melahirkan kaum terpelajar nasionalis.",
+          "Budi Utomo (20 Mei 1908): Didirikan dr. Soetomo dan mahasiswa STOVIA (Hari Kebangkitan Nasional).",
+          "Sarekat Islam: Bermula dari SDI oleh H. Samanhudi, lalu dibesarkan H.O.S. Tjokroaminoto.",
+          "Indische Partij (1912): Didirikan Tiga Serangkai (Douwes Dekker, Tjipto Mangoenkoesoemo, Ki Hajar Dewantara).",
+          "Sumpah Pemuda (28 Oktober 1928): Mengikrarkan Satu Nusa, Satu Bangsa, dan Satu Bahasa Indonesia di Jl. Kramat Raya 106."
+        ],
+        "mnemonic": "🚩 ORGANISASI: BU (1908) → SI (1911) → IP (1912) → PI (1925) → PNI (1927).",
+        "trap": "Budi Utomo bukan partai politik, melainkan organisasi sosial budaya pertama.",
+        "quick_tip": "Tiga Serangkai: Tjipto, Ki Hajar, Danudirja Setiabudi.",
+        "pancing_question": {
+          "stem": "Organisasi pergerakan nasional yang pertama kali secara tegas mencanangkan tujuan kemerdekaan politik Indonesia dengan semboyan 'Indie voor Indiers' adalah ...",
+          "options": [
+            { "key": "A", "text": "Budi Utomo", "score": 0 },
+            { "key": "B", "text": "Sarekat Islam", "score": 0 },
+            { "key": "C", "text": "Indische Partij", "score": 5 },
+            { "key": "D", "text": "Perhimpunan Indonesia", "score": 0 },
+            { "key": "E", "text": "Partai Nasional Indonesia", "score": 0 }
+          ],
+          "answer": "C",
+          "teaser_explanation": "Indische Partij didirikan oleh Tiga Serangkai pada 25 Desember 1912."
+        },
+        "quiz_questions": [
+          {
+            "id": "q-m23-4",
+            "difficulty": "sedang",
+            "stem": "Organisasi pergerakan nasional yang pertama kali secara tegas mencanangkan tujuan kemerdekaan politik Indonesia dengan semboyan 'Indie voor Indiers' adalah ...",
+            "options": [
+              { "key": "A", "text": "Budi Utomo", "score": 0 },
+              { "key": "B", "text": "Sarekat Islam", "score": 0 },
+              { "key": "C", "text": "Indische Partij", "score": 5 },
+              { "key": "D", "text": "Perhimpunan Indonesia", "score": 0 },
+              { "key": "E", "text": "Partai Nasional Indonesia", "score": 0 }
+            ],
+            "answer": "C",
+            "explanation": "Indische Partij adalah partai politik pertama di Hindia Belanda yang menuntut kemerdekaan penuh di bawah pimpinan Tiga Serangkai.",
+            "shortcut": "Partai politik pertama & Indie voor Indiers = Indische Partij."
+          }
+        ]
+      },
+      {
+        "sub_id": "M23-5",
+        "module_id": "mod-sejarah-twk-01",
+        "title": "5. Detik-Detik Proklamasi Kemerdekaan RI 1945",
+        "badge": "pola_terbaru",
+        "validated_on": "7 Nov 2026",
+        "summary": "Sidang BPUPKI & Piagam Jakarta, Sidang PPKI 18 Agustus 1945, Peristiwa Rengasdengklok, dan Pembacaan Naskah Proklamasi di Pegangsaan Timur 56.",
+        "key_points": [
+          "BPUPKI: Dibentuk 1 Maret 1945 dipimpin Radjiman Wedyodiningrat. Pidato Pancasila 1 Juni oleh Soekarno. Piagam Jakarta 22 Juni 1945.",
+          "PPKI: Dibentuk 7 Agustus 1945 diketuai Ir. Soekarno. Sidang 18 Agustus 1945 mengesahkan UUD 1945, memilih Presiden/Wapres, dan membentuk KNIP.",
+          "Peristiwa Rengasdengklok (16 Agustus 1945): Pemuda mendesak dwitunggal Soekarno-Hatta memproklamasikan kemerdekaan bebas dari pengaruh Jepang.",
+          "Perumusan Naskah: Di rumah Laksamana Maeda (Jl. Imam Bonjol 1), diketik Sayuti Melik, dibacakan 17 Agustus 1945 pukul 10.00 WIB."
+        ],
+        "mnemonic": "🏛️ TAHAPAN 1945: BPUPKI (Rancang) → Panitia 9 (Piagam) → Rengasdengklok (Desak) → Proklamasi (Merdeka) → PPKI (Sahkan UUD).",
+        "trap": "Pengesahan UUD 1945 dilakukan pada tanggal 18 Agustus 1945 oleh PPKI, bukan 17 Agustus 1945.",
+        "quick_tip": "Ingat tempat pembacaan teks: Jl. Pegangsaan Timur No. 56 Jakarta.",
+        "pancing_question": {
+          "stem": "Hasil keputusan penting Sidang PPKI pada tanggal 18 Agustus 1945 adalah sebagai berikut, KECUALI ...",
+          "options": [
+            { "key": "A", "text": "Mengesahkan dan menetapkan UUD 1945", "score": 0 },
+            { "key": "B", "text": "Memilih Ir. Soekarno sebagai Presiden dan Drs. Mohammad Hatta sebagai Wakil Presiden", "score": 0 },
+            { "key": "C", "text": "Membentuk Komite Nasional Indonesia Pusat (KNIP)", "score": 0 },
+            { "key": "D", "text": "Membentuk 12 Kementerian dan 8 Provinsi", "score": 5 },
+            { "key": "E", "text": "Menetapkan dasar konstitusi negara", "score": 0 }
+          ],
+          "answer": "D",
+          "teaser_explanation": "Pembentukan 12 kementerian dan pembagian 8 provinsi diputuskan pada Sidang PPKI Kedua tanggal 19 Agustus 1945."
+        },
+        "quiz_questions": [
+          {
+            "id": "q-m23-5",
+            "difficulty": "sedang",
+            "stem": "Hasil keputusan penting Sidang PPKI pada tanggal 18 Agustus 1945 adalah sebagai berikut, KECUALI ...",
+            "options": [
+              { "key": "A", "text": "Mengesahkan dan menetapkan UUD 1945", "score": 0 },
+              { "key": "B", "text": "Memilih Ir. Soekarno sebagai Presiden dan Drs. Mohammad Hatta sebagai Wakil Presiden", "score": 0 },
+              { "key": "C", "text": "Membentuk Komite Nasional Indonesia Pusat (KNIP)", "score": 0 },
+              { "key": "D", "text": "Membentuk 12 Kementerian dan 8 Provinsi", "score": 5 },
+              { "key": "E", "text": "Menetapkan UUD sebagai hukum dasar tertinggi", "score": 0 }
+            ],
+            "answer": "D",
+            "explanation": "Sidang PPKI 18 Agustus menghasilkan 3 poin: Sahkan UUD 1945, pilih Presiden & Wapres, dan bentuk KNIP. Pembagian 8 provinsi dan kementerian diputuskan pada 19 Agustus 1945.",
+            "shortcut": "18 Agustus = UUD, Presiden, KNIP. 19 Agustus = Provinsi & Kementerian."
+          }
+        ]
+      }
+    ]
+  }
+]

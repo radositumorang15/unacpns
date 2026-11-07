@@ -899,7 +899,6 @@ export default function LibraryPage() {
                     setSrsCurrentIndex(srsCurrentIndex + 1);
                   } else {
                     setIsSrsModalOpen(false);
-                    alert("Hebat! Anda telah menyelesaikan seluruh ulasan berkala hari ini.");
                   }
                 }}
                 className="py-2.5 px-3 rounded-full bg-rose-50 text-rose-700 hover:bg-rose-100 font-bold text-xs transition-colors text-center"
@@ -914,7 +913,6 @@ export default function LibraryPage() {
                     setSrsCurrentIndex(srsCurrentIndex + 1);
                   } else {
                     setIsSrsModalOpen(false);
-                    alert("Luar biasa! Seluruh materi telah dikuasai dan dijadwalkan ulang ke H+7.");
                   }
                 }}
                 className="py-2.5 px-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-colors text-center"

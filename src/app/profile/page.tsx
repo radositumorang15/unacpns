@@ -206,8 +206,8 @@ export default function ProfilePage() {
               {
                 icon: Bell,
                 title: "Notifikasi Belajar",
-                desc: "Pengingat latihan harian dan jadwal tryout akbar",
-                onClick: () => alert("Notifikasi belajar aktif sesuai jadwal latihan Anda."),
+                desc: "Pengingat latihan harian dan jadwal tryout akbar aktif otomatis",
+                onClick: () => {},
               },
               {
                 icon: HelpCircle,

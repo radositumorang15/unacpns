@@ -54,10 +54,9 @@ export function TopBar() {
           </button>
         ) : (
           <button 
-            onClick={() => alert("Platform UnaCPNS 100% Gratis untuk seluruh pejuang NIP Indonesia.")}
             className="flex items-center justify-center w-11 h-11 bg-surface rounded-control border border-subtle text-ink shadow-soft hover:bg-subtle transition-colors"
             aria-label="Notifikasi"
-            title="Akses Penuh Gratis"
+            title="Akses Penuh 100% Gratis"
           >
             <Bell className="w-5 h-5 text-muted" />
           </button>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { TopBar } from "@/components/nav/TopBar";
@@ -45,9 +45,46 @@ export default function MateriPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [showMnemonicModal, setShowMnemonicModal] = useState(false);
   const [selectedPlaygroundBlock, setSelectedPlaygroundBlock] = useState<string>("timeline");
+  const [customModules, setCustomModules] = useState<CurriculumModule[]>([]);
 
-  // Filter 22 Modul Resmi
-  const filteredResmiModules = CURRICULUM_MODULES.filter((mod) => {
+  // Sinkronkan modul hasil impor AI dari LocalStorage dan Server API
+  useEffect(() => {
+    // 1. Ambil dari LocalStorage untuk instant loading
+    try {
+      const raw = localStorage.getItem("unacpns_custom_modules");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setCustomModules(parsed);
+        }
+      }
+    } catch (e) {
+      console.warn("Gagal membaca custom_modules dari local:", e);
+    }
+
+    // 2. Sinkronkan dengan database server /api/admin/materi/publish
+    fetch("/api/admin/materi/publish")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.modules && Array.isArray(data.modules)) {
+          setCustomModules((prev) => {
+            const existingTitles = new Set(prev.map((m) => m.title));
+            const newModules = data.modules.filter((m: any) => !existingTitles.has(m.title));
+            const combined = [...newModules, ...prev];
+            try {
+              localStorage.setItem("unacpns_custom_modules", JSON.stringify(combined));
+            } catch {}
+            return combined;
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const allResmiModules = [...customModules, ...CURRICULUM_MODULES];
+
+  // Filter 22 Modul Resmi + Modul Impor Baru
+  const filteredResmiModules = allResmiModules.filter((mod) => {
     if (subtestFilter !== "ALL" && mod.subtest !== subtestFilter) return false;
     if (searchQuery.trim() !== "") {
       const q = searchQuery.toLowerCase();
@@ -132,7 +169,7 @@ export default function MateriPage() {
               }`}
             >
               <BookOpen className="w-4 h-4" />
-              <span>22 Modul Resmi (100% Kisi-Kisi)</span>
+              <span>{22 + customModules.length} Modul Resmi (100% Kisi-Kisi)</span>
             </button>
 
             <button
@@ -192,10 +229,31 @@ export default function MateriPage() {
               {/* Subtest Selector Pills */}
               <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
                 {[
-                  { id: "ALL", label: "Semua Subtes (22 Modul)" },
-                  { id: "TWK", label: "TWK (M01–M05)" },
-                  { id: "TIU", label: "TIU (M06–M15)" },
-                  { id: "TKP", label: "TKP (M16–M21)" },
+                  { id: "ALL", label: `Semua Subtes (${22 + customModules.length} Modul)` },
+                  {
+                    id: "TWK",
+                    label: `TWK (M01–M05${
+                      customModules.filter((m) => m.subtest === "TWK").length > 0
+                        ? ` + ${customModules.filter((m) => m.subtest === "TWK").length} Impor`
+                        : ""
+                    })`,
+                  },
+                  {
+                    id: "TIU",
+                    label: `TIU (M06–M15${
+                      customModules.filter((m) => m.subtest === "TIU").length > 0
+                        ? ` + ${customModules.filter((m) => m.subtest === "TIU").length} Impor`
+                        : ""
+                    })`,
+                  },
+                  {
+                    id: "TKP",
+                    label: `TKP (M16–M21${
+                      customModules.filter((m) => m.subtest === "TKP").length > 0
+                        ? ` + ${customModules.filter((m) => m.subtest === "TKP").length} Impor`
+                        : ""
+                    })`,
+                  },
                   { id: "VIP", label: "Simulasi CAT (M22)" },
                 ].map((pill) => (
                   <button
@@ -250,12 +308,18 @@ export default function MateriPage() {
                       </div>
 
                       <div className="pr-12">
-                        <div className="flex items-center gap-2 mb-2">
+                        <div className="flex items-center gap-2 mb-2 flex-wrap">
                           <span
                             className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold border ${subColor}`}
                           >
                             {mod.module_code} · {mod.subtest}
                           </span>
+                          {mod.tags.includes("Impor AI Resmi") && (
+                            <span className="px-2 py-0.5 rounded-full bg-peach text-una-orange text-[10px] font-mono font-extrabold border border-una-orange/30 flex items-center gap-1">
+                              <Sparkles className="w-3 h-3 text-una-orange" />
+                              Impor AI
+                            </span>
+                          )}
                           <span className="text-[11px] text-muted font-medium flex items-center gap-1 font-mono">
                             <Clock className="w-3.5 h-3.5" />
                             {mod.estimated_minutes} Mnt

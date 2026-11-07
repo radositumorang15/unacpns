@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, use } from "react";
+import { useState, use, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import confetti from "canvas-confetti";
@@ -21,6 +21,7 @@ import {
 import { CURRICULUM_MODULES, LEGACY_MODULES } from "@/data/curriculumData";
 import { VisualRenderer } from "@/components/materi/VisualRenderer";
 import { InteractiveBlockHost } from "@/components/materi/interactive/InteractiveBlockHost";
+import { CurriculumModule } from "@/types/curriculum";
 
 type PpmuriStep = "pancing" | "pelajari" | "mainkan" | "uji" | "refleksi" | "selesai";
 
@@ -32,10 +33,33 @@ export default function BelajarSubtopicPage({
   const { moduleId, subId } = use(params);
   const router = useRouter();
 
+  // Load modul kustom hasil impor AI
+  const [customModules, setCustomModules] = useState<CurriculumModule[]>([]);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("unacpns_custom_modules");
+      if (raw) setCustomModules(JSON.parse(raw));
+    } catch {}
+
+    fetch("/api/admin/materi/publish")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.modules && Array.isArray(data.modules)) {
+          setCustomModules((prev) => {
+            const existingIds = new Set(prev.map((m) => m.id));
+            const newOnes = data.modules.filter((m: any) => !existingIds.has(m.id));
+            return [...newOnes, ...prev];
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   // Cari module dan subtopic
-  const allModules = [...CURRICULUM_MODULES, ...LEGACY_MODULES];
+  const allModules = [...customModules, ...CURRICULUM_MODULES, ...LEGACY_MODULES];
   const currentModule = allModules.find((m) => m.module_code === moduleId || m.id === moduleId);
-  const subtopic = currentModule?.subtopics.find((s) => s.sub_id === subId) || currentModule?.subtopics[0];
+  const subtopic = currentModule?.subtopics?.find((s: any) => s.sub_id === subId) || currentModule?.subtopics?.[0];
 
   const [currentStep, setCurrentStep] = useState<PpmuriStep>("pancing");
 
