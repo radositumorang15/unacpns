@@ -115,13 +115,13 @@ export default function LoginPage() {
           </div>
 
           {errorMessage && (
-            <div className="mb-5 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs space-y-2">
+            <div className="mb-5 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs space-y-1.5">
               <div className="flex items-center gap-2 font-bold text-rose-700">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{errorMessage}</span>
               </div>
               <p className="text-[11px] text-rose-700/90 leading-relaxed">
-                <strong>Tips:</strong> Jika Anda sebelumnya mendaftar atau masuk menggunakan tombol <strong>Google</strong> (seperti akun <em>{email || "Google"}</em>), silakan klik tombol putih <strong>&quot;Masuk dengan Akun Google&quot;</strong> di atas, karena akun Google tidak menggunakan kata sandi manual.
+                Pastikan penulisan email dan kata sandi sudah benar. Jika akun dibuat sebelum verifikasi email dimatikan, akun mungkin berstatus belum terkonfirmasi di database.
               </p>
             </div>
           )}

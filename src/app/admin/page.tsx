@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -13,6 +13,9 @@ import {
   ShieldCheck,
   AlertCircle,
   KeyRound,
+  Database,
+  CheckCircle2,
+  Loader2,
 } from "lucide-react";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { useUserStore } from "@/store/useUserStore";
@@ -21,9 +24,32 @@ export default function AdminDashboardPage() {
   const router = useRouter();
   const { user, profile, loading, initialized, fetchUser } = useUserStore();
 
+  const [seeding, setSeeding] = useState(false);
+  const [seedResult, setSeedResult] = useState<string | null>(null);
+
   useEffect(() => {
     fetchUser();
   }, [fetchUser]);
+
+  const handleSeedDatabase = async () => {
+    setSeeding(true);
+    setSeedResult(null);
+
+    try {
+      const res = await fetch("/api/admin/seed", { method: "POST" });
+      const data = await res.json();
+      if (res.ok) {
+        setSeedResult(`Berhasil! ${data.insertedCount || 8} soal resmi terbit ke Supabase.`);
+      } else {
+        setSeedResult(data.error || "Gagal melakukan seeding.");
+      }
+    } catch (err: any) {
+      setSeedResult(err.message || "Gagal menghubungi server.");
+    } finally {
+      setSeeding(false);
+      setTimeout(() => setSeedResult(null), 6000);
+    }
+  };
 
   const stats = [
     { label: "Pengguna Aktif Hari Ini", value: "3.420", icon: Users, change: "+12%" },
@@ -82,7 +108,26 @@ export default function AdminDashboardPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={handleSeedDatabase}
+              disabled={seeding}
+              className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors flex items-center gap-1.5 shadow-sm disabled:opacity-50"
+              title="Isi database dengan paket soal resmi SKD awal"
+            >
+              {seeding ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <span>Memproses Seed...</span>
+                </>
+              ) : (
+                <>
+                  <Database className="w-3.5 h-3.5" />
+                  <span>Seed Bank Soal Awal</span>
+                </>
+              )}
+            </button>
+
             <Link
               href="/dashboard"
               className="px-4 py-2 rounded-lg bg-zinc-900 text-white font-bold text-xs hover:bg-zinc-800 transition-colors flex items-center gap-1.5"
@@ -92,6 +137,13 @@ export default function AdminDashboardPage() {
             </Link>
           </div>
         </div>
+
+        {seedResult && (
+          <div className="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-bold flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>{seedResult}</span>
+          </div>
+        )}
 
         {/* Top Metric Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">

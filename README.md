@@ -212,3 +212,4 @@ Dikembangkan dengan dedikasi untuk seluruh Pejuang NIP Indonesia oleh:
 
 ## 📄 Lisensi
 Hak Cipta © 2026 UnaCPNS. Dilindungi oleh lisensi [MIT](LICENSE).
+
