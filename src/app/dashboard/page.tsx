@@ -32,7 +32,7 @@ export default function DashboardPage() {
                 Simulasi CAT SKD
               </h3>
               <Link
-                href="/materi"
+                href="/tryout"
                 className="text-xs sm:text-sm font-bold text-una-orange hover:underline flex items-center"
               >
                 <span>Lihat semua</span>

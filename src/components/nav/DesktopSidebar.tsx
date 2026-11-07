@@ -15,6 +15,7 @@ import {
   X,
   CalendarDays,
   Camera,
+  Award,
 } from "lucide-react";
 import { useUserStore } from "@/store/useUserStore";
 import { useNavStore } from "@/store/useNavStore";
@@ -45,6 +46,7 @@ export function DesktopSidebar() {
 
   const navLinks = [
     { label: "Dashboard", href: "/dashboard", icon: Home },
+    { label: "Tryout CAT", href: "/tryout", icon: Award },
     { label: "Materi & Topik", href: "/materi", icon: Compass },
     { label: "Koleksi Saya", href: "/library", icon: BookMarked },
     { label: "Leaderboard", href: "/leaderboard", icon: Trophy },

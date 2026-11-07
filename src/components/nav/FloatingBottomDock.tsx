@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Compass, Sparkles, BookMarked, User } from "lucide-react";
+import { Home, Compass, Sparkles, BookMarked, User, Award } from "lucide-react";
 
 export function FloatingBottomDock() {
   const pathname = usePathname();
@@ -14,9 +14,9 @@ export function FloatingBottomDock() {
 
   const navItems = [
     { label: "Home", href: "/dashboard", icon: Home },
-    { label: "Materi", href: "/materi", icon: Compass },
+    { label: "Tryout", href: "/tryout", icon: Award },
     { label: "UnaBot", href: "/ai-tutor", icon: Sparkles, isCenter: true },
-    { label: "Koleksi", href: "/library", icon: BookMarked },
+    { label: "Materi", href: "/materi", icon: Compass },
     { label: "Profil", href: "/profile", icon: User },
   ];
 
