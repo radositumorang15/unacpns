@@ -24,6 +24,7 @@ import { DesktopSidebar } from "@/components/nav/DesktopSidebar";
 import { DesktopRightPanel } from "@/components/nav/DesktopRightPanel";
 import { createClient } from "@/lib/supabase/client";
 import { useUserStore } from "@/store/useUserStore";
+import rawManifest from "@/data/packages/packages_manifest.json";
 
 interface TryoutPackage {
   id: string;
@@ -60,48 +61,33 @@ export default function TryoutHubPage() {
       try {
         setLoading(true);
 
-        // 1. Ambil Paket Tryout dari Supabase
+        // 1. Ambil Paket Tryout dari Manifest 10 Paket Resmi (Partition dari Bank Soal 3000)
+        const allPackages: TryoutPackage[] = (rawManifest as any[]).map((m) => ({
+          id: m.id,
+          title: m.title,
+          description: m.desc,
+          is_premium: m.is_premium,
+          status: "published",
+          total_questions: 110,
+          duration_minutes: 100,
+        }));
+
+        // Sinkronkan dengan Supabase jika ada update status dari database
         const { data: pkgs } = await supabase
           .from("tryout_packages")
           .select("*")
           .order("created_at", { ascending: true });
 
         if (pkgs && pkgs.length > 0) {
-          setPackages(pkgs);
+          // Gabungkan atau utamakan paket database jika ada modifikasi
+          const dbMap = new Map(pkgs.map((p: any) => [p.id, p]));
+          const merged = allPackages.map((p) => {
+            const dbItem = dbMap.get(p.id);
+            return dbItem ? { ...p, ...dbItem } : p;
+          });
+          setPackages(merged);
         } else {
-          // Fallback paket default
-          setPackages([
-            {
-              id: "11111111-1111-1111-1111-111111111111",
-              title: "Tryout Akbar Nasional SKD CPNS 2026 #1",
-              description:
-                "Simulasi CAT 110 soal resmi sesuai standar KepmenPAN-RB 321/2024. Dilengkapi dengan penilaian real-time, passing grade per formasi, dan pembahasan mendalam.",
-              is_premium: false,
-              status: "published",
-              total_questions: 110,
-              duration_minutes: 100,
-            },
-            {
-              id: "22222222-2222-2222-2222-222222222222",
-              title: "Tryout Prediksi Soal HOTS CPNS 2026 #2",
-              description:
-                "Fokus pendalaman soal bernalar kritis, deret aljabar bertingkat, dan penalaran integritas ASN terkini.",
-              is_premium: true,
-              status: "published",
-              total_questions: 110,
-              duration_minutes: 100,
-            },
-            {
-              id: "33333333-3333-3333-3333-333333333333",
-              title: "Simulasi Spesialis Formasi Kemenkumham & Kemenkeu #3",
-              description:
-                "Paket latihan dengan tingkat persaingan tinggi dan bobot studi kasus pelayanan publik nyata.",
-              is_premium: true,
-              status: "published",
-              total_questions: 110,
-              duration_minutes: 100,
-            },
-          ]);
+          setPackages(allPackages);
         }
 
         // 2. Ambil Riwayat Sesi Pengguna

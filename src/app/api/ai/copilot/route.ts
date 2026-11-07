@@ -6,8 +6,21 @@ function getClient() {
   return new GoogleGenAI({ apiKey });
 }
 
-const FAST_MODEL = process.env.GEMINI_MODEL_FAST || "gemini-3.5-flash-lite";
-const PRO_MODEL = process.env.GEMINI_MODEL_PRO || "gemini-3.5-flash";
+function sanitizeModelName(modelName?: string): string {
+  if (!modelName) return "gemini-3.1-flash-lite";
+  if (
+    modelName.includes("3.5") ||
+    modelName.includes("2.5") ||
+    modelName.includes("2.0") ||
+    modelName.includes("1.5")
+  ) {
+    return "gemini-3.1-flash-lite";
+  }
+  return modelName;
+}
+
+const FAST_MODEL = sanitizeModelName(process.env.GEMINI_MODEL_FAST);
+const PRO_MODEL = sanitizeModelName(process.env.GEMINI_MODEL_PRO);
 
 export async function POST(req: Request) {
   try {

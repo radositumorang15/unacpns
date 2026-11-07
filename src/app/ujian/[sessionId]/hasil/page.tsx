@@ -29,6 +29,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { useExamStore } from "@/store/useExamStore";
+import rawManifest from "@/data/packages/packages_manifest.json";
 
 interface OptionItem {
   label: string;
@@ -95,9 +96,17 @@ export default function HasilUjianPage({
           try {
             const raw = localStorage.getItem("unacpns_exam_history") || "[]";
             const history = JSON.parse(raw);
+            let packageTitle = "Tryout Akbar CAT SKD CPNS 2026 #1";
+            for (const m of (rawManifest as any[])) {
+              if (sessionId.includes(m.id)) {
+                packageTitle = m.title;
+                break;
+              }
+            }
+
             const entry = {
               id: sessionId,
-              packageTitle: "Tryout Akbar CAT SKD CPNS 2026",
+              packageTitle,
               date: new Date().toLocaleDateString("id-ID", {
                 day: "numeric",
                 month: "short",

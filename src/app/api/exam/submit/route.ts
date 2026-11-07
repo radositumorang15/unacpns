@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import raw110 from "@/data/package_110_questions.json";
+import { getRawPackageQuestions } from "@/lib/packageQuestions";
 
 export async function POST(req: Request) {
   try {
@@ -10,13 +10,15 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Session ID required" }, { status: 400 });
     }
 
+    const rawPackageList = getRawPackageQuestions(sessionId);
+
     // Jika demo session atau fallback, evaluasi 110 soal resmi langsung
     if (sessionId.startsWith("demo-session-")) {
       let scoreTwk = 0;
       let scoreTiu = 0;
       let scoreTkp = 0;
 
-      const items = (raw110 as any[]).map((q) => {
+      const items = rawPackageList.map((q) => {
         const qId = q.id || `q-${q.number}`;
         const ans = answers[qId];
         const selectedOptId = ans?.selectedOptionId; // e.g. "o-1-b"
@@ -117,7 +119,7 @@ export async function POST(req: Request) {
       let scoreTiu = 0;
       let scoreTkp = 0;
 
-      const items = (raw110 as any[]).map((q) => {
+      const items = rawPackageList.map((q) => {
         const qId = q.id || `q-${q.number}`;
         const ans = answers[qId];
         const selectedOptId = ans?.selectedOptionId;

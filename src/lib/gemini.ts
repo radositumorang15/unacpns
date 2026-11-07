@@ -5,8 +5,21 @@ function getClient() {
   return new GoogleGenAI({ apiKey });
 }
 
-export const FAST_MODEL = process.env.GEMINI_MODEL_FAST || "gemini-3.5-flash-lite";
-export const PRO_MODEL = process.env.GEMINI_MODEL_PRO || "gemini-3.5-flash";
+function sanitizeModelName(modelName?: string): string {
+  if (!modelName) return "gemini-3.1-flash-lite";
+  if (
+    modelName.includes("3.5") ||
+    modelName.includes("2.5") ||
+    modelName.includes("2.0") ||
+    modelName.includes("1.5")
+  ) {
+    return "gemini-3.1-flash-lite";
+  }
+  return modelName;
+}
+
+export const FAST_MODEL = sanitizeModelName(process.env.GEMINI_MODEL_FAST);
+export const PRO_MODEL = sanitizeModelName(process.env.GEMINI_MODEL_PRO);
 
 export interface UnaBotResponse {
   subtest: string;
@@ -37,7 +50,7 @@ Teks Soal: ${question}
 Catatan Tambahan Pengguna: ${notes || "Tidak ada"}
 
 Instruksi Spesifik:
-1. TIU: Berikan penjelasan konsep matematis yang runut DAN trik cepat 10 detik/cara eliminasi pilihan tanpa hitungan panjang.
+1. TIU: Berikan penjelasan konsep matematis yang runut DAN trik cepat 10 detik/cara eliminasi pilihan tanpa hitungan panjang. Sertakan nilai akhir yang tegas dan tepat.
 2. TKP: Jelaskan bobot nilai 5, 4, 3, 2, dan 1 untuk tiap opsi dengan alasan integritas, profesionalisme, atau pelayanan publik ASN.
 3. TWK: Berikan dasar pasal UUD 1945 atau fakta sejarah yang akurat, serta jembatan keledai/mnemonik hafalan.
 
@@ -70,10 +83,10 @@ Output format wajib JSON:
     const text = response.text || "{}";
     return JSON.parse(text);
   } catch (err: any) {
-    console.error("Gemini FAST_MODEL Error:", err?.message || err);
+    console.warn("Gemini Primary Model Error, retrying with gemini-3.1-flash-lite:", err?.message || err);
     try {
       const response = await ai.models.generateContent({
-        model: PRO_MODEL,
+        model: "gemini-3.1-flash-lite",
         contents: prompt,
         config: {
           responseMimeType: "application/json",
@@ -81,15 +94,13 @@ Output format wajib JSON:
       });
       const text = response.text || "{}";
       return JSON.parse(text);
-    } catch (proErr: any) {
-      console.error("Gemini PRO_MODEL Error:", proErr?.message || proErr);
+    } catch (fallbackErr: any) {
+      console.error("Gemini Fallback Model Error:", fallbackErr?.message || fallbackErr);
       return {
         subtest,
-        summary: "Jawaban telah dianalisis oleh UnaBot.",
-        concept:
-          "Dalam pola deret atau logika soal ini, identifikasi hubungan antar suku bertingkat atau nilai integritas pelayanan prima.",
-        quickTrick:
-          "Trik Cepat: Cari pola selisih ganjil atau eliminasi opsi pasif yang tidak solutif.",
+        summary: `Gagal memanggil model AI: ${fallbackErr?.message || "Server AI sibuk"}. Silakan coba tekan tombol Bedah Soal kembali.`,
+        concept: "UnaBot mendeteksi kendala pada koneksi API Google Gemini. Silakan coba kembali dalam beberapa detik.",
+        quickTrick: "Pastikan koneksi internet stabil dan kunci API aktif.",
       };
     }
   }
@@ -132,7 +143,7 @@ Kembalikan jawaban HANYA dalam format JSON:
     const cleanBase64 = base64Data.replace(/^data:image\/\w+;base64,/, "");
 
     const response = await ai.models.generateContent({
-      model: PRO_MODEL,
+      model: FAST_MODEL,
       contents: [
         {
           role: "user",

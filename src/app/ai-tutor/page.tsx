@@ -25,6 +25,80 @@ export default function AiTutorPage() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [result, setResult] = useState<any | null>(null);
   const [activeTab, setActiveTab] = useState<"konsep" | "cepat" | "tkp">("cepat");
+  const [savedToast, setSavedToast] = useState(false);
+
+  const handleSaveToBookmarks = () => {
+    if (!result || !questionText.trim()) return;
+
+    const topicLabel =
+      subtest === "TIU"
+        ? "Aljabar & Perbandingan"
+        : subtest === "TWK"
+        ? "Pilar Negara & Sejarah"
+        : "Pelayanan Publik & Jejaring Kerja";
+
+    const newBookmark = {
+      id: "bm-" + Date.now(),
+      number: Math.floor(Math.random() * 50) + 1,
+      subtest: subtest,
+      topic: topicLabel,
+      title: questionText.slice(0, 120) + (questionText.length > 120 ? "..." : ""),
+      rating: "Sukar",
+      savedAt: "Baru saja",
+      srsDue: "Ulangi Besok (H+1)",
+      bg: subtest === "TIU" ? "bg-tiu" : subtest === "TWK" ? "bg-twk" : "bg-tkp",
+      border:
+        subtest === "TIU"
+          ? "border-[#FFCBA4]"
+          : subtest === "TWK"
+          ? "border-[#D6E5A8]"
+          : "border-[#E1BEE7]",
+      chipText:
+        subtest === "TIU"
+          ? "text-una-orange"
+          : subtest === "TWK"
+          ? "text-twk-text"
+          : "text-tkp-text",
+      icon3d:
+        subtest === "TIU"
+          ? "/assets/3d/icon-3d-tiu.webp"
+          : subtest === "TWK"
+          ? "/assets/3d/icon-3d-twk.webp"
+          : "/assets/3d/icon-3d-tkp.webp",
+      link: "/ai-tutor",
+    };
+
+    try {
+      const existing = JSON.parse(localStorage.getItem("unacpns_bookmarks") || "[]");
+      localStorage.setItem("unacpns_bookmarks", JSON.stringify([newBookmark, ...existing]));
+      setSavedToast(true);
+      setTimeout(() => setSavedToast(false), 3500);
+    } catch (e) {
+      console.error("Gagal menyimpan bookmark:", e);
+    }
+  };
+
+  const setSampleQuestion = (type: "perbandingan" | "twk" | "tkp") => {
+    if (type === "perbandingan") {
+      setSubtest("TIU");
+      setQuestionText(
+        "Diketahui perbandingan pengunjung laki-laki dan perempuan di sebuah bank pada awalnya adalah 3 : 5. Satu jam berselang 5 orang laki-laki dan 8 orang perempuan meninggalkan bank, serta terdapat 2 orang laki-laki dan 9 orang perempuan yang masuk. Jika perbandingan banyak pengunjung laki-laki dan perempuan saat ini adalah 3 : 7 maka banyak pengunjung bank saat ini adalah ..."
+      );
+      setAdditionalNotes("Jawabannya apa dan berikan trik cepat eliminasi pilihan 10 detik.");
+    } else if (type === "twk") {
+      setSubtest("TWK");
+      setQuestionText(
+        "Berdasarkan Pasal 7C UUD 1945 hasil amandemen, Presiden tidak dapat membekukan dan/atau membubarkan ..."
+      );
+      setAdditionalNotes("Jelaskan latar belakang historis Dekrit Presiden 1959 dan mnemonik hafalannya.");
+    } else {
+      setSubtest("TKP");
+      setQuestionText(
+        "Anda bertugas di loket pelayanan perizinan publik. Menjelang jam istirahat siang, seorang lansia datang dengan membawa berkas yang belum lengkap dan kebingungan. Rekan kerja Anda menyuruhnya datang kembali besok. Sikap Anda adalah ..."
+      );
+      setAdditionalNotes("Analisis bobot 5 poin berdasarkan core values BerAKHLAK.");
+    }
+  };
 
   const handleAnalyze = async () => {
     if (!questionText.trim()) return;
@@ -99,6 +173,34 @@ export default function AiTutorPage() {
 
           {/* Form Bedah Soal */}
           <div className="p-5 sm:p-6 bg-surface rounded-hero border border-subtle shadow-soft space-y-5">
+            {/* Quick Inspiration Pills */}
+            <div className="flex items-center gap-2 flex-wrap pb-1">
+              <span className="text-[11px] font-bold text-muted uppercase tracking-wider">
+                Contoh Cepat:
+              </span>
+              <button
+                type="button"
+                onClick={() => setSampleQuestion("perbandingan")}
+                className="px-2.5 py-1 rounded-full bg-tiu/60 border border-[#FFCBA4] text-xs font-bold text-ink hover:bg-tiu transition-colors"
+              >
+                🔢 Perbandingan TIU (Bank)
+              </button>
+              <button
+                type="button"
+                onClick={() => setSampleQuestion("twk")}
+                className="px-2.5 py-1 rounded-full bg-twk/60 border border-[#D6E5A8] text-xs font-bold text-ink hover:bg-twk transition-colors"
+              >
+                📜 Pasal 7C UUD 45
+              </button>
+              <button
+                type="button"
+                onClick={() => setSampleQuestion("tkp")}
+                className="px-2.5 py-1 rounded-full bg-tkp/60 border border-[#E1BEE7] text-xs font-bold text-ink hover:bg-tkp transition-colors"
+              >
+                ⭐ Studi Kasus Pelayanan Publik
+              </button>
+            </div>
+
             {/* Input Teks Soal */}
             <div>
               <label className="block text-xs font-bold text-ink mb-1.5 uppercase tracking-wider">
@@ -108,8 +210,8 @@ export default function AiTutorPage() {
                 rows={4}
                 value={questionText}
                 onChange={(e) => setQuestionText(e.target.value)}
-                placeholder="Salin atau ketik teks soal di sini... (Contoh: Tentukan kelanjutan deret 4, 7, 12, 19, 28... atau KERTAS : PENA = ...)"
-                className="w-full p-3.5 bg-canvas rounded-2xl border border-subtle text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-una-orange/30 resize-none"
+                placeholder="Salin atau ketik teks soal di sini... (Contoh: Diketahui perbandingan pengunjung laki-laki dan perempuan...)"
+                className="w-full p-3.5 bg-canvas rounded-2xl border border-subtle text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-una-orange/30 resize-none font-sans"
               />
             </div>
 
@@ -208,19 +310,42 @@ export default function AiTutorPage() {
                 </div>
 
                 <button
-                  onClick={() => alert("Soal berhasil disimpan ke Koleksi Saya!")}
-                  className="flex items-center gap-1 text-xs font-bold text-una-orange hover:underline"
+                  onClick={handleSaveToBookmarks}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-peach text-xs font-bold text-una-orange hover:bg-peach/80 transition-colors shadow-soft"
                 >
-                  <Bookmark className="w-3.5 h-3.5" />
-                  <span>Simpan ke Koleksi</span>
+                  <Bookmark className="w-3.5 h-3.5 fill-current" />
+                  <span>Simpan ke Koleksi Saya</span>
                 </button>
               </div>
 
+              {/* Toast Notifikasi Berhasil Disimpan */}
+              {savedToast && (
+                <div className="p-3 rounded-xl bg-una-orange text-white text-xs font-bold flex items-center justify-between shadow-soft animate-in slide-in-from-top-2">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-white" />
+                    <span>Soal berhasil disimpan ke tab &quot;Soal Tersimpan&quot; di Koleksi Saya!</span>
+                  </div>
+                  <Link
+                    href="/library"
+                    className="underline text-[11px] text-white/90 hover:text-white"
+                  >
+                    Buka Koleksi →
+                  </Link>
+                </div>
+              )}
+
               {/* Ringkasan Singkat Jawaban */}
               {result.summary && (
-                <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-semibold flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                  <span>{result.summary}</span>
+                <div className="p-4 rounded-card bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 font-semibold flex items-start gap-3 shadow-soft">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="block font-bold text-emerald-900 uppercase text-[10px] tracking-wider mb-0.5">
+                      Kesimpulan / Jawaban Kunci
+                    </span>
+                    <span className="text-sm font-bold text-emerald-900 leading-snug">
+                      {result.summary}
+                    </span>
+                  </div>
                 </div>
               )}
 

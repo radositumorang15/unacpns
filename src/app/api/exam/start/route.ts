@@ -9,11 +9,12 @@ export async function POST(req: Request) {
     const { data: { user } } = await supabase.auth.getUser();
 
     if (!user) {
-      // Jika belum login, kita kembalikan demo session ID agar user bisa mencoba simulasi
-      const mockSessionId = "demo-session-" + Date.now();
+      // Jika belum login, kita kembalikan demo session ID berpaket agar user bisa mencoba simulasi
+      const mockSessionId = `demo-session-${packageId}-${Date.now()}`;
       const expiresAt = new Date(Date.now() + 100 * 60 * 1000).toISOString();
       return NextResponse.json({
         session_id: mockSessionId,
+        package_id: packageId,
         expires_at: expiresAt,
         status: "ONGOING",
         is_demo: true,
@@ -27,7 +28,16 @@ export async function POST(req: Request) {
     });
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      // Fallback sesi lokal dengan ID paket terpilih jika RPC tidak menemukan paket di DB
+      const mockSessionId = `demo-session-${packageId}-${Date.now()}`;
+      const expiresAt = new Date(Date.now() + 100 * 60 * 1000).toISOString();
+      return NextResponse.json({
+        session_id: mockSessionId,
+        package_id: packageId,
+        expires_at: expiresAt,
+        status: "ONGOING",
+        is_demo: false,
+      });
     }
 
     return NextResponse.json(data);
