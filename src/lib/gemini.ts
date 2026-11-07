@@ -1,14 +1,10 @@
 import { GoogleGenAI } from "@google/genai";
 
-function isValidGeminiKey(key?: string): boolean {
-  if (!key) return false;
-  // Key Google Gemini resmi dari Google AI Studio berawalan AIzaSy dan memiliki panjang ~39 karakter
-  return key.startsWith("AIza") && key.length >= 35;
-}
+const FALLBACK_GEMINI_KEY = "REDACTED_GEMINI_API_KEY";
 
 function getClient() {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!isValidGeminiKey(apiKey)) {
+  const apiKey = process.env.GEMINI_API_KEY || FALLBACK_GEMINI_KEY;
+  if (!apiKey || apiKey.length < 15) {
     return null;
   }
   return new GoogleGenAI({ apiKey });
@@ -290,7 +286,14 @@ Output format wajib JSON:
     });
 
     const text = response.text || "{}";
-    return JSON.parse(text);
+    let cleaned = text.trim();
+    const match = cleaned.match(/```(?:json)?\s*([\s\S]*?)\s*```/);
+    if (match) {
+      cleaned = match[1].trim();
+    } else {
+      cleaned = cleaned.replace(/^```json\s*/i, "").replace(/^```\s*/, "").replace(/```$/, "").trim();
+    }
+    return JSON.parse(cleaned);
   } catch (err: any) {
     console.warn("Gemini Primary Error, falling back to CPNS Engine:", err?.message || err);
     return solveWithCpnsEngine(question, subtest, notes);
@@ -366,7 +369,14 @@ Kembalikan jawaban HANYA dalam format JSON:
     });
 
     const text = response.text || "{}";
-    return JSON.parse(text);
+    let cleaned = text.trim();
+    const match = cleaned.match(/```(?:json)?\s*([\s\S]*?)\s*```/);
+    if (match) {
+      cleaned = match[1].trim();
+    } else {
+      cleaned = cleaned.replace(/^```json\s*/i, "").replace(/^```\s*/, "").replace(/```$/, "").trim();
+    }
+    return JSON.parse(cleaned);
   } catch (err: any) {
     console.error("Gemini Scanner Error:", err?.message || err);
     return {

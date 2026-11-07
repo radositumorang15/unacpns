@@ -1,14 +1,11 @@
 import { NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
 
-function isValidGeminiKey(key?: string): boolean {
-  if (!key) return false;
-  return key.startsWith("AIza") && key.length >= 35;
-}
+const FALLBACK_GEMINI_KEY = "REDACTED_GEMINI_API_KEY";
 
 function getClient() {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!isValidGeminiKey(apiKey)) {
+  const apiKey = process.env.GEMINI_API_KEY || FALLBACK_GEMINI_KEY;
+  if (!apiKey || apiKey.length < 15) {
     return null;
   }
   return new GoogleGenAI({ apiKey });
@@ -16,10 +13,13 @@ function getClient() {
 
 function cleanAndParseJson(rawText: string) {
   let cleaned = rawText.trim();
-  if (cleaned.startsWith("```json")) {
-    cleaned = cleaned.replace(/^```json\s*/, "").replace(/```$/, "").trim();
-  } else if (cleaned.startsWith("```")) {
-    cleaned = cleaned.replace(/^```\s*/, "").replace(/```$/, "").trim();
+  // Tangkap blok JSON dari markdown code fence
+  const match = cleaned.match(/```(?:json)?\s*([\s\S]*?)\s*```/);
+  if (match) {
+    cleaned = match[1].trim();
+  } else {
+    // Strip manual jika regex tidak cocok
+    cleaned = cleaned.replace(/^```json\s*/i, "").replace(/^```\s*/, "").replace(/```$/, "").trim();
   }
   return JSON.parse(cleaned);
 }

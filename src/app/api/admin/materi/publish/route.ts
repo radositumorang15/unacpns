@@ -4,19 +4,26 @@ import path from "path";
 
 const DATA_FILE = path.join(process.cwd(), "src", "data", "custom_modules.json");
 
+let memoryModules: any[] | null = null;
+
 function readStoredModules(): any[] {
   try {
     if (fs.existsSync(DATA_FILE)) {
       const content = fs.readFileSync(DATA_FILE, "utf-8");
-      return JSON.parse(content || "[]");
+      const disk = JSON.parse(content || "[]");
+      if (memoryModules && memoryModules.length > disk.length) {
+        return memoryModules;
+      }
+      return disk;
     }
   } catch (err) {
     console.warn("Gagal membaca custom_modules.json:", err);
   }
-  return [];
+  return memoryModules || [];
 }
 
 function writeStoredModules(modules: any[]) {
+  memoryModules = modules;
   try {
     const dir = path.dirname(DATA_FILE);
     if (!fs.existsSync(dir)) {
@@ -24,7 +31,7 @@ function writeStoredModules(modules: any[]) {
     }
     fs.writeFileSync(DATA_FILE, JSON.stringify(modules, null, 2), "utf-8");
   } catch (err) {
-    console.warn("Gagal menulis custom_modules.json:", err);
+    console.warn("Gagal menulis custom_modules.json (serverless mode):", err);
   }
 }
 
@@ -64,3 +71,4 @@ export async function POST(req: Request) {
     );
   }
 }
+
