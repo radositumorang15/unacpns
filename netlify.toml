@@ -1,0 +1,16 @@
+# Netlify Configuration for UnaCPNS Next.js App Router
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "20"
+  NEXT_PUBLIC_SUPABASE_URL = "https://vphjjtnngnafggcclnng.supabase.co"
+  NEXT_PUBLIC_SUPABASE_ANON_KEY = "sb_publishable_OUJjp4txZ9fLwBvVLwunSA_D57ImsqB"
+  GEMINI_API_KEY = "REDACTED_GEMINI_API_KEY"
+  GEMINI_MODEL_FAST = "gemini-3.5-flash-lite"
+  GEMINI_MODEL_PRO = "gemini-3.5-flash"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
