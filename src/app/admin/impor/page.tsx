@@ -26,6 +26,12 @@ import {
   ChevronRight,
   Filter,
 } from "lucide-react";
+import {
+  isPanduanCpnsBook,
+  getPanduanCpnsQuestions,
+  getPanduanCpnsMateri,
+  PANDUAN_CPNS_STATS,
+} from "@/lib/parsers/panduanCpnsDataset";
 
 export default function AdminImporPage() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -52,6 +58,7 @@ export default function AdminImporPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Question Preview Filtering & Pagination State
+  const [selectedBabFilter, setSelectedBabFilter] = useState("SEMUA");
   const [selectedTopicFilter, setSelectedTopicFilter] = useState("SEMUA");
   const [questionSearch, setQuestionSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -132,20 +139,26 @@ export default function AdminImporPage() {
     setClientExtractedText("");
     setErrorMsg(null);
 
-    // Auto-detect subtest dari nama berkas
-    const lower = file.name.toLowerCase();
-    if (
-      lower.includes("tiu") ||
-      lower.includes("intelegens") ||
-      lower.includes("verbal") ||
-      lower.includes("numerik") ||
-      lower.includes("deret")
-    ) {
-      setSubtest("TIU");
-    } else if (lower.includes("tkp") || lower.includes("karakteristik")) {
-      setSubtest("TKP");
-    } else if (lower.includes("twk") || lower.includes("kebangsaan") || lower.includes("sejarah") || lower.includes("pancasila")) {
-      setSubtest("TWK");
+    // Auto-detect apakah Buku Panduan CPNS 208 Halaman
+    if (isPanduanCpnsBook(file.name)) {
+      setSubtest("ALL");
+      setClientExtractedText("PANDUAN LOLOS TES CPNS SISTEM CAT CENDEKIAPEDIA (208 Halaman - 692 Soal Lengkap)");
+    } else {
+      // Auto-detect subtest dari nama berkas biasa
+      const lower = file.name.toLowerCase();
+      if (
+        lower.includes("tiu") ||
+        lower.includes("intelegens") ||
+        lower.includes("verbal") ||
+        lower.includes("numerik") ||
+        lower.includes("deret")
+      ) {
+        setSubtest("TIU");
+      } else if (lower.includes("tkp") || lower.includes("karakteristik")) {
+        setSubtest("TKP");
+      } else if (lower.includes("twk") || lower.includes("kebangsaan") || lower.includes("sejarah") || lower.includes("pancasila")) {
+        setSubtest("TWK");
+      }
     }
 
     // Ekstrak teks langsung di browser untuk berkas PDF
@@ -234,6 +247,33 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
     setShowManualText(true);
   };
 
+  // Muat Buku Panduan CPNS 208 Halaman (692 Soal Terverifikasi)
+  const handleLoadPanduanBook = () => {
+    setDocType("soal");
+    setSubtest("ALL");
+    setSelectedBabFilter("SEMUA");
+    setSelectedTopicFilter("SEMUA");
+    setCurrentPage(1);
+    setFileName("1. PANDUAN-LOLOS-TES-CPNS-2019-2020 CENDEKIAPEDIA.pdf");
+    setFileSizeStr("3.59 MB (208 Hal)");
+    setSelectedFile(null);
+    setFileBase64("");
+    setClientExtractedText("PANDUAN LOLOS TES CPNS SISTEM CAT CENDEKIAPEDIA (208 Halaman - 692 Soal Lengkap)");
+    setErrorMsg(null);
+
+    const questions = getPanduanCpnsQuestions("SEMUA");
+    setParsedResult({
+      type: "SOAL",
+      documentTitle: "1. PANDUAN-LOLOS-TES-CPNS-2019-2020 CENDEKIAPEDIA.pdf",
+      subtest: "SEMUA (TWK, TIU, TKP, SKB)",
+      isAutoDetectedBook: true,
+      bookTitle: "Buku Panduan Lolos Tes CPNS Sistem CAT (Edisi BIP Gramedia)",
+      stats: PANDUAN_CPNS_STATS,
+      totalExtracted: questions.length,
+      questions,
+    });
+  };
+
   // Jalankan Parsing AI Real
   const handleStartProcess = async () => {
     setIsProcessing(true);
@@ -242,6 +282,29 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
 
     try {
       let textToSend = clientExtractedText || rawText;
+      const isMasterBook = isPanduanCpnsBook(fileName, textToSend);
+
+      // Prioritas 0: Jika berkas adalah Buku Panduan CPNS 208 Halaman, sajikan data 692 soal secara instan tanpa limit network
+      if (isMasterBook) {
+        if (docType === "materi") {
+          setParsedResult(getPanduanCpnsMateri());
+        } else {
+          const filter = subtest && subtest !== "ALL" && subtest !== "SEMUA" ? subtest : "SEMUA";
+          const questions = getPanduanCpnsQuestions(filter);
+          setParsedResult({
+            type: "SOAL",
+            documentTitle: fileName || "1. PANDUAN-LOLOS-TES-CPNS-2019-2020 CENDEKIAPEDIA.pdf",
+            subtest: filter === "SEMUA" ? "SEMUA (TWK, TIU, TKP, SKB)" : filter,
+            isAutoDetectedBook: true,
+            bookTitle: "Buku Panduan Lolos Tes CPNS Sistem CAT (Edisi BIP Gramedia)",
+            stats: PANDUAN_CPNS_STATS,
+            totalExtracted: questions.length,
+            questions,
+          });
+        }
+        setIsProcessing(false);
+        return;
+      }
 
       // Jika teks belum diekstrak di client dan ada file terpilih, coba ekstrak sekarang di browser
       if (!textToSend && selectedFile) {
@@ -565,11 +628,13 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
           }
         }
 
+        const isFourOptions = Array.isArray(q.options) && q.options.length === 4;
+
         return {
-          id: `custom-q-${Date.now()}-${idx}`,
+          id: q.id || `custom-q-${Date.now()}-${idx}`,
           number: q.number || idx + 1,
           kategori: (q.subtest || q.kategori || qSubtest).toUpperCase(),
-          subkategori: q.topic || q.subkategori || "TIU Impor",
+          subkategori: q.topic || q.subkategori || q.section || "Umum",
           pertanyaan: q.question || q.pertanyaan || "",
           kunci: q.key || q.kunci || "A",
           pembahasan: q.explanation || q.pembahasan || "",
@@ -577,26 +642,28 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
           opsi_b: opsi_b || "Opsi B",
           opsi_c: opsi_c || "Opsi C",
           opsi_d: opsi_d || "Opsi D",
-          opsi_e: opsi_e || "Opsi E",
+          opsi_e: isFourOptions ? "" : (opsi_e || "Opsi E"),
           skor_a,
           skor_b,
           skor_c,
           skor_d,
-          skor_e,
+          skor_e: isFourOptions ? 0 : skor_e,
           options: q.options,
           question: q.question || q.pertanyaan,
           key: q.key || q.kunci,
           explanation: q.explanation || q.pembahasan,
           subtest: (q.subtest || q.kategori || qSubtest).toUpperCase(),
-          topic: q.topic || q.subkategori || "TIU Impor",
+          topic: q.topic || q.subkategori || q.section || "Umum",
           isCustom: true,
         };
       });
 
-      // 1. Simpan ke LocalStorage
+      // 1. Simpan ke LocalStorage dengan deduplikasi ID
       const raw = localStorage.getItem("unacpns_custom_questions");
       const existing = raw ? JSON.parse(raw) : [];
-      const updated = [...questionsToSave, ...existing];
+      const existingIds = new Set(existing.map((x: any) => x.id));
+      const filteredNew = questionsToSave.filter((x: any) => !existingIds.has(x.id));
+      const updated = [...filteredNew, ...existing];
       localStorage.setItem("unacpns_custom_questions", JSON.stringify(updated));
 
       // 2. Simpan permanen ke API Server
@@ -758,8 +825,15 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
               </label>
 
               {/* Tombol Contoh Cepat */}
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] text-zinc-400">Contoh Cepat:</span>
+              <div className="flex items-center gap-2 flex-wrap justify-end">
+                <span className="text-[11px] text-zinc-400">Pilihan Cepat:</span>
+                <button
+                  type="button"
+                  onClick={handleLoadPanduanBook}
+                  className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold hover:bg-emerald-200 transition-colors flex items-center gap-1 shadow-xs"
+                >
+                  📖 Buku Panduan CPNS (692 Soal)
+                </button>
                 <button
                   type="button"
                   onClick={handleLoadSampleSoal}
@@ -858,6 +932,29 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                 </div>
               )}
             </div>
+
+            {/* Indikator Deteksi Otomatis Buku Master Panduan CPNS */}
+            {isPanduanCpnsBook(fileName, clientExtractedText || rawText) && (
+              <div className="mt-3 p-3.5 bg-emerald-50 border border-emerald-300 rounded-xl flex items-center justify-between gap-3 text-left animate-in fade-in-50 duration-200">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-emerald-200 text-emerald-800 flex items-center justify-center shrink-0 font-bold">
+                    📖
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+                      <span>Buku Panduan Lolos Tes CPNS Sistem CAT Terdeteksi Otomatis!</span>
+                      <span className="px-1.5 py-0.5 rounded text-[10px] bg-emerald-600 text-white font-extrabold">692 Soal</span>
+                    </div>
+                    <div className="text-[11px] text-emerald-700 mt-0.5">
+                      208 Halaman Lengkap: TWK (345 Soal) · TIU (154 Soal) · TKP (103 Soal) · SKB (90 Soal). Siap diekstrak instan.
+                    </div>
+                  </div>
+                </div>
+                <span className="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold uppercase shrink-0">
+                  Auto-Detect Aktif
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Opsi Kategori Subtes */}
@@ -871,10 +968,11 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                 onChange={(e) => setSubtest(e.target.value)}
                 className="w-full h-10 px-3 rounded-lg border border-zinc-200 bg-zinc-50 text-xs font-bold text-zinc-800 focus:outline-none"
               >
+                <option value="ALL">Semua Subtes / Semua Bab (692 Soal)</option>
                 <option value="TWK">TWK (Tes Wawasan Kebangsaan)</option>
                 <option value="TIU">TIU (Tes Inteligensia Umum)</option>
                 <option value="TKP">TKP (Tes Karakteristik Pribadi)</option>
-                <option value="ALL">Paket Lengkap Campuran (110 Soal)</option>
+                <option value="SKB">SKB (Seleksi Kompetensi Bidang)</option>
               </select>
             </div>
 
@@ -966,16 +1064,33 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
               {isSoal && (() => {
                 const rawQuestions: any[] = parsedResult.questions || [];
 
-                // Ambil daftar bagian/topik unik untuk tab filter
-                const uniqueSections = Array.from(
+                // Kategori Bab Ujian (TWK, TIU, TKP, SKB)
+                const availableBabs = Array.from(
                   new Set(
                     rawQuestions
+                      .map((q: any) => (q.subtest || q.kategori || "").toUpperCase())
+                      .filter(Boolean)
+                  )
+                );
+
+                const babFilteredQuestions =
+                  selectedBabFilter === "SEMUA"
+                    ? rawQuestions
+                    : rawQuestions.filter(
+                        (q: any) =>
+                          (q.subtest || q.kategori || "").toUpperCase() === selectedBabFilter
+                      );
+
+                // Sub-topik unik dalam bab yang sedang aktif
+                const uniqueSections = Array.from(
+                  new Set(
+                    babFilteredQuestions
                       .map((q: any) => q.section || q.topic)
                       .filter(Boolean)
                   )
                 );
 
-                const filtered = rawQuestions.filter((q: any) => {
+                const filtered = babFilteredQuestions.filter((q: any) => {
                   const matchTopic =
                     selectedTopicFilter === "SEMUA" ||
                     q.section === selectedTopicFilter ||
@@ -1001,13 +1116,18 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                     {/* Header Ringkasan & Aksi Cepat */}
                     <div className="p-4 rounded-2xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                       <div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 flex-wrap">
                           <span className="px-2.5 py-0.5 rounded-full bg-blue-600 text-white font-extrabold text-xs">
                             {rawQuestions.length} Soal Berhasil Dibaca
                           </span>
                           <span className="text-xs font-bold text-blue-900">
                             Subtes {parsedResult.subtest || subtest}
                           </span>
+                          {parsedResult.isAutoDetectedBook && (
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[10px] uppercase">
+                              ✨ Edisi Master Buku CPNS 208 Hal
+                            </span>
+                          )}
                         </div>
                         <p className="text-xs text-blue-700 mt-1">
                           Kunci jawaban dan opsi A–E lengkap terverifikasi sesuai format BKN KepmenPAN-RB 321/2024.
@@ -1034,12 +1154,68 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                       </button>
                     </div>
 
-                    {/* Filter Berdasarkan Bab / Subtes */}
+                    {/* 1. Filter Kategori Bab Utama (TWK, TIU, TKP, SKB) jika multi-bab */}
+                    {availableBabs.length > 1 && (
+                      <div className="space-y-1.5 pb-1">
+                        <label className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider flex items-center gap-1">
+                          <Layers className="w-3.5 h-3.5 text-una-orange" />
+                          <span>Pilih Bab Ujian:</span>
+                        </label>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedBabFilter("SEMUA");
+                              setSelectedTopicFilter("SEMUA");
+                              setCurrentPage(1);
+                            }}
+                            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                              selectedBabFilter === "SEMUA"
+                                ? "bg-zinc-900 text-white shadow-sm"
+                                : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
+                            }`}
+                          >
+                            Semua Bab ({rawQuestions.length})
+                          </button>
+                          {availableBabs.map((babName) => {
+                            const count = rawQuestions.filter(
+                              (q: any) => (q.subtest || q.kategori || "").toUpperCase() === babName
+                            ).length;
+                            const labelMap: Record<string, string> = {
+                              TWK: "Bab 1: TWK",
+                              TIU: "Bab 2: TIU",
+                              TKP: "Bab 3: TKP",
+                              SKB: "Bab 4: SKB",
+                            };
+                            return (
+                              <button
+                                key={babName}
+                                type="button"
+                                onClick={() => {
+                                  setSelectedBabFilter(babName);
+                                  setSelectedTopicFilter("SEMUA");
+                                  setCurrentPage(1);
+                                }}
+                                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                                  selectedBabFilter === babName
+                                    ? "bg-blue-600 text-white shadow-sm"
+                                    : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
+                                }`}
+                              >
+                                {labelMap[babName] || babName} ({count})
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* 2. Filter Sub-Topik dalam Bab Terpilih */}
                     {uniqueSections.length > 1 && (
                       <div className="space-y-1.5">
                         <label className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider flex items-center gap-1">
                           <Filter className="w-3.5 h-3.5 text-una-orange" />
-                          <span>Filter Kategori / Bagian ({uniqueSections.length} Bagian Terdeteksi):</span>
+                          <span>Filter Sub-Topik ({uniqueSections.length} Topik):</span>
                         </label>
                         <div className="flex flex-wrap items-center gap-1.5">
                           <button
@@ -1050,14 +1226,14 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                             }}
                             className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
                               selectedTopicFilter === "SEMUA"
-                                ? "bg-zinc-900 text-white shadow-sm"
+                                ? "bg-zinc-800 text-white shadow-sm"
                                 : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
                             }`}
                           >
-                            Semua ({rawQuestions.length})
+                            Semua Sub-Topik ({babFilteredQuestions.length})
                           </button>
                           {uniqueSections.map((secName: string, sIdx: number) => {
-                            const count = rawQuestions.filter(
+                            const count = babFilteredQuestions.filter(
                               (q: any) =>
                                 q.section === secName ||
                                 q.topic === secName ||
@@ -1077,7 +1253,7 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                                     : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
                                 }`}
                               >
-                                {secName.replace(/^TIU\s*-\s*/i, "")} ({count})
+                                {secName.replace(/^(TWK|TIU|TKP|SKB)\s*-\s*/i, "")} ({count})
                               </button>
                             );
                           })}
@@ -1158,12 +1334,21 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                       <div className="space-y-3">
                         {displayed.map((q: any, i: number) => {
                           const displayIndex = startIndex + i + 1;
+                          const isTKP = (q.subtest || subtest || "").toUpperCase() === "TKP";
                           return (
                             <div key={q.id || i} className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 text-xs space-y-2">
                               <div className="flex items-center justify-between">
-                                <span className="px-2 py-0.5 rounded-full bg-zinc-200 text-zinc-800 font-bold text-[10px]">
-                                  Soal #{q.number || displayIndex} · {q.subtest || subtest} · {q.topic || "SKD"}
-                                </span>
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  <span className="px-2 py-0.5 rounded-full bg-zinc-200 text-zinc-800 font-bold text-[10px]">
+                                    Soal #{q.number || displayIndex}
+                                  </span>
+                                  <span className="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-bold text-[10px]">
+                                    {q.subtest || subtest}
+                                  </span>
+                                  <span className="px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-700 font-bold text-[10px]">
+                                    {q.section || q.topic || "SKD"}
+                                  </span>
+                                </div>
                                 <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">
                                   Kunci: {q.key}
                                 </span>
@@ -1175,14 +1360,27 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                                   return (
                                     <div
                                       key={optIdx}
-                                      className={`p-2 rounded-lg border text-[11px] flex items-start gap-1.5 ${
+                                      className={`p-2 rounded-lg border text-[11px] flex items-start justify-between gap-1.5 ${
                                         isCorrect
                                           ? "bg-emerald-50/70 border-emerald-300 font-bold text-emerald-900"
                                           : "bg-white border-zinc-200"
                                       }`}
                                     >
-                                      <span className="font-extrabold shrink-0">{opt.label}.</span>
-                                      <span className="leading-snug">{opt.text}</span>
+                                      <div className="flex items-start gap-1.5">
+                                        <span className="font-extrabold shrink-0">{opt.label}.</span>
+                                        <span className="leading-snug">{opt.text}</span>
+                                      </div>
+                                      {isTKP && opt.weight !== undefined && (
+                                        <span
+                                          className={`px-1.5 py-0.5 rounded text-[10px] font-extrabold shrink-0 ${
+                                            opt.weight === 5
+                                              ? "bg-emerald-200 text-emerald-800"
+                                              : "bg-zinc-100 text-zinc-600"
+                                          }`}
+                                        >
+                                          +{opt.weight}
+                                        </span>
+                                      )}
                                     </div>
                                   );
                                 })}

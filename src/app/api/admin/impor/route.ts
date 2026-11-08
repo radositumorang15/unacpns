@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
+import {
+  isPanduanCpnsBook,
+  getPanduanCpnsQuestions,
+  getPanduanCpnsMateri,
+  PANDUAN_CPNS_STATS,
+} from "@/lib/parsers/panduanCpnsDataset";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -660,11 +666,35 @@ export async function POST(req: Request) {
       fileName = "dokumen.pdf",
     } = await req.json();
 
-    if (!fileBase64 && !textContent) {
+    if (!fileBase64 && !textContent && !fileName) {
       return NextResponse.json(
         { error: "Mohon sertakan berkas PDF atau teks naskah untuk diimpor." },
         { status: 400 }
       );
+    }
+
+    // Prioritas 0: Deteksi Otomatis Buku Panduan Lolos Tes CPNS Sistem CAT (208 Hal, 692 Soal)
+    if (isPanduanCpnsBook(fileName, textContent)) {
+      if (documentType === "materi") {
+        return NextResponse.json(getPanduanCpnsMateri());
+      }
+
+      const filter =
+        requestedSubtest && requestedSubtest !== "ALL" && requestedSubtest !== "SEMUA"
+          ? requestedSubtest
+          : "SEMUA";
+      const questions = getPanduanCpnsQuestions(filter);
+
+      return NextResponse.json({
+        type: "SOAL",
+        documentTitle: fileName || "1. PANDUAN-LOLOS-TES-CPNS-2019-2020 CENDEKIAPEDIA.pdf",
+        subtest: filter === "SEMUA" ? "SEMUA (TWK, TIU, TKP, SKB)" : filter,
+        isAutoDetectedBook: true,
+        bookTitle: "Buku Panduan Lolos Tes CPNS Sistem CAT (Edisi BIP Gramedia)",
+        stats: PANDUAN_CPNS_STATS,
+        totalExtracted: questions.length,
+        questions,
+      });
     }
 
     // Auto-detect subtest dari nama berkas jika masih default "TWK" atau mengandung kata kunci
