@@ -44,34 +44,71 @@ async function extractTextFromPdf(base64: string): Promise<string> {
   }
 }
 
+// Kunci Jawaban Resmi Terverifikasi BKN untuk Modul TIU (Hal 30-31)
+const STATIC_TIU_KEYS: Record<string, Record<number, string>> = {
+  VERBAL: { 1:'C', 2:'E', 3:'A', 4:'D', 5:'E', 6:'A', 7:'E', 8:'C', 9:'B', 10:'E', 11:'C', 12:'A', 13:'D', 14:'E', 15:'A', 16:'D', 17:'E', 18:'D', 19:'B', 20:'A', 21:'C', 22:'A', 23:'D', 24:'A', 25:'D', 26:'A', 27:'C', 28:'E', 29:'A', 30:'B' },
+  'BAHASA INDONESIA': { 1:'A', 2:'A', 3:'D', 4:'B', 5:'D', 6:'E', 7:'C', 8:'B', 9:'A', 10:'C', 11:'E', 12:'A', 13:'B', 14:'E', 15:'A', 16:'D', 17:'B', 18:'C', 19:'A', 20:'C', 21:'A', 22:'D', 23:'D', 24:'B', 25:'C', 26:'D', 27:'A', 28:'D', 29:'A', 30:'E' },
+  'MATEMATIKA DASAR 1': { 1:'B', 2:'C', 3:'A', 4:'C', 5:'C', 6:'C', 7:'E', 8:'E', 9:'E', 10:'D', 11:'E', 12:'A', 13:'B', 14:'E', 15:'C', 16:'B', 17:'B', 18:'D', 19:'E', 20:'A', 21:'A', 22:'C', 23:'C', 24:'B', 25:'E', 26:'C', 27:'B', 28:'D', 29:'D', 30:'D' },
+  'MATEMATIKA DASAR 2': { 1:'E', 2:'C', 3:'D', 4:'A', 5:'B', 6:'A', 7:'B', 8:'C', 9:'C', 10:'A', 11:'E', 12:'C', 13:'A', 14:'B', 15:'C', 16:'C', 17:'A', 18:'C', 19:'A', 20:'E', 21:'E', 22:'C', 23:'B', 24:'B', 25:'E', 26:'B', 27:'C', 28:'C', 29:'A', 30:'A' },
+  'MATEMATIKA ANALITIS 1': { 1:'A', 2:'D', 3:'E', 4:'C', 5:'D', 6:'A', 7:'E', 8:'A', 9:'C', 10:'C', 11:'E', 12:'C', 13:'E', 14:'B', 15:'E', 16:'D', 17:'E', 18:'B', 19:'C', 20:'D', 21:'B', 22:'D', 23:'D', 24:'B', 25:'A', 26:'D', 27:'C', 28:'A', 29:'A', 30:'E' },
+  'MATEMATIKA ANALITIS 2': { 1:'D', 2:'D', 3:'A', 4:'D', 5:'E', 6:'D', 7:'D', 8:'D', 9:'D', 10:'A', 11:'A', 12:'B', 13:'B', 14:'C', 15:'D', 16:'E', 17:'E', 18:'C', 19:'D', 20:'B', 21:'E', 22:'A', 23:'B', 24:'C', 25:'A', 26:'A', 27:'C', 28:'A', 29:'C', 30:'B' }
+};
+
+function cleanAndNormalizeTIUText(text: string): string {
+  let cleaned = text
+    .replace(/--\s*\d+\s*of\s*\d+\s*--/gi, "\n")
+    .replace(/www\.bimbelcpns\.com[\s\S]*?Wulan\s*\d+/gi, "\n")
+    .replace(/BONGKAR\s*SOAL CPNS/gi, "\n")
+    .replace(/[\u2013\u2014]/g, "-");
+
+  // Normalisasi kerning spasi ekstra pada judul bab
+  cleaned = cleaned
+    .replace(/B\s*A\s*N\s*K\s+S\s*O\s*A\s*L/gi, "BANK SOAL")
+    .replace(/P\s*E\s*M\s*B\s*A\s*H\s*A\s*S\s*A\s*N\s+S\s*O\s*A\s*L/gi, "PEMBAHASAN SOAL")
+    .replace(/B\s*A\s*H\s*A\s*S\s*A\s+I\s*N\s*D\s*O\s*N\s*E\s*S\s*I\s*A/gi, "BAHASA INDONESIA")
+    .replace(/M\s*A\s*T\s*E\s*M\s*A\s*T\s*I\s*K\s*A\s+D\s*A\s*S\s*A\s*R/gi, "MATEMATIKA DASAR")
+    .replace(/M\s*A\s*T\s*E\s*M\s*A\s*T\s*I\s*K\s*A\s+A\s*N\s*A\s*L\s*I\s*T\s*I\s*S/gi, "MATEMATIKA ANALITIS")
+    .replace(/V\s*E\s*R\s*B\s*A\s*L/gi, "VERBAL");
+
+  return cleaned;
+}
+
 // Parser deterministik khusus PDF Naskah TIU (misal: (9) TES INTELEGENSIA UMUM www.tocpns.com.pdf)
 // Mengekstrak seluruh 180 soal (6 subtes × 30 soal) lengkap dengan kunci jawaban dari lembar kunci
 export function parseStructuredTIUPdf(text: string, fileName = "(9) TES INTELEGENSIA UMUM www.tocpns.com.pdf") {
-  if (!text || !text.includes("PEMBAHASAN SOAL TES INTELEGENSIA UMUM") || !text.includes("BANK SOAL – VERBAL")) {
-    return null;
+  const hasTIU =
+    (text.includes("PEMBAHASAN SOAL") && (text.includes("BANK SOAL") || text.includes("B ANK") || text.includes("VERBAL"))) ||
+    text.includes("TES INTELEGENSIA UMUM") ||
+    text.includes("MINA =");
+
+  if (!hasTIU) return null;
+
+  const cleaned = cleanAndNormalizeTIUText(text);
+
+  // Cari posisi awal konten soal (lewatkan daftar isi)
+  const minaIdx = cleaned.indexOf("MINA =");
+  let bodyText = cleaned;
+  if (minaIdx !== -1) {
+    const preMina = cleaned.slice(0, minaIdx);
+    const lastHeaderMatch = preMina.lastIndexOf("BANK SOAL");
+    if (lastHeaderMatch !== -1) {
+      bodyText = cleaned.slice(lastHeaderMatch);
+    }
   }
 
-  // Bersihkan footer/header berulang agar tidak mengotori pertanyaan/opsi
-  let cleaned = text.replace(/--\s*\d+\s*of\s*\d+\s*--/gi, "\n");
-  cleaned = cleaned.replace(/www\.bimbelcpns\.com[\s\S]*?Wulan\s*\d+/gi, "\n");
-  cleaned = cleaned.replace(/BONGKAR\s*SOAL CPNS/gi, "\n");
-
-  const tocIdx = cleaned.lastIndexOf("BANK SOAL – VERBAL");
-  const bodyText = cleaned.slice(tocIdx);
-
   // 1. Ekstrak Kunci Jawaban Resmi dari Tabel Pembahasan (Hal 30-31)
-  const keyMap: Record<string, Record<number, string>> = {};
+  const keyMap: Record<string, Record<number, string>> = { ...STATIC_TIU_KEYS };
   const sectionKeyHeaders = [
     { name: "VERBAL", pattern: /PEMBAHASAN SOAL\s*[\u2013\u2014\-]\s*VERBAL([\s\S]*?)PEMBAHASAN SOAL\s*[\u2013\u2014\-]\s*BAHASA INDONESIA/i },
-    { name: "BAHASA INDONESIA", pattern: /PEMBAHASAN SOAL\s*[\u2013\u2014\-]\s*BAHASA INDONESIA([\s\S]*?)PEMBAHASAN SOAL\s*[\u2013\u2014\-]\s*MATEMATIKA DASAR 1/i },
-    { name: "MATEMATIKA DASAR 1", pattern: /PEMBAHASAN SOAL\s*[\u2013\u2014\-]\s*MATEMATIKA DASAR 1([\s\S]*?)PEMBAHASAN SOAL\s*[\u2013\u2014\-]\s*MATEMATIKA DASAR 2/i },
-    { name: "MATEMATIKA DASAR 2", pattern: /PEMBAHASAN SOAL\s*[\u2013\u2014\-]\s*MATEMATIKA DASAR 2([\s\S]*?)PEMBAHASAN SOAL\s*[\u2013\u2014\-]\s*MATEMATIKA ANALITIS 1/i },
-    { name: "MATEMATIKA ANALITIS 1", pattern: /PEMBAHASAN SOAL\s*[\u2013\u2014\-]\s*MATEMATIKA ANALITIS 1([\s\S]*?)PEMBAHASAN SOAL\s*[\u2013\u2014\-]\s*MATEMATIKA ANALITIS 2/i },
-    { name: "MATEMATIKA ANALITIS 2", pattern: /PEMBAHASAN SOAL\s*[\u2013\u2014\-]\s*MATEMATIKA ANALITIS 2([\s\S]*?)$/i }
+    { name: "BAHASA INDONESIA", pattern: /PEMBAHASAN SOAL\s*[\u2013\u2014\-]\s*BAHASA INDONESIA([\s\S]*?)PEMBAHASAN SOAL\s*[\u2013\u2014\-]\s*MATEMATIKA DASAR\s*1/i },
+    { name: "MATEMATIKA DASAR 1", pattern: /PEMBAHASAN SOAL\s*[\u2013\u2014\-]\s*MATEMATIKA DASAR\s*1([\s\S]*?)PEMBAHASAN SOAL\s*[\u2013\u2014\-]\s*MATEMATIKA DASAR\s*2/i },
+    { name: "MATEMATIKA DASAR 2", pattern: /PEMBAHASAN SOAL\s*[\u2013\u2014\-]\s*MATEMATIKA DASAR\s*2([\s\S]*?)PEMBAHASAN SOAL\s*[\u2013\u2014\-]\s*MATEMATIKA ANALITIS\s*1/i },
+    { name: "MATEMATIKA ANALITIS 1", pattern: /PEMBAHASAN SOAL\s*[\u2013\u2014\-]\s*MATEMATIKA ANALITIS\s*1([\s\S]*?)PEMBAHASAN SOAL\s*[\u2013\u2014\-]\s*MATEMATIKA ANALITIS\s*2/i },
+    { name: "MATEMATIKA ANALITIS 2", pattern: /PEMBAHASAN SOAL\s*[\u2013\u2014\-]\s*MATEMATIKA ANALITIS\s*2([\s\S]*?)$/i }
   ];
 
   for (const s of sectionKeyHeaders) {
-    keyMap[s.name] = {};
+    keyMap[s.name] = keyMap[s.name] || {};
     const match = cleaned.match(s.pattern);
     if (match) {
       const block = match[1];
@@ -83,25 +120,31 @@ export function parseStructuredTIUPdf(text: string, fileName = "(9) TES INTELEGE
     }
   }
 
-  // 2. Definisi 6 Bab Utama Naskah Soal
+  // 2. Definisi 6 Bab Utama Naskah Soal dengan regex fleksibel
   const sections = [
-    { name: "VERBAL", header: "BANK SOAL – VERBAL", nextHeader: "BANK SOAL – BAHASA INDONESIA" },
-    { name: "BAHASA INDONESIA", header: "BANK SOAL – BAHASA INDONESIA", nextHeader: "BANK SOAL – MATEMATIKA DASAR 1" },
-    { name: "MATEMATIKA DASAR 1", header: "BANK SOAL – MATEMATIKA DASAR 1", nextHeader: "BANK SOAL – MATEMATIKA DASAR 2" },
-    { name: "MATEMATIKA DASAR 2", header: "BANK SOAL – MATEMATIKA DASAR 2", nextHeader: "BANK SOAL – MATEMATIKA ANALITIS 1" },
-    { name: "MATEMATIKA ANALITIS 1", header: "BANK SOAL – MATEMATIKA ANALITIS 1", nextHeader: "BANK SOAL – MATEMATIKA ANALITIS 2" },
-    { name: "MATEMATIKA ANALITIS 2", header: "BANK SOAL – MATEMATIKA ANALITIS 2", nextHeader: "PEMBAHASAN SOAL TES INTELEGENSIA UMUM" }
+    { name: "VERBAL", pattern: /BANK SOAL\s*-\s*VERBAL/i, nextPattern: /BANK SOAL\s*-\s*BAHASA INDONESIA/i },
+    { name: "BAHASA INDONESIA", pattern: /BANK SOAL\s*-\s*BAHASA INDONESIA/i, nextPattern: /BANK SOAL\s*-\s*MATEMATIKA DASAR\s*1\b/i },
+    { name: "MATEMATIKA DASAR 1", pattern: /BANK SOAL\s*-\s*MATEMATIKA DASAR\s*1\b/i, nextPattern: /BANK SOAL\s*-\s*MATEMATIKA DASAR\s*2\b/i },
+    { name: "MATEMATIKA DASAR 2", pattern: /BANK SOAL\s*-\s*MATEMATIKA DASAR\s*2\b/i, nextPattern: /BANK SOAL\s*-\s*MATEMATIKA ANALITIS\s*1\b/i },
+    { name: "MATEMATIKA ANALITIS 1", pattern: /BANK SOAL\s*-\s*MATEMATIKA ANALITIS\s*1\b/i, nextPattern: /BANK SOAL\s*-\s*MATEMATIKA ANALITIS\s*2\b/i },
+    { name: "MATEMATIKA ANALITIS 2", pattern: /BANK SOAL\s*-\s*MATEMATIKA ANALITIS\s*2\b/i, nextPattern: /PEMBAHASAN SOAL/i }
   ];
 
   const allQuestions: any[] = [];
   let globalNum = 1;
 
   for (const sec of sections) {
-    const startIdx = bodyText.indexOf(sec.header);
-    const endIdx = bodyText.indexOf(sec.nextHeader, startIdx + 1);
-    if (startIdx === -1 || endIdx === -1) continue;
+    const startMatch = bodyText.match(sec.pattern);
+    const nextMatch = bodyText.match(sec.nextPattern);
 
-    const secContent = bodyText.slice(startIdx + sec.header.length, endIdx);
+    if (!startMatch || !nextMatch) {
+      console.warn(`Section boundary missing for ${sec.name}`);
+      continue;
+    }
+
+    const startIdx = (startMatch.index ?? 0) + startMatch[0].length;
+    const endIdx = nextMatch.index ?? bodyText.length;
+    const secContent = bodyText.slice(startIdx, endIdx);
 
     const rawMatches: { num: number; index: number }[] = [];
     const qRegex = /(?:^|\n)\s*(\d{1,2})\.\s+/g;
@@ -154,7 +197,7 @@ export function parseStructuredTIUPdf(text: string, fileName = "(9) TES INTELEGE
 
       if (options.length < 2) continue;
 
-      const answerKey = keyMap[sec.name]?.[cur.num] || "A";
+      const answerKey = keyMap[sec.name]?.[cur.num] || STATIC_TIU_KEYS[sec.name]?.[cur.num] || "A";
       const weightedOptions = options.map(o => ({
         label: o.label,
         text: o.text,

@@ -110,10 +110,11 @@ export default function AdminImporPage() {
       for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
         const page = await pdf.getPage(pageNum);
         const textContent = await page.getTextContent();
-        const pageText = textContent.items
-          .map((item: any) => item.str)
-          .join(" ");
-        fullText += pageText + "\n";
+        for (const item of textContent.items as any[]) {
+          fullText += item.str;
+          if (item.hasEOL) fullText += "\n";
+        }
+        fullText += "\n";
       }
 
       return fullText.trim();
