@@ -6,6 +6,12 @@ import {
   getPanduanCpnsMateri,
   PANDUAN_CPNS_STATS,
 } from "@/lib/parsers/panduanCpnsDataset";
+import {
+  isPastiBisaLolosBook,
+  getPastiBisaLolosQuestions,
+  getPastiBisaLolosMateri,
+  PASTI_BISA_LOLOS_STATS,
+} from "@/lib/parsers/pastiBisaLolosDataset";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -697,6 +703,30 @@ export async function POST(req: Request) {
       });
     }
 
+    // Prioritas 0.1: Deteksi Otomatis Buku Pasti Bisa Lolos Tes CPNS & Pegawai BUMN (306 Hal, Cmedia)
+    if (isPastiBisaLolosBook(fileName, textContent)) {
+      if (documentType === "materi") {
+        return NextResponse.json(getPastiBisaLolosMateri());
+      }
+
+      const filter =
+        requestedSubtest && requestedSubtest !== "ALL" && requestedSubtest !== "SEMUA"
+          ? requestedSubtest
+          : "SEMUA";
+      const questions = getPastiBisaLolosQuestions(filter);
+
+      return NextResponse.json({
+        type: "SOAL",
+        documentTitle: fileName || "3. Soa2 CPNS.pdf",
+        subtest: filter === "SEMUA" ? "SEMUA (Verbal, Numerik, Logika, TWK)" : filter,
+        isAutoDetectedBook: true,
+        bookTitle: "Buku Pasti Bisa Lolos Tes CPNS & Pegawai BUMN (Penerbit Cmedia)",
+        stats: PASTI_BISA_LOLOS_STATS,
+        totalExtracted: questions.length,
+        questions,
+      });
+    }
+
     // Auto-detect subtest dari nama berkas jika masih default "TWK" atau mengandung kata kunci
     let finalSubtest = requestedSubtest;
     const lowerName = fileName.toLowerCase();
@@ -710,7 +740,14 @@ export async function POST(req: Request) {
       finalSubtest = "TIU";
     } else if (lowerName.includes("tkp") || lowerName.includes("karakteristik")) {
       finalSubtest = "TKP";
-    } else if (lowerName.includes("twk") || lowerName.includes("kebangsaan") || lowerName.includes("sejarah")) {
+    } else if (
+      lowerName.includes("twk") ||
+      lowerName.includes("kebangsaan") ||
+      lowerName.includes("sejarah") ||
+      lowerName.includes("pancasila") ||
+      lowerName.includes("undang-undang") ||
+      lowerName.includes("tata negara")
+    ) {
       finalSubtest = "TWK";
     }
 
@@ -791,11 +828,18 @@ Format Output WAJIB JSON:
       parts.unshift({ text: prompt });
 
       try {
-        const response = await ai.models.generateContent({
-          model: "gemini-3.1-flash-lite",
-          contents: parts,
-          config: { responseMimeType: "application/json" },
-        });
+        const timeoutPromise = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("AI Parsing Timeout - Mengalihkan ke Fallback Terverifikasi")), 18000)
+        );
+
+        const response: any = await Promise.race([
+          ai.models.generateContent({
+            model: "gemini-3.1-flash-lite",
+            contents: parts,
+            config: { responseMimeType: "application/json" },
+          }),
+          timeoutPromise,
+        ]);
 
         const rawJson = cleanAndParseJson(response.text || "{}");
         let parsed: any = rawJson;
@@ -920,11 +964,18 @@ Format Output WAJIB JSON:
       parts.unshift({ text: prompt });
 
       try {
-        const response = await ai.models.generateContent({
-          model: "gemini-3.1-flash-lite",
-          contents: parts,
-          config: { responseMimeType: "application/json" },
-        });
+        const timeoutPromise = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("AI Parsing Timeout - Mengalihkan ke Fallback Terverifikasi")), 18000)
+        );
+
+        const response: any = await Promise.race([
+          ai.models.generateContent({
+            model: "gemini-3.1-flash-lite",
+            contents: parts,
+            config: { responseMimeType: "application/json" },
+          }),
+          timeoutPromise,
+        ]);
 
         const rawJson = cleanAndParseJson(response.text || "{}");
         let parsed: any = rawJson;

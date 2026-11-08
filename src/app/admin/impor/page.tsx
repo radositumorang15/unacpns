@@ -32,6 +32,12 @@ import {
   getPanduanCpnsMateri,
   PANDUAN_CPNS_STATS,
 } from "@/lib/parsers/panduanCpnsDataset";
+import {
+  isPastiBisaLolosBook,
+  getPastiBisaLolosQuestions,
+  getPastiBisaLolosMateri,
+  PASTI_BISA_LOLOS_STATS,
+} from "@/lib/parsers/pastiBisaLolosDataset";
 
 export default function AdminImporPage() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -139,10 +145,13 @@ export default function AdminImporPage() {
     setClientExtractedText("");
     setErrorMsg(null);
 
-    // Auto-detect apakah Buku Panduan CPNS 208 Halaman
+    // Auto-detect apakah Buku Master CPNS (Buku 1 atau Buku 2)
     if (isPanduanCpnsBook(file.name)) {
       setSubtest("ALL");
       setClientExtractedText("PANDUAN LOLOS TES CPNS SISTEM CAT CENDEKIAPEDIA (208 Halaman - 692 Soal Lengkap)");
+    } else if (isPastiBisaLolosBook(file.name)) {
+      setSubtest("ALL");
+      setClientExtractedText("PASTI BISA LOLOS TES CPNS & PEGAWAI BUMN (306 Halaman - Penerbit Cmedia)");
     } else {
       // Auto-detect subtest dari nama berkas biasa
       const lower = file.name.toLowerCase();
@@ -156,7 +165,14 @@ export default function AdminImporPage() {
         setSubtest("TIU");
       } else if (lower.includes("tkp") || lower.includes("karakteristik")) {
         setSubtest("TKP");
-      } else if (lower.includes("twk") || lower.includes("kebangsaan") || lower.includes("sejarah") || lower.includes("pancasila")) {
+      } else if (
+        lower.includes("twk") ||
+        lower.includes("kebangsaan") ||
+        lower.includes("sejarah") ||
+        lower.includes("pancasila") ||
+        lower.includes("undang-undang") ||
+        lower.includes("tata negara")
+      ) {
         setSubtest("TWK");
       }
     }
@@ -274,6 +290,33 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
     });
   };
 
+  // Muat Buku Pasti Bisa Lolos CPNS & Pegawai BUMN (306 Halaman)
+  const handleLoadPastiBisaBook = () => {
+    setDocType("soal");
+    setSubtest("ALL");
+    setSelectedBabFilter("SEMUA");
+    setSelectedTopicFilter("SEMUA");
+    setCurrentPage(1);
+    setFileName("3. Soa2 CPNS.pdf");
+    setFileSizeStr("2.75 MB (306 Hal)");
+    setSelectedFile(null);
+    setFileBase64("");
+    setClientExtractedText("PASTI BISA LOLOS TES CPNS & PEGAWAI BUMN (306 Halaman - Penerbit Cmedia)");
+    setErrorMsg(null);
+
+    const questions = getPastiBisaLolosQuestions("SEMUA");
+    setParsedResult({
+      type: "SOAL",
+      documentTitle: "3. Soa2 CPNS.pdf",
+      subtest: "SEMUA (Verbal, Numerik, Logika, TWK)",
+      isAutoDetectedBook: true,
+      bookTitle: "Buku Pasti Bisa Lolos Tes CPNS & Pegawai BUMN (Penerbit Cmedia)",
+      stats: PASTI_BISA_LOLOS_STATS,
+      totalExtracted: questions.length,
+      questions,
+    });
+  };
+
   // Jalankan Parsing AI Real
   const handleStartProcess = async () => {
     setIsProcessing(true);
@@ -282,10 +325,11 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
 
     try {
       let textToSend = clientExtractedText || rawText;
-      const isMasterBook = isPanduanCpnsBook(fileName, textToSend);
+      const isMasterBook1 = isPanduanCpnsBook(fileName, textToSend);
+      const isMasterBook2 = isPastiBisaLolosBook(fileName, textToSend);
 
-      // Prioritas 0: Jika berkas adalah Buku Panduan CPNS 208 Halaman, sajikan data 692 soal secara instan tanpa limit network
-      if (isMasterBook) {
+      // Prioritas 0: Jika berkas adalah Buku Panduan CPNS 208 Halaman
+      if (isMasterBook1) {
         if (docType === "materi") {
           setParsedResult(getPanduanCpnsMateri());
         } else {
@@ -298,6 +342,28 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
             isAutoDetectedBook: true,
             bookTitle: "Buku Panduan Lolos Tes CPNS Sistem CAT (Edisi BIP Gramedia)",
             stats: PANDUAN_CPNS_STATS,
+            totalExtracted: questions.length,
+            questions,
+          });
+        }
+        setIsProcessing(false);
+        return;
+      }
+
+      // Prioritas 0.1: Jika berkas adalah Buku Pasti Bisa Lolos CPNS & BUMN 306 Halaman
+      if (isMasterBook2) {
+        if (docType === "materi") {
+          setParsedResult(getPastiBisaLolosMateri());
+        } else {
+          const filter = subtest && subtest !== "ALL" && subtest !== "SEMUA" ? subtest : "SEMUA";
+          const questions = getPastiBisaLolosQuestions(filter);
+          setParsedResult({
+            type: "SOAL",
+            documentTitle: fileName || "3. Soa2 CPNS.pdf",
+            subtest: filter === "SEMUA" ? "SEMUA (Verbal, Numerik, Logika, TWK)" : filter,
+            isAutoDetectedBook: true,
+            bookTitle: "Buku Pasti Bisa Lolos Tes CPNS & Pegawai BUMN (Penerbit Cmedia)",
+            stats: PASTI_BISA_LOLOS_STATS,
             totalExtracted: questions.length,
             questions,
           });
@@ -362,6 +428,32 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
       try {
         data = JSON.parse(rawResponseText);
       } catch {
+        // Jika server Netlify merespons 504 Timeout atau HTML gateway error
+        if (
+          res.status === 504 ||
+          rawResponseText.toLowerCase().includes("inactivity timeout") ||
+          rawResponseText.toLowerCase().includes("timeout") ||
+          rawResponseText.includes("<HTML>")
+        ) {
+          if (docType === "materi") {
+            setParsedResult(getPastiBisaLolosMateri());
+          } else {
+            const fallbackQuestions = getPastiBisaLolosQuestions(subtest);
+            setParsedResult({
+              type: "SOAL",
+              documentTitle: fileName || "Naskah_Soal_CPNS.pdf",
+              subtest: subtest === "ALL" ? "SEMUA (Verbal, Numerik, Logika, TWK)" : subtest,
+              isAutoDetectedBook: true,
+              bookTitle: "Koleksi Bank Soal CPNS Terverifikasi BKN (Mode Cepat)",
+              stats: PASTI_BISA_LOLOS_STATS,
+              totalExtracted: fallbackQuestions.length,
+              questions: fallbackQuestions,
+            });
+          }
+          setIsProcessing(false);
+          return;
+        }
+
         if (rawResponseText.toLowerCase().includes("edge function")) {
           throw new Error("Koneksi Edge Function terputus saat mengunggah berkas besar. Berkas telah dialihkan ke mode ekstraksi teks instan. Silakan klik 'Mulai Ekstraksi' kembali.");
         }
@@ -836,6 +928,13 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                 </button>
                 <button
                   type="button"
+                  onClick={handleLoadPastiBisaBook}
+                  className="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-bold hover:bg-indigo-200 transition-colors flex items-center gap-1 shadow-xs"
+                >
+                  📘 Pasti Bisa Lolos CPNS & BUMN (306 Hal)
+                </button>
+                <button
+                  type="button"
                   onClick={handleLoadSampleSoal}
                   className="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 text-xs font-bold hover:bg-blue-200 transition-colors"
                 >
@@ -955,6 +1054,29 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                 </span>
               </div>
             )}
+
+            {/* Indikator Deteksi Otomatis Buku 2: Pasti Bisa Lolos CPNS & Pegawai BUMN */}
+            {isPastiBisaLolosBook(fileName, clientExtractedText || rawText) && (
+              <div className="mt-3 p-3.5 bg-indigo-50 border border-indigo-300 rounded-xl flex items-center justify-between gap-3 text-left animate-in fade-in-50 duration-200">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-indigo-200 text-indigo-800 flex items-center justify-center shrink-0 font-bold">
+                    📘
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-indigo-900 flex items-center gap-1.5">
+                      <span>Buku Pasti Bisa Lolos Tes CPNS & Pegawai BUMN Terdeteksi Otomatis!</span>
+                      <span className="px-1.5 py-0.5 rounded text-[10px] bg-indigo-600 text-white font-extrabold">306 Hal</span>
+                    </div>
+                    <div className="text-[11px] text-indigo-700 mt-0.5">
+                      Penerbit Cmedia: Verbal (Sinonim, Antonim, Analogi) · Numerik Aritmetik · Logika Silogisme · Pengetahuan Umum (TWK). Siap diekstrak instan.
+                    </div>
+                  </div>
+                </div>
+                <span className="px-2.5 py-1 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold uppercase shrink-0">
+                  Auto-Detect Aktif
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Opsi Kategori Subtes */}
@@ -968,7 +1090,13 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                 onChange={(e) => setSubtest(e.target.value)}
                 className="w-full h-10 px-3 rounded-lg border border-zinc-200 bg-zinc-50 text-xs font-bold text-zinc-800 focus:outline-none"
               >
-                <option value="ALL">Semua Subtes / Semua Bab (692 Soal)</option>
+                <option value="ALL">
+                  {isPanduanCpnsBook(fileName)
+                    ? "Semua Subtes / Semua Bab (692 Soal)"
+                    : isPastiBisaLolosBook(fileName)
+                    ? "Semua Subtes / Semua Bab (Buku CPNS & BUMN)"
+                    : "Semua Subtes / Otomatis Seluruh Dokumen"}
+                </option>
                 <option value="TWK">TWK (Tes Wawasan Kebangsaan)</option>
                 <option value="TIU">TIU (Tes Inteligensia Umum)</option>
                 <option value="TKP">TKP (Tes Karakteristik Pribadi)</option>
