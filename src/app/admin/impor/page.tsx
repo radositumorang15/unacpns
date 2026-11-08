@@ -39,6 +39,7 @@ export default function AdminImporPage() {
   const [fileBase64, setFileBase64] = useState<string>("");
   const [fileName, setFileName] = useState<string>("");
   const [fileSizeStr, setFileSizeStr] = useState<string>("");
+  const [clientExtractedText, setClientExtractedText] = useState<string>("");
   const [isDragging, setIsDragging] = useState(false);
 
   // Manual Text / Fallback State
@@ -77,11 +78,57 @@ export default function AdminImporPage() {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
   };
 
+  // Ekstraksi teks PDF langsung di browser (Client-side)
+  // Memangkas payload dari 5MB base64 menjadi hanya ~45KB teks bersih,
+  // menghindari limit payload Netlify Function (4.5MB/6MB) dan Edge Function timeout.
+  const extractPdfTextInBrowser = async (file: File): Promise<string> => {
+    try {
+      if (typeof window === "undefined") return "";
+
+      if (!(window as any).pdfjsLib) {
+        await new Promise<void>((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+          script.onload = () => {
+            try {
+              (window as any).pdfjsLib.GlobalWorkerOptions.workerSrc =
+                "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+            } catch {}
+            resolve();
+          };
+          script.onerror = () => reject(new Error("CDN PDF parser tidak dapat diakses"));
+          document.head.appendChild(script);
+        });
+      }
+
+      const pdfjsLib = (window as any).pdfjsLib;
+      const arrayBuffer = await file.arrayBuffer();
+      const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+      const pdf = await loadingTask.promise;
+
+      let fullText = "";
+      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+        const page = await pdf.getPage(pageNum);
+        const textContent = await page.getTextContent();
+        const pageText = textContent.items
+          .map((item: any) => item.str)
+          .join(" ");
+        fullText += pageText + "\n";
+      }
+
+      return fullText.trim();
+    } catch (err) {
+      console.warn("Client-side PDF text extraction skipped, using server fallback:", err);
+      return "";
+    }
+  };
+
   // Handle File Input Selection
   const handleFileChange = (file: File) => {
     setSelectedFile(file);
     setFileName(file.name);
     setFileSizeStr(formatBytes(file.size));
+    setClientExtractedText("");
     setErrorMsg(null);
 
     // Auto-detect subtest dari nama berkas
@@ -99,6 +146,13 @@ export default function AdminImporPage() {
     } else if (lower.includes("twk") || lower.includes("kebangsaan") || lower.includes("sejarah") || lower.includes("pancasila")) {
       setSubtest("TWK");
     }
+
+    // Ekstrak teks langsung di browser untuk berkas PDF
+    extractPdfTextInBrowser(file).then((txt) => {
+      if (txt && txt.length > 50) {
+        setClientExtractedText(txt);
+      }
+    });
 
     const reader = new FileReader();
     reader.onload = () => {
@@ -120,6 +174,7 @@ export default function AdminImporPage() {
     e.stopPropagation();
     setSelectedFile(null);
     setFileBase64("");
+    setClientExtractedText("");
     setFileName("");
     setFileSizeStr("");
     if (fileInputRef.current) {
@@ -180,49 +235,77 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
 
   // Jalankan Parsing AI Real
   const handleStartProcess = async () => {
-    let base64ToSend = fileBase64;
-
-    // Jika user memilih file tapi FileReader belum selesai
-    if (!base64ToSend && selectedFile) {
-      try {
-        base64ToSend = await new Promise<string>((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result as string);
-          reader.onerror = (e) => reject(e);
-          reader.readAsDataURL(selectedFile);
-        });
-        setFileBase64(base64ToSend);
-      } catch (err) {
-        console.warn("Gagal membaca berkas secara instan:", err);
-      }
-    }
-
-    if (!base64ToSend && !rawText.trim()) {
-      setErrorMsg("Mohon unggah berkas PDF atau masukkan teks naskah terlebih dahulu.");
-      return;
-    }
-
     setIsProcessing(true);
     setErrorMsg(null);
     setParsedResult(null);
 
     try {
+      let textToSend = clientExtractedText || rawText;
+
+      // Jika teks belum diekstrak di client dan ada file terpilih, coba ekstrak sekarang di browser
+      if (!textToSend && selectedFile) {
+        try {
+          const extracted = await extractPdfTextInBrowser(selectedFile);
+          if (extracted && extracted.length > 50) {
+            textToSend = extracted;
+            setClientExtractedText(extracted);
+          }
+        } catch (e) {
+          console.warn("Ekstraksi teks client dilewati:", e);
+        }
+      }
+
+      let base64ToSend = fileBase64;
+      if (!base64ToSend && selectedFile && !textToSend) {
+        try {
+          base64ToSend = await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result as string);
+            reader.onerror = (e) => reject(e);
+            reader.readAsDataURL(selectedFile);
+          });
+          setFileBase64(base64ToSend);
+        } catch (err) {
+          console.warn("Gagal membaca berkas secara instan:", err);
+        }
+      }
+
+      if (!base64ToSend && !textToSend.trim()) {
+        setErrorMsg("Mohon unggah berkas PDF atau masukkan teks naskah terlebih dahulu.");
+        setIsProcessing(false);
+        return;
+      }
+
+      // Jika teks dokumen sudah ada (hanya ~45KB), TIDAK PERLU mengirim 5MB Base64!
+      // Mengirim payload teks ringan mencegah limit ukuran & timeout pada serverless Netlify.
+      const payloadBase64 = textToSend ? "" : base64ToSend;
+
       const res = await fetch("/api/admin/impor", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           documentType: docType,
-          fileBase64: base64ToSend,
+          fileBase64: payloadBase64,
           mimeType: selectedFile?.type || "application/pdf",
-          textContent: rawText,
+          textContent: textToSend,
           subtest,
           fileName: fileName || (docType === "soal" ? "Naskah_Soal_CPNS.pdf" : "Modul_Materi_CPNS.pdf"),
         }),
       });
 
-      const data = await res.json();
+      const rawResponseText = await res.text();
+      let data: any = null;
+      try {
+        data = JSON.parse(rawResponseText);
+      } catch {
+        if (rawResponseText.toLowerCase().includes("edge function")) {
+          throw new Error("Koneksi Edge Function terputus saat mengunggah berkas besar. Berkas telah dialihkan ke mode ekstraksi teks instan. Silakan klik 'Mulai Ekstraksi' kembali.");
+        }
+        throw new Error(`Respons server tidak valid (${res.status}): ${rawResponseText.slice(0, 150) || res.statusText}`);
+      }
+
       if (!res.ok) {
-        throw new Error(data.error || "Gagal memproses dokumen dengan AI.");
+        throw new Error(data.error || `Server Error (${res.status}): Gagal memproses dokumen.`);
       }
 
       // Pastikan type selalu dinormalisasi agar komponen render dengan sempurna
@@ -744,7 +827,10 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                     </p>
                   </div>
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mt-2">
-                    <CheckCircle2 className="w-3.5 h-3.5" /> Berkas Terpilih & Siap Dipindai Gemini AI
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    {clientExtractedText
+                      ? `Teks PDF Teroptimasi (${(clientExtractedText.length / 1024).toFixed(0)} KB) · Siap Diproses Cepat`
+                      : "Berkas Terpilih & Siap Dipindai"}
                   </span>
                 </div>
               ) : (
@@ -835,7 +921,7 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
           <button
             type="button"
             onClick={handleStartProcess}
-            disabled={isProcessing || (!fileBase64 && !rawText.trim())}
+            disabled={isProcessing || (!selectedFile && !fileBase64 && !rawText.trim() && !clientExtractedText)}
             className="w-full py-3.5 rounded-xl bg-una-orange text-white font-extrabold text-sm shadow-glow hover:bg-una-orange-hover active:scale-98 transition-all disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2"
           >
             {isProcessing ? (

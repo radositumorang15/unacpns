@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
 
+export const runtime = "nodejs";
+export const maxDuration = 60;
+
 const FALLBACK_GEMINI_KEY = "REDACTED_GEMINI_API_KEY";
 
 function getClient() {
