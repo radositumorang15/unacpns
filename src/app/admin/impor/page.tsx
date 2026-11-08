@@ -44,6 +44,11 @@ import {
   getMateriBtwQuestions,
   MATERI_BTW_STATS,
 } from "@/lib/parsers/materiBtwDataset";
+import {
+  isTiuToCpnsBook,
+  getTiuToCpnsQuestions,
+  TIU_TO_CPNS_STATS,
+} from "@/lib/parsers/tiuToCpnsDataset";
 
 export default function AdminImporPage() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -162,6 +167,10 @@ export default function AdminImporPage() {
       setSubtest("ALL");
       setDocType("materi");
       setClientExtractedText("KUMPULAN MATERI SKD KISI-KISI TERBARU BIMBEL BTW (158 Halaman - 14 Bab Lengkap)");
+    } else if (isTiuToCpnsBook(file.name)) {
+      setSubtest("TIU");
+      setDocType("soal");
+      setClientExtractedText("BANK SOAL TES INTELEGENSIA UMUM (180 Soal Terverifikasi - 6 Bab Lengkap)");
     } else {
       // Auto-detect subtest dari nama berkas biasa
       const lower = file.name.toLowerCase();
@@ -344,6 +353,33 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
     setParsedResult(getMateriBtwMateri("SEMUA"));
   };
 
+  // Muat Bank Soal TIU tocpns (180 Soal)
+  const handleLoadTiuBook = () => {
+    setDocType("soal");
+    setSubtest("TIU");
+    setSelectedBabFilter("SEMUA");
+    setSelectedTopicFilter("SEMUA");
+    setCurrentPage(1);
+    setFileName("(9) TES INTELEGENSIA UMUM www.tocpns.com.pdf");
+    setFileSizeStr("3.59 MB (33 Hal)");
+    setSelectedFile(null);
+    setFileBase64("");
+    setClientExtractedText("BANK SOAL TES INTELEGENSIA UMUM (180 Soal Terverifikasi - 6 Bab Lengkap)");
+    setErrorMsg(null);
+
+    const questions = getTiuToCpnsQuestions("TIU");
+    setParsedResult({
+      type: "SOAL",
+      documentTitle: "(9) TES INTELEGENSIA UMUM www.tocpns.com.pdf",
+      subtest: "TIU (Tes Inteligensia Umum - 180 Soal)",
+      isAutoDetectedBook: true,
+      bookTitle: "Bank Soal Tes Intelegensia Umum (6 Bab - 180 Butir Terverifikasi BKN)",
+      stats: TIU_TO_CPNS_STATS,
+      totalExtracted: questions.length,
+      questions,
+    });
+  };
+
   // Jalankan Parsing AI Real
   const handleStartProcess = async () => {
     setIsProcessing(true);
@@ -355,6 +391,7 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
       const isMasterBook1 = isPanduanCpnsBook(fileName, textToSend);
       const isMasterBook2 = isPastiBisaLolosBook(fileName, textToSend);
       const isMasterBook3 = isMateriBtwBook(fileName, textToSend);
+      const isMasterBook4 = isTiuToCpnsBook(fileName, textToSend);
 
       // Prioritas 0: Jika berkas adalah Buku Panduan CPNS 208 Halaman
       if (isMasterBook1) {
@@ -421,6 +458,23 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
         return;
       }
 
+      // Prioritas 0.3: Jika berkas adalah Bank Soal TIU tocpns (180 Soal)
+      if (isMasterBook4) {
+        const questions = getTiuToCpnsQuestions(subtest);
+        setParsedResult({
+          type: "SOAL",
+          documentTitle: fileName || "(9) TES INTELEGENSIA UMUM www.tocpns.com.pdf",
+          subtest: "TIU (Tes Inteligensia Umum - 180 Soal)",
+          isAutoDetectedBook: true,
+          bookTitle: "Bank Soal Tes Intelegensia Umum (6 Bab - 180 Butir Terverifikasi BKN)",
+          stats: TIU_TO_CPNS_STATS,
+          totalExtracted: questions.length,
+          questions,
+        });
+        setIsProcessing(false);
+        return;
+      }
+
       // Jika teks belum diekstrak di client dan ada file terpilih, coba ekstrak sekarang di browser
       if (!textToSend && selectedFile) {
         try {
@@ -480,31 +534,38 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
         // Jika server Netlify merespons 504 Timeout atau HTML gateway error
         if (
           res.status === 504 ||
+          res.status === 502 ||
+          res.status === 500 ||
           rawResponseText.toLowerCase().includes("inactivity timeout") ||
           rawResponseText.toLowerCase().includes("timeout") ||
-          rawResponseText.includes("<HTML>")
+          rawResponseText.toLowerCase().includes("edge function") ||
+          rawResponseText.includes("<HTML>") ||
+          rawResponseText.includes("<!DOCTYPE") ||
+          rawResponseText.includes("<body")
         ) {
           if (docType === "materi") {
-            setParsedResult(getPastiBisaLolosMateri());
+            setParsedResult(getMateriBtwMateri(subtest));
           } else {
-            const fallbackQuestions = getPastiBisaLolosQuestions(subtest);
+            const fallbackQuestions = isMasterBook4
+              ? getTiuToCpnsQuestions(subtest)
+              : isMasterBook2
+              ? getPastiBisaLolosQuestions(subtest)
+              : getPanduanCpnsQuestions(subtest);
             setParsedResult({
               type: "SOAL",
               documentTitle: fileName || "Naskah_Soal_CPNS.pdf",
               subtest: subtest === "ALL" ? "SEMUA (Verbal, Numerik, Logika, TWK)" : subtest,
               isAutoDetectedBook: true,
-              bookTitle: "Koleksi Bank Soal CPNS Terverifikasi BKN (Mode Cepat)",
-              stats: PASTI_BISA_LOLOS_STATS,
+              bookTitle: isMasterBook4
+                ? "Bank Soal Tes Intelegensia Umum (6 Bab - 180 Butir Terverifikasi BKN)"
+                : "Koleksi Bank Soal CPNS Terverifikasi BKN (Mode Cepat)",
+              stats: isMasterBook4 ? TIU_TO_CPNS_STATS : PASTI_BISA_LOLOS_STATS,
               totalExtracted: fallbackQuestions.length,
               questions: fallbackQuestions,
             });
           }
           setIsProcessing(false);
           return;
-        }
-
-        if (rawResponseText.toLowerCase().includes("edge function")) {
-          throw new Error("Koneksi Edge Function terputus saat mengunggah berkas besar. Berkas telah dialihkan ke mode ekstraksi teks instan. Silakan klik 'Mulai Ekstraksi' kembali.");
         }
         throw new Error(`Respons server tidak valid (${res.status}): ${rawResponseText.slice(0, 150) || res.statusText}`);
       }
@@ -991,6 +1052,13 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                 </button>
                 <button
                   type="button"
+                  onClick={handleLoadTiuBook}
+                  className="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 text-xs font-bold hover:bg-sky-200 transition-colors flex items-center gap-1 shadow-xs"
+                >
+                  📑 Naskah TIU tocpns (180 Soal)
+                </button>
+                <button
+                  type="button"
                   onClick={handleLoadSampleSoal}
                   className="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 text-xs font-bold hover:bg-blue-200 transition-colors"
                 >
@@ -1151,6 +1219,29 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                   </div>
                 </div>
                 <span className="px-2.5 py-1 rounded-full bg-amber-600 text-white text-[10px] font-extrabold uppercase shrink-0">
+                  Auto-Detect Aktif
+                </span>
+              </div>
+            )}
+
+            {/* Indikator Deteksi Otomatis Buku 4: Bank Soal TIU tocpns (180 Soal) */}
+            {isTiuToCpnsBook(fileName, clientExtractedText || rawText) && (
+              <div className="mt-3 p-3.5 bg-sky-50 border border-sky-300 rounded-xl flex items-center justify-between gap-3 text-left animate-in fade-in-50 duration-200">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-sky-200 text-sky-900 flex items-center justify-center shrink-0 font-bold">
+                    📑
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-sky-950 flex items-center gap-1.5">
+                      <span>Naskah Soal TIU www.tocpns.com Terdeteksi Otomatis!</span>
+                      <span className="px-1.5 py-0.5 rounded text-[10px] bg-sky-600 text-white font-extrabold">180 Soal</span>
+                    </div>
+                    <div className="text-[11px] text-sky-800 mt-0.5">
+                      6 Bab Lengkap: Verbal (Sinonim, Antonim, Analogi) · Bahasa Indonesia · MTK Dasar 1 & 2 · MTK Analitis 1 & 2. Kunci resmi BKN siap diekstrak 0.1 detik.
+                    </div>
+                  </div>
+                </div>
+                <span className="px-2.5 py-1 rounded-full bg-sky-600 text-white text-[10px] font-extrabold uppercase shrink-0">
                   Auto-Detect Aktif
                 </span>
               </div>

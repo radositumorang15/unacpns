@@ -62,7 +62,7 @@ export default function TryoutHubPage() {
         setLoading(true);
 
         // 1. Ambil Paket Tryout dari Manifest 10 Paket Resmi (Partition dari Bank Soal 3000)
-        const allPackages: TryoutPackage[] = (rawManifest as any[]).map((m) => ({
+        const basePackages: TryoutPackage[] = (rawManifest as any[]).map((m) => ({
           id: m.id,
           title: m.title,
           description: m.desc,
@@ -71,6 +71,59 @@ export default function TryoutHubPage() {
           total_questions: 110,
           duration_minutes: 100,
         }));
+
+        // 2. Tambahkan Paket Master Bank Soal Hasil Impor PDF
+        const customPkg1: TryoutPackage = {
+          id: "custom-package-tiu",
+          title: "Tryout Akbar Subtes TIU tocpns (180 Soal Hasil Impor PDF)",
+          description: "180 butir naskah asli TIU terverifikasi BKN: Kemampuan Verbal, Bahasa Indonesia, Matematika Dasar 1 & 2, dan MTK Analitis 1 & 2.",
+          is_premium: false,
+          status: "published",
+          total_questions: 180,
+          duration_minutes: 100,
+        };
+
+        const customPkg2: TryoutPackage = {
+          id: "custom-package-pasti-bisa",
+          title: "Tryout Prediksi Pasti Bisa Lolos CPNS & BUMN (133 Soal)",
+          description: "Naskah 133 butir soal teruji standar CAT: 30 TWK, 35 TIU, 45 TKP, dan 23 materi seleksi pegawai BUMN.",
+          is_premium: false,
+          status: "published",
+          total_questions: 133,
+          duration_minutes: 100,
+        };
+
+        const customPkg3: TryoutPackage = {
+          id: "custom-package-panduan-cpns",
+          title: "Tryout Akbar Master Panduan Lengkap CPNS (Koleksi 692 Soal)",
+          description: "Simulasi 110 butir soal pilihan terbaik dari bank naskah master 692 butir soal: TWK, TIU, TKP, dan Pembahasan Trik Cepat.",
+          is_premium: false,
+          status: "published",
+          total_questions: 110,
+          duration_minutes: 100,
+        };
+
+        let allPackages = [...basePackages, customPkg1, customPkg2, customPkg3];
+
+        // 3. Cek apakah ada soal kustom tambahan dari LocalStorage
+        try {
+          const rawCustom = localStorage.getItem("unacpns_custom_questions");
+          if (rawCustom) {
+            const parsedCustom = JSON.parse(rawCustom);
+            if (Array.isArray(parsedCustom) && parsedCustom.length > 0) {
+              const extraPkg: TryoutPackage = {
+                id: "custom-package-pdf",
+                title: `Tryout Bank Soal Kustom Unggahan Anda (${parsedCustom.length} Soal)`,
+                description: `Koleksi ${parsedCustom.length} butir butir soal pilihan ganda yang baru saja Anda impor dan simpan dari dokumen PDF di menu Admin Impor.`,
+                is_premium: false,
+                status: "published",
+                total_questions: parsedCustom.length,
+                duration_minutes: parsedCustom.length <= 35 ? 35 : 100,
+              };
+              allPackages.push(extraPkg);
+            }
+          }
+        } catch {}
 
         // Sinkronkan dengan Supabase jika ada update status dari database
         const { data: pkgs } = await supabase
@@ -158,7 +211,7 @@ export default function TryoutHubPage() {
               </h1>
             </div>
             <p className="text-xs sm:text-sm text-muted mt-1">
-              Sistem CAT 110 soal resmi berstandar BKN dengan aturan passing grade KepmenPAN-RB 321/2024.
+              Sistem CAT 110 soal resmi berstandar BKN dengan aturan passing grade KepmenPAN-RB 321/2024. Tersedia 10 Paket Akbar Resmi BKN + Koleksi Paket Bank Soal Naskah PDF Terimpor ({packages.length} Paket Aktif).
             </p>
           </div>
 
@@ -270,13 +323,20 @@ export default function TryoutHubPage() {
                         #{idx + 1}
                       </div>
                       <div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 flex-wrap">
                           <h3 className="text-base font-extrabold text-ink">
                             {pkg.title}
                           </h3>
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
-                            100% GRATIS
-                          </span>
+                          {pkg.id.startsWith("custom-") ? (
+                            <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold flex items-center gap-1 shadow-xs">
+                              <Sparkles className="w-3 h-3 text-amber-600" />
+                              <span>HASIL IMPOR PDF</span>
+                            </span>
+                          ) : (
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                              100% GRATIS
+                            </span>
+                          )}
                         </div>
                         <p className="text-xs text-muted mt-1 max-w-xl leading-relaxed">
                           {pkg.description}
@@ -287,7 +347,7 @@ export default function TryoutHubPage() {
                             {pkg.duration_minutes} Menit
                           </span>
                           <span>•</span>
-                          <span>110 Soal Lengkap</span>
+                          <span>{pkg.total_questions || 110} Soal Lengkap</span>
                           <span>•</span>
                           <span>Ranking Nasional</span>
                         </div>
@@ -381,6 +441,84 @@ export default function TryoutHubPage() {
                       className="block w-full py-2 text-center rounded-xl bg-[#4A148C] text-white font-bold text-xs hover:brightness-110 transition-all"
                     >
                       Latih TKP Sekarang
+                    </Link>
+                  </div>
+                </div>
+
+                {/* Drill TIU Terimpor PDF */}
+                <div className="p-5 rounded-card bg-sky-50 border border-sky-200 shadow-soft space-y-3 flex flex-col justify-between">
+                  <div>
+                    <span className="px-2.5 py-0.5 rounded-full bg-sky-700 text-white text-[10px] font-extrabold uppercase">
+                      TIU · 180 Soal PDF
+                    </span>
+                    <h3 className="font-extrabold text-base text-sky-900 mt-2">
+                      Drill TIU Naskah Asli PDF
+                    </h3>
+                    <p className="text-xs text-ink/80 mt-1">
+                      6 Bab: Verbal (Sinonim, Antonim, Analogi), Bahasa Indonesia, Matematika Dasar, dan MTK Analitis.
+                    </p>
+                  </div>
+                  <div className="pt-2">
+                    <span className="text-xs font-mono font-bold text-ink block mb-2">
+                      ⏱ Waktu: 60 Menit · Ambang: 80
+                    </span>
+                    <Link
+                      href="/ujian/start?pkg=custom-package-tiu"
+                      className="block w-full py-2 text-center rounded-xl bg-sky-700 text-white font-bold text-xs hover:brightness-110 transition-all"
+                    >
+                      Latih TIU PDF Sekarang
+                    </Link>
+                  </div>
+                </div>
+
+                {/* Drill Pasti Bisa Lolos */}
+                <div className="p-5 rounded-card bg-indigo-50 border border-indigo-200 shadow-soft space-y-3 flex flex-col justify-between">
+                  <div>
+                    <span className="px-2.5 py-0.5 rounded-full bg-indigo-700 text-white text-[10px] font-extrabold uppercase">
+                      SKD & BUMN · 133 Soal
+                    </span>
+                    <h3 className="font-extrabold text-base text-indigo-900 mt-2">
+                      Drill Pasti Bisa Lolos CPNS
+                    </h3>
+                    <p className="text-xs text-ink/80 mt-1">
+                      Naskah 133 butir soal teruji edisi Cmedia: TWK, TIU, TKP, dan Seleksi Pegawai BUMN.
+                    </p>
+                  </div>
+                  <div className="pt-2">
+                    <span className="text-xs font-mono font-bold text-ink block mb-2">
+                      ⏱ Waktu: 60 Menit · Ambang: 311
+                    </span>
+                    <Link
+                      href="/ujian/start?pkg=custom-package-pasti-bisa"
+                      className="block w-full py-2 text-center rounded-xl bg-indigo-700 text-white font-bold text-xs hover:brightness-110 transition-all"
+                    >
+                      Latih 133 Soal Sekarang
+                    </Link>
+                  </div>
+                </div>
+
+                {/* Drill Master Panduan CPNS */}
+                <div className="p-5 rounded-card bg-emerald-50 border border-emerald-200 shadow-soft space-y-3 flex flex-col justify-between">
+                  <div>
+                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-700 text-white text-[10px] font-extrabold uppercase">
+                      Master · 692 Soal
+                    </span>
+                    <h3 className="font-extrabold text-base text-emerald-900 mt-2">
+                      Drill Master Panduan CPNS
+                    </h3>
+                    <p className="text-xs text-ink/80 mt-1">
+                      Koleksi master terlengkap edisi BIP Gramedia: 100 TWK, 246 TIU, dan 346 butir TKP.
+                    </p>
+                  </div>
+                  <div className="pt-2">
+                    <span className="text-xs font-mono font-bold text-ink block mb-2">
+                      ⏱ Waktu: 100 Menit · Ambang: 311
+                    </span>
+                    <Link
+                      href="/ujian/start?pkg=custom-package-panduan-cpns"
+                      className="block w-full py-2 text-center rounded-xl bg-emerald-700 text-white font-bold text-xs hover:brightness-110 transition-all"
+                    >
+                      Latih Master 692 Soal
                     </Link>
                   </div>
                 </div>

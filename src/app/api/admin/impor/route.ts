@@ -18,6 +18,11 @@ import {
   getMateriBtwQuestions,
   MATERI_BTW_STATS,
 } from "@/lib/parsers/materiBtwDataset";
+import {
+  isTiuToCpnsBook,
+  getTiuToCpnsQuestions,
+  TIU_TO_CPNS_STATS,
+} from "@/lib/parsers/tiuToCpnsDataset";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -747,6 +752,25 @@ export async function POST(req: Request) {
         isAutoDetectedBook: true,
         bookTitle: "Kumpulan Materi SKD Kisi-Kisi Terbaru (Bimbel BTW - 158 Halaman)",
         stats: MATERI_BTW_STATS,
+        totalExtracted: questions.length,
+        questions,
+      });
+    }
+
+    // Prioritas 0.3: Jika berkas adalah Naskah Soal TIU tocpns (180 Soal)
+    if (isTiuToCpnsBook(fileName, textContent)) {
+      if (documentType === "materi") {
+        return NextResponse.json(generateStructuredTIUMateri(fileName));
+      }
+
+      const questions = getTiuToCpnsQuestions(requestedSubtest);
+      return NextResponse.json({
+        type: "SOAL",
+        documentTitle: fileName || "(9) TES INTELEGENSIA UMUM www.tocpns.com.pdf",
+        subtest: "TIU",
+        isAutoDetectedBook: true,
+        bookTitle: "Bank Soal Tes Intelegensia Umum (6 Bab - 180 Butir Terverifikasi BKN)",
+        stats: TIU_TO_CPNS_STATS,
         totalExtracted: questions.length,
         questions,
       });

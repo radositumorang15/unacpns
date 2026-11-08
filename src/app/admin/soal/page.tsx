@@ -235,9 +235,19 @@ export default function AdminSoalPage() {
               Bank Soal & Editor CAT CPNS
             </h1>
             <p className="text-xs text-zinc-500">
-              Total 3.000 bank soal resmi tersinkronisasi (110 soal aktif Paket #1).
+              Total {counts.total} butir soal aktif ({counts.total - customQuestions.length} soal bawaan + {customQuestions.length} hasil impor PDF). Terhubung langsung ke Halaman Tryout Peserta.
             </p>
           </div>
+        </div>
+
+        <div className="flex items-center gap-2 flex-wrap">
+          <Link
+            href="/tryout"
+            className="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-bold hover:bg-emerald-100 flex items-center gap-1.5 transition-all shadow-xs"
+          >
+            <span>🎯 Coba Kerjakan di Tryout Peserta</span>
+            <span className="text-[10px] bg-emerald-600 text-white px-1.5 py-0.5 rounded-full">Live</span>
+          </Link>
         </div>
 
         {/* Tab Switcher */}
