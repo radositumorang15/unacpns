@@ -38,6 +38,12 @@ import {
   getPastiBisaLolosMateri,
   PASTI_BISA_LOLOS_STATS,
 } from "@/lib/parsers/pastiBisaLolosDataset";
+import {
+  isMateriBtwBook,
+  getMateriBtwMateri,
+  getMateriBtwQuestions,
+  MATERI_BTW_STATS,
+} from "@/lib/parsers/materiBtwDataset";
 
 export default function AdminImporPage() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -145,13 +151,17 @@ export default function AdminImporPage() {
     setClientExtractedText("");
     setErrorMsg(null);
 
-    // Auto-detect apakah Buku Master CPNS (Buku 1 atau Buku 2)
+    // Auto-detect apakah Buku Master CPNS (Buku 1, Buku 2, atau Buku Materi BTW)
     if (isPanduanCpnsBook(file.name)) {
       setSubtest("ALL");
       setClientExtractedText("PANDUAN LOLOS TES CPNS SISTEM CAT CENDEKIAPEDIA (208 Halaman - 692 Soal Lengkap)");
     } else if (isPastiBisaLolosBook(file.name)) {
       setSubtest("ALL");
       setClientExtractedText("PASTI BISA LOLOS TES CPNS & PEGAWAI BUMN (306 Halaman - Penerbit Cmedia)");
+    } else if (isMateriBtwBook(file.name)) {
+      setSubtest("ALL");
+      setDocType("materi");
+      setClientExtractedText("KUMPULAN MATERI SKD KISI-KISI TERBARU BIMBEL BTW (158 Halaman - 14 Bab Lengkap)");
     } else {
       // Auto-detect subtest dari nama berkas biasa
       const lower = file.name.toLowerCase();
@@ -317,6 +327,23 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
     });
   };
 
+  // Muat Buku Materi SKD Kisi-Kisi Terbaru (158 Halaman, 14 Bab)
+  const handleLoadMateriBtwBook = () => {
+    setDocType("materi");
+    setSubtest("ALL");
+    setSelectedBabFilter("SEMUA");
+    setSelectedTopicFilter("SEMUA");
+    setCurrentPage(1);
+    setFileName("Materi SKD Kisi Kisi Terbaru.pdf");
+    setFileSizeStr("6.44 MB (158 Hal)");
+    setSelectedFile(null);
+    setFileBase64("");
+    setClientExtractedText("KUMPULAN MATERI SKD KISI-KISI TERBARU BIMBEL BTW (158 Halaman - 14 Bab Lengkap)");
+    setErrorMsg(null);
+
+    setParsedResult(getMateriBtwMateri("SEMUA"));
+  };
+
   // Jalankan Parsing AI Real
   const handleStartProcess = async () => {
     setIsProcessing(true);
@@ -327,6 +354,7 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
       let textToSend = clientExtractedText || rawText;
       const isMasterBook1 = isPanduanCpnsBook(fileName, textToSend);
       const isMasterBook2 = isPastiBisaLolosBook(fileName, textToSend);
+      const isMasterBook3 = isMateriBtwBook(fileName, textToSend);
 
       // Prioritas 0: Jika berkas adalah Buku Panduan CPNS 208 Halaman
       if (isMasterBook1) {
@@ -364,6 +392,27 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
             isAutoDetectedBook: true,
             bookTitle: "Buku Pasti Bisa Lolos Tes CPNS & Pegawai BUMN (Penerbit Cmedia)",
             stats: PASTI_BISA_LOLOS_STATS,
+            totalExtracted: questions.length,
+            questions,
+          });
+        }
+        setIsProcessing(false);
+        return;
+      }
+
+      // Prioritas 0.2: Jika berkas adalah Buku Materi SKD Kisi-Kisi Terbaru (158 Hal)
+      if (isMasterBook3) {
+        if (docType === "materi") {
+          setParsedResult(getMateriBtwMateri(subtest));
+        } else {
+          const questions = getMateriBtwQuestions(subtest);
+          setParsedResult({
+            type: "SOAL",
+            documentTitle: fileName || "Materi SKD Kisi Kisi Terbaru.pdf",
+            subtest: subtest === "ALL" ? "SEMUA (TWK, TIU, TKP)" : subtest,
+            isAutoDetectedBook: true,
+            bookTitle: "Kumpulan Materi SKD Kisi-Kisi Terbaru (Bimbel BTW - 158 Halaman)",
+            stats: MATERI_BTW_STATS,
             totalExtracted: questions.length,
             questions,
           });
@@ -935,6 +984,13 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                 </button>
                 <button
                   type="button"
+                  onClick={handleLoadMateriBtwBook}
+                  className="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold hover:bg-amber-200 transition-colors flex items-center gap-1 shadow-xs"
+                >
+                  📚 Buku Materi SKD (158 Hal - 14 Bab)
+                </button>
+                <button
+                  type="button"
                   onClick={handleLoadSampleSoal}
                   className="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 text-xs font-bold hover:bg-blue-200 transition-colors"
                 >
@@ -1077,6 +1133,28 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                 </span>
               </div>
             )}
+            {/* Indikator Deteksi Otomatis Buku 3: Materi SKD Kisi-Kisi Terbaru (158 Halaman) */}
+            {isMateriBtwBook(fileName, clientExtractedText || rawText) && (
+              <div className="mt-3 p-3.5 bg-amber-50 border border-amber-300 rounded-xl flex items-center justify-between gap-3 text-left animate-in fade-in-50 duration-200">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-amber-200 text-amber-900 flex items-center justify-center shrink-0 font-bold">
+                    📚
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-amber-950 flex items-center gap-1.5">
+                      <span>Buku Kumpulan Materi SKD Kisi-Kisi Terbaru Terdeteksi Otomatis!</span>
+                      <span className="px-1.5 py-0.5 rounded text-[10px] bg-amber-600 text-white font-extrabold">14 Bab Lengkap</span>
+                    </div>
+                    <div className="text-[11px] text-amber-800 mt-0.5">
+                      158 Halaman Bimbel BTW: 6 Bab TWK (Nasionalisme, Integritas, Bela Negara, 4 Pilar, Bhs Indonesia, Radikalisme) · 3 Bab TIU · 5 Bab TKP. Siap diekstrak instan.
+                    </div>
+                  </div>
+                </div>
+                <span className="px-2.5 py-1 rounded-full bg-amber-600 text-white text-[10px] font-extrabold uppercase shrink-0">
+                  Auto-Detect Aktif
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Opsi Kategori Subtes */}
@@ -1095,6 +1173,8 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                     ? "Semua Subtes / Semua Bab (692 Soal)"
                     : isPastiBisaLolosBook(fileName)
                     ? "Semua Subtes / Semua Bab (Buku CPNS & BUMN)"
+                    : isMateriBtwBook(fileName)
+                    ? "Semua Subtes / 14 Bab Lengkap (TWK, TIU, TKP)"
                     : "Semua Subtes / Otomatis Seluruh Dokumen"}
                 </option>
                 <option value="TWK">TWK (Tes Wawasan Kebangsaan)</option>

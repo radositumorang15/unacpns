@@ -12,6 +12,12 @@ import {
   getPastiBisaLolosMateri,
   PASTI_BISA_LOLOS_STATS,
 } from "@/lib/parsers/pastiBisaLolosDataset";
+import {
+  isMateriBtwBook,
+  getMateriBtwMateri,
+  getMateriBtwQuestions,
+  MATERI_BTW_STATS,
+} from "@/lib/parsers/materiBtwDataset";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -722,6 +728,25 @@ export async function POST(req: Request) {
         isAutoDetectedBook: true,
         bookTitle: "Buku Pasti Bisa Lolos Tes CPNS & Pegawai BUMN (Penerbit Cmedia)",
         stats: PASTI_BISA_LOLOS_STATS,
+        totalExtracted: questions.length,
+        questions,
+      });
+    }
+
+    // Prioritas 0.2: Deteksi Otomatis Buku Kumpulan Materi SKD Kisi-Kisi Terbaru (158 Hal, Bimbel BTW)
+    if (isMateriBtwBook(fileName, textContent)) {
+      if (documentType === "materi") {
+        return NextResponse.json(getMateriBtwMateri(requestedSubtest));
+      }
+
+      const questions = getMateriBtwQuestions(requestedSubtest);
+      return NextResponse.json({
+        type: "SOAL",
+        documentTitle: fileName || "Materi SKD Kisi Kisi Terbaru.pdf",
+        subtest: requestedSubtest === "ALL" ? "SEMUA (TWK, TIU, TKP)" : requestedSubtest,
+        isAutoDetectedBook: true,
+        bookTitle: "Kumpulan Materi SKD Kisi-Kisi Terbaru (Bimbel BTW - 158 Halaman)",
+        stats: MATERI_BTW_STATS,
         totalExtracted: questions.length,
         questions,
       });
