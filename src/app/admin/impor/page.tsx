@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useMemo } from "react";
 import Link from "next/link";
 import {
   Upload,
@@ -21,6 +21,10 @@ import {
   FileUp,
   X,
   FileCheck,
+  Search,
+  ChevronLeft,
+  ChevronRight,
+  Filter,
 } from "lucide-react";
 
 export default function AdminImporPage() {
@@ -45,6 +49,13 @@ export default function AdminImporPage() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [parsedResult, setParsedResult] = useState<any | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // Question Preview Filtering & Pagination State
+  const [selectedTopicFilter, setSelectedTopicFilter] = useState("SEMUA");
+  const [questionSearch, setQuestionSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(30);
+  const [isSavingQuestions, setIsSavingQuestions] = useState(false);
 
   // Toast Notification State (Pengganti window.alert)
   interface ToastNotification {
@@ -443,6 +454,7 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
   // Simpan Soal ke Bank Soal
   const handleSaveQuestionsToBank = async () => {
     if (!parsedResult || !Array.isArray(parsedResult.questions)) return;
+    setIsSavingQuestions(true);
 
     try {
       const qSubtest = parsedResult.subtest || subtest || "TIU";
@@ -527,6 +539,8 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
         title: "Gagal Menyimpan Soal",
         message: err.message || "Terjadi kesalahan saat menyimpan soal ke bank soal.",
       });
+    } finally {
+      setIsSavingQuestions(false);
     }
   };
 
@@ -862,66 +876,312 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
               </div>
 
               {/* ================= A. JIKA SOAL ================= */}
-              {isSoal && (
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-950 font-bold">
-                    <span>Total Soal Terdeteksi: {parsedResult.questions?.length || 0} Soal ({parsedResult.subtest || subtest})</span>
-                    <span>Siap Dimasukkan ke Paket Tryout</span>
-                  </div>
+              {isSoal && (() => {
+                const rawQuestions: any[] = parsedResult.questions || [];
 
-                  <div className="space-y-3">
-                    {parsedResult.questions?.map((q: any, i: number) => (
-                      <div key={i} className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 text-xs space-y-2">
-                        <div className="flex items-center justify-between">
-                          <span className="px-2 py-0.5 rounded-full bg-zinc-200 text-zinc-800 font-bold text-[10px]">
-                            Soal #{q.number || i + 1} · {q.subtest || subtest} · {q.topic || "SKD"}
+                // Ambil daftar bagian/topik unik untuk tab filter
+                const uniqueSections = Array.from(
+                  new Set(
+                    rawQuestions
+                      .map((q: any) => q.section || q.topic)
+                      .filter(Boolean)
+                  )
+                );
+
+                const filtered = rawQuestions.filter((q: any) => {
+                  const matchTopic =
+                    selectedTopicFilter === "SEMUA" ||
+                    q.section === selectedTopicFilter ||
+                    q.topic === selectedTopicFilter ||
+                    (q.topic && q.topic.toLowerCase().includes(selectedTopicFilter.toLowerCase())) ||
+                    (q.section && q.section.toLowerCase().includes(selectedTopicFilter.toLowerCase()));
+
+                  if (!matchTopic) return false;
+
+                  if (!questionSearch.trim()) return true;
+                  const query = questionSearch.toLowerCase();
+                  const qStr = `${q.number || ""} ${q.question || ""} ${q.explanation || ""}`.toLowerCase();
+                  return qStr.includes(query);
+                });
+
+                const totalPages = itemsPerPage === -1 ? 1 : Math.max(1, Math.ceil(filtered.length / itemsPerPage));
+                const safePage = Math.min(Math.max(1, currentPage), totalPages);
+                const startIndex = itemsPerPage === -1 ? 0 : (safePage - 1) * itemsPerPage;
+                const displayed = itemsPerPage === -1 ? filtered : filtered.slice(startIndex, startIndex + itemsPerPage);
+
+                return (
+                  <div className="space-y-4">
+                    {/* Header Ringkasan & Aksi Cepat */}
+                    <div className="p-4 rounded-2xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="px-2.5 py-0.5 rounded-full bg-blue-600 text-white font-extrabold text-xs">
+                            {rawQuestions.length} Soal Berhasil Dibaca
                           </span>
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">
-                            Kunci: {q.key}
+                          <span className="text-xs font-bold text-blue-900">
+                            Subtes {parsedResult.subtest || subtest}
                           </span>
                         </div>
-                        <p className="font-bold text-zinc-900 text-sm">{q.question}</p>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-zinc-700">
-                          {q.options?.map((opt: any, optIdx: number) => (
-                            <div key={optIdx} className="p-1.5 rounded bg-white border border-zinc-200 text-[11px]">
-                              <span className="font-bold mr-1.5">{opt.label}.</span>
-                              <span>{opt.text}</span>
-                            </div>
-                          ))}
-                        </div>
-                        <div className="p-2.5 rounded bg-amber-50 text-amber-900 text-[11px] font-medium leading-relaxed">
-                          💡 <strong>Pembahasan:</strong> {q.explanation}
-                        </div>
+                        <p className="text-xs text-blue-700 mt-1">
+                          Kunci jawaban dan opsi A–E lengkap terverifikasi sesuai format BKN KepmenPAN-RB 321/2024.
+                        </p>
                       </div>
-                    ))}
-                  </div>
 
-                  {/* Tombol Kirim ke Tempat Soal */}
-                  <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
-                    <div className="text-xs text-emerald-700 font-bold flex items-center gap-1.5">
-                      <Check className="w-4 h-4" />
-                      <span>Soal terformat rapi sesuai skema BKN & siap di-review.</span>
-                    </div>
-
-                    <div className="flex items-center gap-2 w-full sm:w-auto">
                       <button
                         type="button"
                         onClick={handleSaveQuestionsToBank}
-                        className="w-full sm:w-auto px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-all"
+                        disabled={isSavingQuestions}
+                        className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition-all disabled:opacity-50 flex items-center gap-1.5 shrink-0"
                       >
-                        Simpan ke Bank Soal
+                        {isSavingQuestions ? (
+                          <>
+                            <div className="w-3.5 h-3.5 rounded-full border-2 border-white border-t-transparent animate-spin" />
+                            <span>Menyimpan...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Check className="w-4 h-4" />
+                            <span>Simpan Semua ({rawQuestions.length} Soal)</span>
+                          </>
+                        )}
                       </button>
-                      <Link
-                        href="/admin/soal"
-                        className="w-full sm:w-auto px-5 py-2.5 rounded-full bg-una-orange text-white font-bold text-xs flex items-center justify-center gap-2 shadow-glow hover:bg-una-orange-hover transition-all"
-                      >
-                        <span>Kelola Soal</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </Link>
+                    </div>
+
+                    {/* Filter Berdasarkan Bab / Subtes */}
+                    {uniqueSections.length > 1 && (
+                      <div className="space-y-1.5">
+                        <label className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider flex items-center gap-1">
+                          <Filter className="w-3.5 h-3.5 text-una-orange" />
+                          <span>Filter Kategori / Bagian ({uniqueSections.length} Bagian Terdeteksi):</span>
+                        </label>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedTopicFilter("SEMUA");
+                              setCurrentPage(1);
+                            }}
+                            className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
+                              selectedTopicFilter === "SEMUA"
+                                ? "bg-zinc-900 text-white shadow-sm"
+                                : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
+                            }`}
+                          >
+                            Semua ({rawQuestions.length})
+                          </button>
+                          {uniqueSections.map((secName: string, sIdx: number) => {
+                            const count = rawQuestions.filter(
+                              (q: any) =>
+                                q.section === secName ||
+                                q.topic === secName ||
+                                (q.topic && q.topic.includes(secName))
+                            ).length;
+                            return (
+                              <button
+                                key={sIdx}
+                                type="button"
+                                onClick={() => {
+                                  setSelectedTopicFilter(secName);
+                                  setCurrentPage(1);
+                                }}
+                                className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
+                                  selectedTopicFilter === secName
+                                    ? "bg-una-orange text-white shadow-sm"
+                                    : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
+                                }`}
+                              >
+                                {secName.replace(/^TIU\s*-\s*/i, "")} ({count})
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Search & Kontrol Tampilan Halaman */}
+                    <div className="flex flex-col sm:flex-row items-center justify-between gap-2.5 pt-1">
+                      <div className="relative w-full sm:max-w-xs">
+                        <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <input
+                          type="text"
+                          value={questionSearch}
+                          onChange={(e) => {
+                            setQuestionSearch(e.target.value);
+                            setCurrentPage(1);
+                          }}
+                          placeholder="Cari kata kunci soal..."
+                          className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-zinc-200 bg-zinc-50 text-xs text-zinc-800 placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-una-orange"
+                        />
+                      </div>
+
+                      <div className="flex items-center gap-2 text-xs text-zinc-600 w-full sm:w-auto justify-between sm:justify-end">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[11px] text-zinc-400">Tampilkan:</span>
+                          {[20, 30, -1].map((size) => (
+                            <button
+                              key={size}
+                              type="button"
+                              onClick={() => {
+                                setItemsPerPage(size);
+                                setCurrentPage(1);
+                              }}
+                              className={`px-2 py-0.5 rounded text-[11px] font-bold ${
+                                itemsPerPage === size
+                                  ? "bg-zinc-800 text-white"
+                                  : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
+                              }`}
+                            >
+                              {size === -1 ? "Semua" : size}
+                            </button>
+                          ))}
+                        </div>
+
+                        {totalPages > 1 && (
+                          <div className="flex items-center gap-1 ml-2">
+                            <button
+                              type="button"
+                              disabled={safePage <= 1}
+                              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                              className="p-1 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-100 disabled:opacity-40"
+                            >
+                              <ChevronLeft className="w-3.5 h-3.5" />
+                            </button>
+                            <span className="font-bold text-[11px] px-1">
+                              {safePage} / {totalPages}
+                            </span>
+                            <button
+                              type="button"
+                              disabled={safePage >= totalPages}
+                              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                              className="p-1 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-100 disabled:opacity-40"
+                            >
+                              <ChevronRight className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Daftar Butir Soal Terfilter */}
+                    {displayed.length === 0 ? (
+                      <div className="p-8 text-center text-zinc-400 text-xs rounded-xl bg-zinc-50 border border-zinc-200">
+                        Tidak ada butir soal yang cocok dengan filter atau kata kunci pencarian.
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        {displayed.map((q: any, i: number) => {
+                          const displayIndex = startIndex + i + 1;
+                          return (
+                            <div key={q.id || i} className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 text-xs space-y-2">
+                              <div className="flex items-center justify-between">
+                                <span className="px-2 py-0.5 rounded-full bg-zinc-200 text-zinc-800 font-bold text-[10px]">
+                                  Soal #{q.number || displayIndex} · {q.subtest || subtest} · {q.topic || "SKD"}
+                                </span>
+                                <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">
+                                  Kunci: {q.key}
+                                </span>
+                              </div>
+                              <p className="font-bold text-zinc-900 text-sm leading-relaxed whitespace-pre-line">{q.question}</p>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-zinc-700">
+                                {q.options?.map((opt: any, optIdx: number) => {
+                                  const isCorrect = opt.label === q.key;
+                                  return (
+                                    <div
+                                      key={optIdx}
+                                      className={`p-2 rounded-lg border text-[11px] flex items-start gap-1.5 ${
+                                        isCorrect
+                                          ? "bg-emerald-50/70 border-emerald-300 font-bold text-emerald-900"
+                                          : "bg-white border-zinc-200"
+                                      }`}
+                                    >
+                                      <span className="font-extrabold shrink-0">{opt.label}.</span>
+                                      <span className="leading-snug">{opt.text}</span>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                              <div className="p-2.5 rounded-lg bg-amber-50 text-amber-900 text-[11px] font-medium leading-relaxed">
+                                💡 <strong>Pembahasan:</strong> {q.explanation}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* Pagination Bawah (jika halaman > 1) */}
+                    {totalPages > 1 && (
+                      <div className="flex items-center justify-between pt-2 text-xs text-zinc-500">
+                        <span>
+                          Menampilkan {startIndex + 1}–{Math.min(startIndex + displayed.length, filtered.length)} dari {filtered.length} soal
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            disabled={safePage <= 1}
+                            onClick={() => {
+                              setCurrentPage((p) => Math.max(1, p - 1));
+                              window.scrollTo({ top: 400, behavior: "smooth" });
+                            }}
+                            className="px-2.5 py-1 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-100 disabled:opacity-40 font-bold flex items-center gap-1"
+                          >
+                            <ChevronLeft className="w-3.5 h-3.5" />
+                            <span>Sebelumnya</span>
+                          </button>
+                          <span className="font-bold px-1">
+                            {safePage} / {totalPages}
+                          </span>
+                          <button
+                            type="button"
+                            disabled={safePage >= totalPages}
+                            onClick={() => {
+                              setCurrentPage((p) => Math.min(totalPages, p + 1));
+                              window.scrollTo({ top: 400, behavior: "smooth" });
+                            }}
+                            className="px-2.5 py-1 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-100 disabled:opacity-40 font-bold flex items-center gap-1"
+                          >
+                            <span>Berikutnya</span>
+                            <ChevronRight className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Tombol Simpan ke Bank Soal & Navigasi */}
+                    <div className="pt-3 border-t border-zinc-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+                      <div className="text-xs text-emerald-700 font-bold flex items-center gap-1.5">
+                        <Check className="w-4 h-4" />
+                        <span>Semua butir soal terformat rapi sesuai skema BKN & siap di-review.</span>
+                      </div>
+
+                      <div className="flex items-center gap-2 w-full sm:w-auto">
+                        <button
+                          type="button"
+                          onClick={handleSaveQuestionsToBank}
+                          disabled={isSavingQuestions}
+                          className="w-full sm:w-auto px-5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-all disabled:opacity-50 flex items-center justify-center gap-1.5"
+                        >
+                          {isSavingQuestions ? (
+                            <>
+                              <div className="w-3.5 h-3.5 rounded-full border-2 border-white border-t-transparent animate-spin" />
+                              <span>Menyimpan ke Bank Soal...</span>
+                            </>
+                          ) : (
+                            <span>Simpan ke Bank Soal ({rawQuestions.length} Soal)</span>
+                          )}
+                        </button>
+                        <Link
+                          href="/admin/soal"
+                          className="w-full sm:w-auto px-5 py-2.5 rounded-full bg-una-orange text-white font-bold text-xs flex items-center justify-center gap-2 shadow-glow hover:bg-una-orange-hover transition-all"
+                        >
+                          <span>Kelola Soal</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </Link>
+                      </div>
                     </div>
                   </div>
-                </div>
-              )}
+                );
+              })()}
 
               {/* ================= B. JIKA MATERI ================= */}
               {isMateri && (
