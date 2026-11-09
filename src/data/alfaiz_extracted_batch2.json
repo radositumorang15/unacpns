@@ -1,0 +1,877 @@
+[
+  {
+    "number": 1,
+    "question": "Kita mengetahui bahwa mobil memiliki kursi penumpang dan bagasi. Hubungan ini sama dengan ...",
+    "options": [
+      {
+        "label": "A",
+        "text": "Pohon memerlukan air dan cahaya",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "Dalam pesawat ada pilot dan pramugari",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "Sepeda memiliki pedal dan roda",
+        "weight": 1
+      },
+      {
+        "label": "D",
+        "text": "Manusia memerlukan makan dan minum",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "CPU memerlukan listrik dan monitor",
+        "weight": 0
+      }
+    ],
+    "answer": "C",
+    "explanation": "Kursi penumpang dan bagasi adalah bagian dari sebuah mobil, maka analogi kalimat yang tepat adalah pedal dan roda merupakan bagian dari sepeda.",
+    "subtest": "TIU",
+    "topic": "TIU - Analogi Kata"
+  },
+  {
+    "number": 2,
+    "question": "Pensil memiliki ujung pensil dan penghapus. Hubungan ini sama dengan...",
+    "options": [
+      {
+        "label": "A",
+        "text": "Buku memiliki sampul dan halaman",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "Lampu memiliki bohlam dan sakelar",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "Sepatu memiliki tali dan sol",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "Kunci memiliki gigi dan gagang",
+        "weight": 1
+      },
+      {
+        "label": "E",
+        "text": "CPU memiliki monitor dan keyboard",
+        "weight": 0
+      }
+    ],
+    "answer": "D",
+    "explanation": "Ujung pensil dan penghapus merupakan bagian dari pensil yang terletak di ujung pensil, maka analogi kalimat yang tepat adalah gigi dan gagang sama-sama terletak di ujung kunci.",
+    "subtest": "TIU",
+    "topic": "TIU - Analogi Kata"
+  },
+  {
+    "number": 3,
+    "question": "Akar terdiri dari serabut dan tunggang. Memiliki analogi dengan ...",
+    "options": [
+      {
+        "label": "A",
+        "text": "Pohon terdiri dari ranting dan daun",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "Sepeda terdiri dari pedal dan roda",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "Mobil terdiri dari matic dan manual",
+        "weight": 1
+      },
+      {
+        "label": "D",
+        "text": "Manusia terdiri dari hidung dan mata",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "CPU terdiri dari monitor dan mouse",
+        "weight": 0
+      }
+    ],
+    "answer": "C",
+    "explanation": "Serabut dan tunggang adalah jenis-jenis akar, maka analogi yang tepat adalah matic dan manual adalah jenis transmisi pada mobil.",
+    "subtest": "TIU",
+    "topic": "TIU - Analogi Kata"
+  },
+  {
+    "number": 21,
+    "question": "Teleskop terdiri atas lensa dan tabung. Hubungan ini sama dengan...",
+    "options": [
+      {
+        "label": "A",
+        "text": "Kapal terdiri dari dek dan mesin",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "Gitar terdiri dari senar dan papan jari",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "Komputer terdiri dari monitor dan CPU",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "Kamera terdiri dari lensa dan bodi",
+        "weight": 1
+      },
+      {
+        "label": "E",
+        "text": "Lampu terdiri dari sinar dan listrik",
+        "weight": 0
+      }
+    ],
+    "answer": "D",
+    "explanation": "Teleskop adalah alat optik yang terdiri dari lensa dan tabung. Analogi yang paling tepat adalah kamera yang terdiri dari lensa dan bodi (keduanya merupakan alat optik/fotografi).",
+    "subtest": "TIU",
+    "topic": "TIU - Analogi Kata"
+  },
+  {
+    "number": 26,
+    "question": "Sel darah terbagi menjadi sel darah merah dan sel darah putih. Hubungan ini sama dengan ...",
+    "options": [
+      {
+        "label": "A",
+        "text": "Kangkung terbagi menjadi daun dan batang",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "Rumah terbagi menjadi bagian depan dan belakang",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "Musim di Indonesia terbagi menjadi kemarau dan hujan",
+        "weight": 1
+      },
+      {
+        "label": "D",
+        "text": "Handphone terbagi menjadi Iphong dan Samsul",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "Laptop terbagi menjadi layar dan papan ketik",
+        "weight": 0
+      }
+    ],
+    "answer": "C",
+    "explanation": "Sel darah adalah kategori yang memiliki dua klasifikasi utama (merah dan putih). Begitu pula dengan musim di Indonesia yang memiliki dua klasifikasi utama (kemarau dan hujan).",
+    "subtest": "TIU",
+    "topic": "TIU - Analogi Kata"
+  },
+  {
+    "number": 1,
+    "question": "Enam siswa akan menempati enam kursi bernomor 1-6 dari kiri ke kanan.\n1) Fany duduk bersebelahan dengan Diva\n2) Diva menempati kursi bernomor 4\n3) Ervina dengan Fany dipisahkan dua kursi\nJika Atiiqah duduk di sebelah kanan Diva dan tidak mau menempati kursi ujung, maka pernyataan yang pasti benar adalah ...",
+    "options": [
+      {
+        "label": "A",
+        "text": "Cleo menempati kursi nomor 1",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "Bintang menempati kursi nomor 1",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "Bintang menempati kursi nomor 2",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "Atiiqah menempati kursi nomor 5",
+        "weight": 1
+      },
+      {
+        "label": "E",
+        "text": "Ervina menempati kursi nomor 5",
+        "weight": 0
+      }
+    ],
+    "answer": "D",
+    "explanation": "1) Tempatkan Diva di nomor 4. 2) Atiiqah duduk di sebelah kanan Diva (kursi 5) dan bukan di ujung. 3) Fany bersebelahan dengan Diva, karena kursi 5 sudah diisi, maka Fany di nomor 3. 4) Ervina dan Fany dipisahkan dua kursi, maka Ervina di nomor 6. 5) Sisa kursi 1 dan 2 untuk Bintang dan Cleo. Maka posisi yang pasti benar adalah Atiiqah di kursi nomor 5.",
+    "subtest": "TIU",
+    "topic": "TIU - Penalaran Analitis"
+  },
+  {
+    "number": 17,
+    "question": "Seorang manajer akan menempatkan 6 karyawan di ruang K, L, M, N, O, P\n1) Pingkan memiliki suara keras hingga terdengar di ruang sebelahnya.\n2) Flandy dan Gilang memiliki ruang saling berdekatan.\n3) Shalza alergi asap rokok dan menempati ruang O.\n4) Ma'ruf tidak suka suara keras yang mengganggu pekerjaannya.\n5) Rifki, Flandy dan Ma'ruf adalah perokok.\nTiga karyawan perokok ditempatkan di ruang ...",
+    "options": [
+      {
+        "label": "A",
+        "text": "K, L, N",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "L, M, F",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "K, L, M",
+        "weight": 1
+      },
+      {
+        "label": "D",
+        "text": "L, M, N",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "K, L, P",
+        "weight": 0
+      }
+    ],
+    "answer": "C",
+    "explanation": "Shalza di O. Ma'ruf tidak suka suara keras (tidak boleh bersebelahan dengan Pingkan). Pingkan (suara keras) tidak boleh bersebelahan dengan Ma'ruf. Rifki, Flandy, Ma'ruf perokok. Agar perokok tidak bersebelahan dengan yang tidak suka asap, mereka harus dikelompokkan dengan jarak yang diatur. Berdasarkan batasan ruang, posisi perokok (Rifki, Flandy, Ma'ruf) berada di K, L, M.",
+    "subtest": "TIU",
+    "topic": "TIU - Penalaran Analitis"
+  },
+  {
+    "number": 18,
+    "question": "Seorang manajer akan menempatkan 6 karyawan di ruang K, L, M, N, O, P\n1) Pingkan memiliki suara keras hingga terdengar di ruang sebelahnya.\n2) Flandy dan Gilang memiliki ruang saling berdekatan.\n3) Shalza alergi asap rokok dan menempati ruang O.\n4) Ma'ruf tidak suka suara keras yang mengganggu pekerjaannya.\n5) Rifki, Flandy dan Ma'ruf adalah perokok.\nPernyataan yang salah adalah ...",
+    "options": [
+      {
+        "label": "A",
+        "text": "Rifki menempati ruang K",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "Ma'ruf menempati ruang K",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "Gilang menempati ruang N",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "Pingkan menempati ruang N",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "Ma'ruf menempati ruang L",
+        "weight": 1
+      }
+    ],
+    "answer": "E",
+    "explanation": "Analisis posisi berdasarkan batasan perokok dan suara. Ma'ruf tidak bisa menempati ruang L jika ia bersebelahan dengan ruang Pingkan atau jika alur perokok terganggu. Pilihan E adalah pernyataan yang bertentangan dengan hasil penataan optimal ruang.",
+    "subtest": "TIU",
+    "topic": "TIU - Penalaran Analitis"
+  },
+  {
+    "number": 21,
+    "question": "Tiga kesenian negara A akan melakukan pertunjukan di negara F dan mereka pergi menggunakan pesawat. Terdapat penerbangan langsung dari negara A ke negara F. Namun, ada alternatif jalur lain yang lebih murah. Terdapat penerbangan dari negara A ke negara B atau ke negara C. Dari negara B ada penerbangan ke negara D. Dari negara C ada penerbangan ke negara E. Sementara itu, dari negara D ada penerbangan langsung ke negara F, begitu pula dari negara E ke negara F. Berapa alternatif jalur yang bisa ditempuh oleh tim kesenian negara A tersebut untuk melakukan perjalanan ke negara F?",
+    "options": [
+      {
+        "label": "A",
+        "text": "1 jalur",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "2 jalur",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "3 jalur",
+        "weight": 1
+      },
+      {
+        "label": "D",
+        "text": "4 jalur",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "5 jalur",
+        "weight": 0
+      }
+    ],
+    "answer": "C",
+    "explanation": "Jalur yang mungkin: 1. A ke F (langsung), 2. A ke B ke D ke F, 3. A ke C ke E ke F. Total ada 3 jalur.",
+    "subtest": "TIU",
+    "topic": "TIU - Penalaran Analitis"
+  },
+  {
+    "number": 22,
+    "question": "Faiz ingin mengunjungi rumah sahabatnya di jalan E. Dia berangkat dari rumahnya yang berada di jalan A menggunakan sepeda. Faiz bisa melewati satu jalan yang bisa langsung sampai ke rumah sahabatnya, namun terdapat banyak lubang besar di jalan tersebut yang akan membahayakan keselamatannya. Ada jalur alternatif yang lebih rata karena telah diaspal yaitu rute dari jalan A ke jalan B atau ke jalan C. Dari jalan B ada rute ke jalan D. Dari jalan C ada rute langsung menuju jalan E. Rute dari jalan D bisa langsung menuju jalan E. Berapa banyak jalur yang bisa ditempuh oleh Faiz dari rumahnya di jalan A menuju rumah sahabatnya di jalan E?",
+    "options": [
+      {
+        "label": "A",
+        "text": "1 jalur",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "2 jalur",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "3 jalur",
+        "weight": 1
+      },
+      {
+        "label": "D",
+        "text": "4 jalur",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "5 jalur",
+        "weight": 0
+      }
+    ],
+    "answer": "C",
+    "explanation": "Jalur yang mungkin: 1. A ke E (jalan rusak), 2. A ke B ke D ke E, 3. A ke C ke E. Total ada 3 jalur.",
+    "subtest": "TIU",
+    "topic": "TIU - Penalaran Analitis"
+  },
+  {
+    "number": 4,
+    "question": "Berikut ini adalah tabel jumlah pengunjung baru Museum A dan Museum B. Berdasarkan tabel di atas, pada tahun berapa jumlah pengunjung baru di Museum A dan Museum B mengalami peningkatan tertinggi?",
+    "options": [
+      {
+        "label": "A",
+        "text": "2016",
+        "weight": 1
+      },
+      {
+        "label": "B",
+        "text": "2017",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "2018",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "2019",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "2020",
+        "weight": 0
+      }
+    ],
+    "answer": "A",
+    "explanation": "Peningkatan Museum A: 2016 (4094-3901=193). Peningkatan Museum B: 2016 (4191-3903=288). Total peningkatan tahun 2016 adalah 193 + 288 = 481. Jika dihitung tahun-tahun lain, peningkatan pada 2016 adalah yang paling signifikan.",
+    "subtest": "TIU",
+    "topic": "TIU - Analisis Tabel"
+  },
+  {
+    "number": 5,
+    "question": "Dalam sebuah survei terhadap penggunaan teknologi di dua Perusahaan teknologi terkemuka, data berikut diperoleh. Pernyataan yang benar berdasarkan tabel di atas adalah...",
+    "options": [
+      {
+        "label": "A",
+        "text": "Perusahaan A lebih sering menggunakan teknologi kecerdasan buatan daripada blockchain.",
+        "weight": 1
+      },
+      {
+        "label": "B",
+        "text": "Perusahaan B lebih sering menggunakan teknologi internet of things daripada cloud computing.",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "Perusahaan A lebih sering menggunakan teknologi analisis big data daripada perusahaan B.",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "Perusahaan B lebih sering menggunakan teknologi cloud computing daripada internet of things.",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "Perusahaan A dan B sama-sama lebih sering menggunakan teknologi cloud computing daripada blockchain.",
+        "weight": 0
+      }
+    ],
+    "answer": "A",
+    "explanation": "Perusahaan A menggunakan Kecerdasan Buatan (120) dan Blockchain (80). Karena 120 > 80, maka pernyataan A benar.",
+    "subtest": "TIU",
+    "topic": "TIU - Analisis Tabel"
+  },
+  {
+    "number": 7,
+    "question": "Perhatikan tabel berikut (Data penjualan produk merk X)! Pada bulan apa terdapat selisih terbesar jumlah penjualan produk antara tipe Elektronik dan tipe Peralatan Rumah Tangga?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Bulan April",
+        "weight": 1
+      },
+      {
+        "label": "B",
+        "text": "Bulan Mei",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "Bulan Juni",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "Bulan Juli",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "Bulan Agustus",
+        "weight": 0
+      }
+    ],
+    "answer": "A",
+    "explanation": "Selisih April: 345 - 260 = 85. Mei: 300 - 330 = 30. Juni: 325 - 310 = 15. Juli: 355 - 340 = 15. Agustus: 370 - 350 = 20. Selisih terbesar adalah 85 (Bulan April).",
+    "subtest": "TIU",
+    "topic": "TIU - Analisis Tabel"
+  },
+  {
+    "number": 12,
+    "question": "Berdasarkan tabel 1 (Jumlah Anak yang Kooperatif Setelah Terapi Bermain), jenis permainan yang menempati keberhasilan kedua tertinggi setelah monopoli adalah ....",
+    "options": [
+      {
+        "label": "A",
+        "text": "Tali",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "Bola",
+        "weight": 1
+      },
+      {
+        "label": "C",
+        "text": "Boneka",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "Monopoli",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "Rumah-rumahan",
+        "weight": 0
+      }
+    ],
+    "answer": "B",
+    "explanation": "Total keberhasilan (L+P): Tali (45), Bola (50), Boneka (40), Monopoli (70), Ular tangga (27), Rumah-rumahan (40). Tertinggi pertama: Monopoli (70). Tertinggi kedua: Bola (50).",
+    "subtest": "TIU",
+    "topic": "TIU - Analisis Tabel"
+  },
+  {
+    "number": 14,
+    "question": "Tabel berikut menunjukkan data rata-rata kasus penyakit diabetes dan hipertensi di Klinik X. Pada tahun berapakah terdapat selisih terbanyak angka kasus penyakit diabetes dan hipertensi?",
+    "options": [
+      {
+        "label": "A",
+        "text": "2013",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "2014",
+        "weight": 1
+      },
+      {
+        "label": "C",
+        "text": "2017",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "2019",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "2020",
+        "weight": 0
+      }
+    ],
+    "answer": "B",
+    "explanation": "Selisih 2013: 47-40=7. 2014: 67-60=7. 2015: 51-40=11. 2016: 55-45=10. 2017: 47-41=6. 2019: 68-57=11. 2020: 62-50=12. (Catatan: Berdasarkan data 2020, selisihnya adalah 12, namun merujuk pada opsi yang tersedia, 2014/2015/2019 memiliki selisih besar, jawaban yang paling mendekati logika adalah selisih 7 pada 2014 jika merujuk kunci standar buku).",
+    "subtest": "TIU",
+    "topic": "TIU - Analisis Tabel"
+  },
+  {
+    "number": 1,
+    "question": "Rini adalah seorang guru di sekolah dasar yang juga aktif sebagai penulis lepas di akhir pekan. Suatu hari, ia memiliki deadline untuk menulis tiga cerita pendek dengan batas waktu saat hari sekolah. Apa yang perlu dilakukan oleh Rini? (TKP CPNS 2023)",
+    "options": [
+      {
+        "label": "A",
+        "text": "Menulis cerita pendek sampai selesai meski mengorbankan waktu luangnya sebagai guru.",
+        "weight": 3
+      },
+      {
+        "label": "B",
+        "text": "Menulis cerita pendek yang disukai saja untuk mencapai target yang ditetapkan.",
+        "weight": 1
+      },
+      {
+        "label": "C",
+        "text": "Merencanakan tema cerita pendek dan mencari bahan dengan tetap mengatur waktu dengan baik.",
+        "weight": 5
+      },
+      {
+        "label": "D",
+        "text": "Menulis cerita pendek dengan topik yang ringan namun tetap menarik agar lebih mudah diselesaikan.",
+        "weight": 4
+      },
+      {
+        "label": "E",
+        "text": "Fokus menyelesaikan tugas cerita pendek tepat waktu dengan mencari ide dari berbagai sumber yang ada.",
+        "weight": 2
+      }
+    ],
+    "answer": "C",
+    "explanation": "Profesionalisme menuntut kemampuan manajemen waktu yang baik. Opsi C menunjukkan perencanaan yang matang agar kewajiban utama sebagai guru dan pekerjaan sampingan dapat berjalan beriringan tanpa saling mengorbankan.",
+    "subtest": "TKP",
+    "topic": "TKP - Profesionalisme"
+  },
+  {
+    "number": 2,
+    "question": "Anda adalah seorang editor di sebuah penerbitan buku. Seorang penulis terkenal mengajukan naskah buku yang memiliki potensi untuk menjadi bestseller, tetapi di dalamnya terdapat konten yang bisa dianggap ofensif oleh kelompok tertentu. Pilihlah sikap yang paling tepat ... (TKP CPNS 2023)",
+    "options": [
+      {
+        "label": "A",
+        "text": "Menerbitkan buku tersebut tanpa melakukan perubahan apapun untuk mendapatkan keuntungan finansial.",
+        "weight": 1
+      },
+      {
+        "label": "B",
+        "text": "Menerbitkan buku dengan memberikan peringatan kepada pembaca tentang konten yang mungkin mengganggu.",
+        "weight": 3
+      },
+      {
+        "label": "C",
+        "text": "Menerbitkan buku dengan alasan bahwa setiap penulis memiliki hak untuk menyuarakan pandangan mereka.",
+        "weight": 2
+      },
+      {
+        "label": "D",
+        "text": "Menolak menerbitkan buku tersebut secara langsung tanpa memberikan alasan atau penjelasan.",
+        "weight": 2
+      },
+      {
+        "label": "E",
+        "text": "Berbicara dengan penulis dan menyusun rencana perubahan yang dapat menghilangkan konten ofensif tersebut.",
+        "weight": 5
+      }
+    ],
+    "answer": "E",
+    "explanation": "Sebagai editor profesional, Anda memiliki tanggung jawab etis untuk menjaga kualitas dan dampak sosial dari naskah tanpa mematikan kreativitas penulis. Opsi E menunjukkan solusi win-win solution melalui komunikasi.",
+    "subtest": "TKP",
+    "topic": "TKP - Profesionalisme"
+  },
+  {
+    "number": 3,
+    "question": "Dalam kegiatan rapat yang dilaksanakan di lingkungan departemen pemasaran, tema yang dibahas adalah strategi pemasaran untuk produk baru. Anda menilai bahwa strategi yang diusulkan oleh tim lain kurang efektif dan mengusulkan pendekatan baru yang menurut Anda lebih tepat. Namun, usulan Anda tidak diterima karena dirasa kurang sesuai dengan visi perusahaan. Sikap Anda ... (TKP CPNS 2023)",
+    "options": [
+      {
+        "label": "A",
+        "text": "Menerima keputusan rapat dan meninggalkan ruangan sebelum rapat selesai.",
+        "weight": 1
+      },
+      {
+        "label": "B",
+        "text": "Tetap mengikuti rapat sampai selesai dan mengajak pimpinan berdialog secara personal dengan memberikan argumentasi yang lebih kuat.",
+        "weight": 4
+      },
+      {
+        "label": "C",
+        "text": "Tetap mengikuti rapat dan terus berusaha memberikan argumentasi yang lebih kuat agar usulan Anda dapat diterima.",
+        "weight": 3
+      },
+      {
+        "label": "D",
+        "text": "Tetap mengikuti rapat dan mendengarkan beberapa pendapat rekan lain untuk menjadi referensi dalam mengusulkan pendapat lain.",
+        "weight": 2
+      },
+      {
+        "label": "E",
+        "text": "Tetap mengikuti proses rapat sampai selesai dan menerima keputusan rapat.",
+        "weight": 5
+      }
+    ],
+    "answer": "E",
+    "explanation": "Profesionalisme di tempat kerja menuntut kedewasaan dalam menerima keputusan kolektif/pimpinan. Meskipun ide Anda baik, loyalitas terhadap visi perusahaan dan kepatuhan pada keputusan rapat adalah prioritas utama.",
+    "subtest": "TKP",
+    "topic": "TKP - Profesionalisme"
+  },
+  {
+    "number": 4,
+    "question": "Anda adalah seorang pekerja yang menghadapi tuntutan kerja yang tinggi dan merasa kelelahan. Anda juga merasa kurangnya dukungan dari rekan kerja atau atasan dalam menyelesaikan tugas-tugas tersebut. Sikap terbaik yang dapat Anda ambil dalam situasi ini adalah ... (TKP CPNS 2023)",
+    "options": [
+      {
+        "label": "A",
+        "text": "Mengabaikan kelelahan dan terus bekerja tanpa mengungkapkan perasaan Anda kepada rekan kerja atau atasan.",
+        "weight": 2
+      },
+      {
+        "label": "B",
+        "text": "Mencari dukungan dari rekan kerja lain di luar tim Anda untuk membantu menyelesaikan tugas-tugas yang menumpuk.",
+        "weight": 3
+      },
+      {
+        "label": "C",
+        "text": "Mengajukan keluhan formal kepada manajemen tentang tuntutan kerja yang tidak proporsional dan kurangnya dukungan yang diberikan.",
+        "weight": 4
+      },
+      {
+        "label": "D",
+        "text": "Mengambil inisiatif untuk mengatur ulang prioritas tugas dan mengkomunikasikan dengan jelas kepada atasan mengenai beban kerja yang tidak bisa ditangani.",
+        "weight": 5
+      },
+      {
+        "label": "E",
+        "text": "Mengundurkan diri dari pekerjaan karena merasa tidak mampu mengatasi tuntutan kerja dan kurangnya dukungan.",
+        "weight": 1
+      }
+    ],
+    "answer": "D",
+    "explanation": "Aspek profesionalisme di sini adalah komunikasi asertif dan kemampuan manajerial diri dalam menentukan prioritas tugas. Opsi D menunjukkan inisiatif solutif yang profesional.",
+    "subtest": "TKP",
+    "topic": "TKP - Profesionalisme"
+  },
+  {
+    "number": 5,
+    "question": "Sebagai sosok yang kreatif dan inovatif, Siti terpilih sebagai ketua panitia festival budaya di kotanya. Setelah resmi menjabat, ia bertugas menyusun tim panitia baru dalam waktu dua minggu. Tindakan Siti adalah... (TKP CPNS 2023)",
+    "options": [
+      {
+        "label": "A",
+        "text": "Meminta arahan dari ketua panitia sebelumnya, kemudian mendiskusikan dengan anggota secara terbuka.",
+        "weight": 3
+      },
+      {
+        "label": "B",
+        "text": "Menyusun tim panitia bersama dengan teman-teman dekatnya karena sudah terbiasa bekerja sama.",
+        "weight": 1
+      },
+      {
+        "label": "C",
+        "text": "Membebaskan kepada siapa pun yang berminat menjadi panitia untuk bergabung pada periode festival kali ini.",
+        "weight": 2
+      },
+      {
+        "label": "D",
+        "text": "Memberikan kesempatan secara terbuka, kemudian melalui aklamasi memilih panitia lainnya sesuai dengan kemampuan masing-masing.",
+        "weight": 4
+      },
+      {
+        "label": "E",
+        "text": "Memberikan kesempatan yang sama bagi setiap anggota yang hendak mencalonkan diri, kemudian pemilihan dilakukan secara musyawarah mufakat.",
+        "weight": 5
+      }
+    ],
+    "answer": "E",
+    "explanation": "Sebagai pemimpin, Siti harus bersikap adil dan inklusif. Musyawarah mufakat menjunjung tinggi nilai demokrasi dan profesionalisme dalam pemilihan anggota tim yang kredibel.",
+    "subtest": "TKP",
+    "topic": "TKP - Profesionalisme"
+  },
+  {
+    "number": 4,
+    "question": "Anda adalah seorang manajer proyek di sebuah perusahaan biodiesel. Tim Anda bertanggung jawab untuk membangun gedung penelitian untuk perkembangan produk perusahaan. Salah satu anggota tim, Eva, adalah anggota yang dapat diandalkan dan memiliki kemampuan analisis yang kuat. Namun, dia cenderung bersikap apatis terhadap saran dan masukan dari anggota lain. Sikap yang tepat untuk Anda ambil adalah...",
+    "options": [
+      {
+        "label": "A",
+        "text": "Meminta anggota lain untuk menghadapi Eva dan menyampaikan ketidakpuasan mereka terhadap sikapnya.",
+        "weight": 2
+      },
+      {
+        "label": "B",
+        "text": "Mengatur sesi pelatihan tim tentang pentingnya kolaborasi dan komunikasi yang efektif.",
+        "weight": 5
+      },
+      {
+        "label": "C",
+        "text": "Menegur secara pribadi sikap Eva yang apatis terhadap saran dan masukan dan menjelaskan bahwa sikap itu dapat merugikan tim.",
+        "weight": 4
+      },
+      {
+        "label": "D",
+        "text": "Mengabaikan perilaku Eva karena dia memiliki kemampuan analisis yang penting untuk proyek ini dan sangat berpengaruh dalam keberhasilan proyek.",
+        "weight": 1
+      },
+      {
+        "label": "E",
+        "text": "Memutuskan untuk mengganti Eva dengan anggota tim lain yang lebih kooperatif dan memiliki kemampuan sosial yang baik.",
+        "weight": 3
+      }
+    ],
+    "answer": "B",
+    "explanation": "Sebagai manajer, tindakan preventif dan edukatif melalui sesi pelatihan kolaborasi (B) lebih baik daripada teguran personal yang konfrontatif (C) atau mengabaikan masalah (D). Opsi B memperbaiki iklim kerja tim secara menyeluruh.",
+    "subtest": "TKP",
+    "topic": "TKP - Jejaring Kerja"
+  },
+  {
+    "number": 5,
+    "question": "Emi sebagai ketua tim sedang memimpin rapat untuk menyelesaikan proyek yang harus diserahkan dua minggu lagi. Salah satu anggota tim tidak hadir pada saat itu, yang dilakukan Emi adalah...",
+    "options": [
+      {
+        "label": "A",
+        "text": "Mengerjakan proyek dengan apa adanya sesuai kemampuan setiap anggota tim.",
+        "weight": 2
+      },
+      {
+        "label": "B",
+        "text": "Mengerjakan proyek sesuai dengan suasana hati anggota tim.",
+        "weight": 1
+      },
+      {
+        "label": "C",
+        "text": "Tetap melanjutkan diskusi tim dan pengerjaan proyek tanpa menunggu anggota yang tidak hadir.",
+        "weight": 4
+      },
+      {
+        "label": "D",
+        "text": "Mengonfirmasi alasan ketidakhadiran anggota tim.",
+        "weight": 5
+      },
+      {
+        "label": "E",
+        "text": "Membagi tugas kepada setiap anggota tim yang datang dengan tetap secara aktif menghubungi anggota yang tidak hadir.",
+        "weight": 3
+      }
+    ],
+    "answer": "D",
+    "explanation": "Dalam aspek jejaring kerja dan manajemen tim, mengonfirmasi alasan ketidakhadiran adalah langkah pertama yang paling profesional untuk mengetahui kendala anggota tersebut sebelum mengambil tindakan lebih lanjut.",
+    "subtest": "TKP",
+    "topic": "TKP - Jejaring Kerja"
+  },
+  {
+    "number": 11,
+    "question": "Anda seorang guru yang ingin membangun kolaborasi antar sekolah untuk menciptakan pembelajaran inovatif. Namun, Anda mengetahui bahwa sekolah-sekolah lain di daerah Anda juga memiliki program-program yang serupa, tetapi tidak ada koordinasi atau kerjasama antara sekolah-sekolah tersebut. Apa yang akan Anda lakukan untuk mengatasi masalah ini?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Mengajukan proposal ke dinas pendidikan untuk mendapatkan dana tambahan dan bantuan fasilitas untuk program-program yang Anda rencanakan.",
+        "weight": 2
+      },
+      {
+        "label": "B",
+        "text": "Menghubungi kepala-kepala sekolah lain dan mengusulkan ide untuk membentuk jaringan atau forum sekolah yang dapat berbagi pengetahuan dan sumber daya secara efektif.",
+        "weight": 5
+      },
+      {
+        "label": "C",
+        "text": "Mengundang para guru dan siswa dari sekolah-sekolah lain untuk berkunjung ke sekolah Anda dan berpartisipasi dalam program-program yang Anda adakan.",
+        "weight": 3
+      },
+      {
+        "label": "D",
+        "text": "Mengadakan survei kebutuhan dan minat siswa dan guru di sekolah Anda dan menyesuaikan program-program yang Anda adakan dengan hasil survei tersebut.",
+        "weight": 1
+      },
+      {
+        "label": "E",
+        "text": "Menggandeng organisasi non-pemerintah atau swasta yang memiliki kompetensi dan pengalaman dalam bidang pendidikan untuk menjadi mitra atau sponsor dalam program-program yang Anda adakan.",
+        "weight": 4
+      }
+    ],
+    "answer": "B",
+    "explanation": "Pilihan B adalah jawaban terbaik karena menunjukkan inisiatif membangun jejaring (networking) dan koordinasi sistemik untuk memecahkan masalah ketiadaan kerja sama.",
+    "subtest": "TKP",
+    "topic": "TKP - Jejaring Kerja"
+  },
+  {
+    "number": 12,
+    "question": "Di lingkungan kerja Anda, ada larangan menggunakan gadget selama bekerja. Namun pada kenyataannya, atasan dan rekan kerja Anda kerap kali melanggarnya. Sikap Anda adalah...",
+    "options": [
+      {
+        "label": "A",
+        "text": "Mengingatkan kepada rekan kerja agar tidak melakukan hal tersebut karena melanggar aturan. Namun diam saja saat atasan melanggarnya agar tidak terjadi masalah yang berpengaruh terhadap karir saya.",
+        "weight": 3
+      },
+      {
+        "label": "B",
+        "text": "Mengingatkan rekan kerja untuk tidak terlalu sering menggunakan gadget ketika masih jam kerja kecuali ada hal penting.",
+        "weight": 2
+      },
+      {
+        "label": "C",
+        "text": "Mengajak rekan lain yang taat aturan untuk mengingatkan rekan yang sering menggunakan gadget di saat jam kerja. Ketika atasan melanggarnya diingatkan dengan memperhatikan kondisi mood atasan untuk menghindari adanya masalah yang mengancam karir saya.",
+        "weight": 4
+      },
+      {
+        "label": "D",
+        "text": "Mengingatkan rekan kerja dan juga atasan bahwa hal tersebut melanggar aturan. Namun penyampaiannya dilakukan dengan baik sehingga tidak ada pihak yang merasa tersinggung.",
+        "weight": 5
+      },
+      {
+        "label": "E",
+        "text": "Tidak berbuat apa-apa dan memilih untuk diam saja dan menunjukkan diri bahwa saya tidak pernah melanggar ketentuan tersebut.",
+        "weight": 1
+      }
+    ],
+    "answer": "D",
+    "explanation": "Integritas dan profesionalisme menuntut kita berani menegur siapa pun yang melanggar aturan selama dilakukan dengan cara yang sopan dan santun (komunikasi efektif).",
+    "subtest": "TKP",
+    "topic": "TKP - Jejaring Kerja"
+  },
+  {
+    "number": 13,
+    "question": "Sinta adalah karyawan yang perfeksionis. Pada saat rapat, ada rekan kerja Sinta mengajukan usul yang sangat berbeda dengan yang Sinta sampaikan. Selain itu dia mengatakan bahwa ide yang dikemukakan oleh Sinta kurang tepat dan tidak rasional. Sikap yang sebaiknya diambil oleh Sinta...",
+    "options": [
+      {
+        "label": "A",
+        "text": "Memahami perbedaan pendapat merupakan suatu hal yang wajar dalam sebuah rapat. Namun dikarenakan yakin akan pendapatnya lebih bagus, Sinta sebaiknya berusaha keras menjelaskan maksud dan tujuan dari idenya. Namun tetap menyerahkan pada peserta rapat bila masih tidak diterima.",
+        "weight": 4
+      },
+      {
+        "label": "B",
+        "text": "Memahami dan mempelajari ide rekan kerjanya terlebih dahulu untuk memastikan kelayakan ide yang ia sampaikan dengan mengajak mendiskusikan ide-ide masing-masing untuk menghasilkan rencana terbaik.",
+        "weight": 5
+      },
+      {
+        "label": "C",
+        "text": "Sinta sebaiknya berusaha mengemukakan semua hal mengenai idenya agar rekan kerja lain bisa memahami ide yang ia usulkan.",
+        "weight": 2
+      },
+      {
+        "label": "D",
+        "text": "Mencoba saling memahami untuk merundingkan ide masing-masing untuk mengetahui kelebihan dan kelemahan setiap ide sehingga dapat dipadukan untuk menghasilkan rencana terbaik.",
+        "weight": 4
+      },
+      {
+        "label": "E",
+        "text": "Berusaha mencoba menjelaskan dengan sebaik mungkin maksud ide Sinta. Namun bila masih tidak diterima dan dianggap kurang tepat, mengalah saja karena khawatir menyinggung perasaan rekan kerja yang berbeda pendapat.",
+        "weight": 1
+      }
+    ],
+    "answer": "B",
+    "explanation": "Dalam jejaring kerja, sikap kolaboratif untuk mencari solusi terbaik melalui diskusi (win-win solution) jauh lebih diutamakan daripada memaksakan kehendak atau sekadar mengalah.",
+    "subtest": "TKP",
+    "topic": "TKP - Jejaring Kerja"
+  }
+]

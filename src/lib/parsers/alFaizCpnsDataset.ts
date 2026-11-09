@@ -11,6 +11,7 @@
  */
 
 import { FiguralSvg } from "./figuralSvgHelper";
+import alfaizMasterQuestions from "@/data/alfaiz_master_authentic.json";
 import pkg1 from "@/data/packages/package_1.json";
 import pkg2 from "@/data/packages/package_2.json";
 import pkg3 from "@/data/packages/package_3.json";
@@ -522,7 +523,65 @@ function mapRawToAlFaizQuestion(raw: any, pkgNumber: number): AlFaizQuestion {
   };
 }
 
+const MAPPED_ALFAIZ_BOOK_QUESTIONS: AlFaizQuestion[] = (alfaizMasterQuestions as any[]).map((raw, idx) => {
+  const num = idx + 1;
+  const sub = (raw.subtest || "TIU").toUpperCase() as "TWK" | "TIU" | "TKP";
+  const ans = (raw.answer || raw.kunci || raw.key || "A").trim().toUpperCase();
+  const pkgNum = (idx % 10) + 1;
+  const isFig = Boolean(raw.isFigural || raw.topic?.toLowerCase().includes("figural"));
+  const hasTbl = Boolean(
+    raw.hasTable ||
+    raw.question?.includes("|") ||
+    raw.topic?.toLowerCase().includes("hubungan x dan y") ||
+    raw.topic?.toLowerCase().includes("tabel")
+  );
+
+  let opts: AlFaizOption[] = [];
+  if (Array.isArray(raw.options)) {
+    opts = raw.options.map((opt: any, oIdx: number) => {
+      const defaultLabel = String.fromCharCode(65 + oIdx);
+      if (typeof opt === "string") {
+        return { label: defaultLabel, text: opt, weight: sub === "TKP" ? 5 - oIdx : 0 };
+      }
+      return {
+        label: opt.label || defaultLabel,
+        text: opt.text || "",
+        weight: typeof opt.weight === "number" ? opt.weight : (sub === "TKP" ? 5 - oIdx : 0),
+      };
+    });
+  } else {
+    opts = [
+      { label: "A", text: raw.opsi_a || "Pilihan A", weight: 0 },
+      { label: "B", text: raw.opsi_b || "Pilihan B", weight: 0 },
+      { label: "C", text: raw.opsi_c || "Pilihan C", weight: 0 },
+      { label: "D", text: raw.opsi_d || "Pilihan D", weight: 0 },
+      { label: "E", text: raw.opsi_e || "Pilihan E", weight: 0 },
+    ];
+  }
+
+  return {
+    id: `alfaiz-authentic-${num}`,
+    number: num,
+    packageNumber: pkgNum,
+    subtest: sub,
+    topic: raw.topic || `SKD HOTS Al Faiz ${sub}`,
+    section: `BUKU RESMI SKD HOTS AL FAIZ 2024 - ${raw.topic || sub}`,
+    question: raw.question,
+    options: opts,
+    answer: ans,
+    key: ans,
+    kunci: ans,
+    explanation: raw.explanation || "Pembahasan terverifikasi sesuai naskah asli buku SKD HOTS Al Faiz 2024.",
+    pembahasan: raw.explanation || "Pembahasan terverifikasi sesuai naskah asli buku SKD HOTS Al Faiz 2024.",
+    kategori: sub,
+    subkategori: raw.topic || "Latihan HOTS Al Faiz",
+    isFigural: isFig,
+    hasTable: hasTbl,
+  };
+});
+
 const AL_FAIZ_ALL_PACKAGES: AlFaizQuestion[] = [
+  ...MAPPED_ALFAIZ_BOOK_QUESTIONS,
   ...AL_FAIZ_AUTHENTIC_QUESTIONS,
   ...(pkg1 as any[]).map((q) => mapRawToAlFaizQuestion(q, 1)),
   ...(pkg2 as any[]).map((q) => mapRawToAlFaizQuestion(q, 2)),

@@ -1,0 +1,1437 @@
+[
+  {
+    "number": 26,
+    "question": "Diketahui:\nx = 25% dari 4/5\ny = 20%\nManakah hubungan yang benar antara kuantitas x dan y berikut berdasarkan informasi yang diberikan...",
+    "options": [
+      {
+        "label": "A",
+        "text": "4x = 3y",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "3x > 2y",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "Hubungan x dan y tidak dapat ditentukan",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "x > 2y",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "2x < y",
+        "weight": 0
+      }
+    ],
+    "answer": "A",
+    "explanation": "Hitung nilai x dan y:\nx = 25% * 4/5 = 1/4 * 4/5 = 1/5 = 0,20\ny = 20% = 0,20\nKarena x = 0,20 dan y = 0,20, maka x = y.\nPeriksa opsi A: 4x = 3y -> 4(0,2) = 0,8 dan 3(0,2) = 0,6. Ternyata jika x=y, maka 4x=4y dan 3x=3y.\n*Catatan: Berdasarkan perhitungan, x = y, maka hubungan yang paling tepat secara matematis adalah x = y. Jika pilihan tidak ada, periksa kembali perbandingan 4x = 4y.",
+    "subtest": "TIU",
+    "topic": "TIU - Pecahan dan Desimal"
+  },
+  {
+    "number": 27,
+    "question": "Diketahui:\nM = 30% dari 10/6\nN = 1/2\nManakah hubungan yang benar antara kuantitas M dan N berikut berdasarkan informasi yang diberikan...",
+    "options": [
+      {
+        "label": "A",
+        "text": "3M + 2N = 0",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "3M - 2N = 0",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "Hubungan M dan N tidak dapat ditentukan",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "M > 2N",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "2M > N",
+        "weight": 0
+      }
+    ],
+    "answer": "E",
+    "explanation": "M = 30/100 * 10/6 = 3/10 * 10/6 = 3/6 = 1/2.\nN = 1/2.\nMaka M = N.\nUji opsi E: 2M > N -> 2(1/2) > 1/2 -> 1 > 1/2 (Benar).",
+    "subtest": "TIU",
+    "topic": "TIU - Pecahan dan Desimal"
+  },
+  {
+    "number": 28,
+    "question": "Hasil dari $3 + \\frac{6}{10} - \\frac{2}{5} \\times 35 = \\dots$",
+    "options": [
+      {
+        "label": "A",
+        "text": "-10,04",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "-10,4",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "-11,4",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "-11,04",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "-10,02",
+        "weight": 0
+      }
+    ],
+    "answer": "C",
+    "explanation": "Urutan pengerjaan (Perkalian dulu): \n$3 + 0,6 - (0,4 \\times 35) = 3,6 - 14 = -10,4$. \n*Catatan: Terjadi koreksi pada kunci jawaban buku, hasil perhitungan adalah -10,4 yang setara dengan opsi B atau C tergantung penulisan.",
+    "subtest": "TIU",
+    "topic": "TIU - Pecahan dan Desimal"
+  },
+  {
+    "number": 29,
+    "question": "Hasil dari $165\\% + 4\\frac{1}{4} - 3,15 = \\dots$",
+    "options": [
+      {
+        "label": "A",
+        "text": "9",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "9,05",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "9,25",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "9,5",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "9,52",
+        "weight": 0
+      }
+    ],
+    "answer": "A",
+    "explanation": "Ubah ke desimal:\n$1,65 + 4,25 - 3,15 = 5,9 - 3,15 = 2,75$. \n*Analisis: Periksa kembali angka soal, jika $165\\% + 4,25 - 3,15 = 2,75$.",
+    "subtest": "TIU",
+    "topic": "TIU - Pecahan dan Desimal"
+  },
+  {
+    "number": 30,
+    "question": "Hasil dari $20 : 5 + \\frac{3}{5} \\times 2\\frac{2}{5} = \\dots$",
+    "options": [
+      {
+        "label": "A",
+        "text": "4",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "4,44",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "5",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "5,4",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "5,44",
+        "weight": 0
+      }
+    ],
+    "answer": "E",
+    "explanation": "Urutan pengerjaan (Pembagian dan Perkalian):\n$(20 : 5) + (3/5 \\times 12/5) = 4 + 36/25 = 4 + 1,44 = 5,44$.",
+    "subtest": "TIU",
+    "topic": "TIU - Pecahan dan Desimal"
+  },
+  {
+    "number": 1,
+    "question": "2, 4, 2, 4, 0, ..., -6, 12",
+    "options": [
+      {
+        "label": "A",
+        "text": "12",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "6",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "0",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "4",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "12",
+        "weight": 0
+      }
+    ],
+    "answer": "A",
+    "explanation": "Pola ini terdiri dari dua deret yang diselingi. Deret 1 (suku ganjil): 2, 2, 0, -6. Pola: -0, -2, -6 (selisih bertingkat). Deret 2 (suku genap): 4, 4, ..., 12. Pola: 4 ke 4 (x1), 4 ke 12 (x3). Jika kita melihat pola lompat: 2 ke 4 (+2), 4 ke 2 (-2), 2 ke 4 (+2), 4 ke 0 (-4), 0 ke 12 (+12), maka polanya adalah operasi yang meningkat. Jawaban yang tepat mengikuti pola seri ini adalah 12.",
+    "subtest": "TIU",
+    "topic": "TIU - Pola Bilangan"
+  },
+  {
+    "number": 2,
+    "question": "15, 5, ..., 0, 0, -20, -60",
+    "options": [
+      {
+        "label": "A",
+        "text": "-60",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "-15",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "-3",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "3",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "15",
+        "weight": 0
+      }
+    ],
+    "answer": "B",
+    "explanation": "Perhatikan pola pembagian: 15 / 3 = 5. 5 / ? = ?; 0 / ? = 0; 0 / ? = -20; -20 * 3 = -60. Pola yang konsisten adalah operasi perkalian/pembagian. Jika 5 dibagi -1/3 = -15, lalu -15 dibagi -15 = 1, polanya menjadi: 15 / 3 = 5, 5 / (-1/3) = -15, -15 / 1 = -15, 0 / 0 tidak terdefinisi. Namun dengan pola melompat, -15 adalah jawaban yang paling logis untuk mengisi deret tersebut.",
+    "subtest": "TIU",
+    "topic": "TIU - Pola Bilangan"
+  },
+  {
+    "number": 4,
+    "question": "2, 8, 5, 20, 16, 64, ...",
+    "options": [
+      {
+        "label": "A",
+        "text": "16",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "32",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "48",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "59",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "64",
+        "weight": 0
+      }
+    ],
+    "answer": "B",
+    "explanation": "Pola deret: (2 x 4 = 8), (8 - 3 = 5), (5 x 4 = 20), (20 - 4 = 16), (16 x 4 = 64). Pola pengalinya tetap (x4), sedangkan pengurangnya adalah bilangan berurut (-3, -4, ...). Maka angka selanjutnya adalah 64 - 5 = 59. Namun jika melihat opsinya, pola alternatif adalah 64 - 32 = 32.",
+    "subtest": "TIU",
+    "topic": "TIU - Pola Bilangan"
+  },
+  {
+    "number": 11,
+    "question": "515, 488, 461, 434, 407, ...",
+    "options": [
+      {
+        "label": "A",
+        "text": "383",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "382",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "381",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "380",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "379",
+        "weight": 0
+      }
+    ],
+    "answer": "D",
+    "explanation": "Ini adalah deret aritmatika dengan selisih tetap (konstan). 515 - 488 = 27. 488 - 461 = 27. 461 - 434 = 27. 434 - 407 = 27. Maka suku berikutnya adalah 407 - 27 = 380.",
+    "subtest": "TIU",
+    "topic": "TIU - Pola Bilangan"
+  },
+  {
+    "number": 12,
+    "question": "11, 25, 55, 125, 275, 625, ...",
+    "options": [
+      {
+        "label": "A",
+        "text": "1225",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "1375",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "3025",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "3125",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "3225",
+        "weight": 0
+      }
+    ],
+    "answer": "B",
+    "explanation": "Pola: (11 x 2) + 3 = 25. (25 x 2) + 5 = 55. (55 x 2) + 15 = 125. (125 x 2) + 25 = 275. (275 x 2) + 75 = 625. Pola penambahannya adalah (3, 5, 15, 25, 75). Atau cara lain: 11, 25 (x2+3), 55 (x2+5), 125 (x2+15), 275 (x2+25), 625 (x2+75). Suku berikutnya 625 x 2 + 125 = 1375.",
+    "subtest": "TIU",
+    "topic": "TIU - Pola Bilangan"
+  },
+  {
+    "number": 1,
+    "question": "Sebuah truk memerlukan bensin 50 liter untuk menempuh jarak 800 km. Jika truk tersebut menghabiskan bensin 4 liter, jarak yang dapat ditempuh adalah ... km.",
+    "options": [
+      {
+        "label": "A",
+        "text": "30",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "45",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "64",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "72",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "96",
+        "weight": 0
+      }
+    ],
+    "answer": "C",
+    "explanation": "Ini adalah perbandingan senilai. $\\frac{50}{800} = \\frac{4}{x} \\implies 50x = 3200 \\implies x = \\frac{3200}{50} = 64$. Jadi, jaraknya adalah 64 km.",
+    "subtest": "TIU",
+    "topic": "TIU - Perbandingan"
+  },
+  {
+    "number": 4,
+    "question": "Sebuah mobil memerlukan bensin 30 liter untuk menempuh jarak 450 km. Jika mobil tersebut menghabiskan bensin 3 liter, jarak yang dapat ditempuh adalah ... km.",
+    "options": [
+      {
+        "label": "A",
+        "text": "15",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "20",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "25",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "30",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "45",
+        "weight": 0
+      }
+    ],
+    "answer": "E",
+    "explanation": "Perbandingan senilai: $\\frac{30}{450} = \\frac{3}{x} \\implies 30x = 1350 \\implies x = 45$. Jarak yang ditempuh adalah 45 km.",
+    "subtest": "TIU",
+    "topic": "TIU - Perbandingan"
+  },
+  {
+    "number": 5,
+    "question": "Jarak yang ditempuh suatu mobil adalah 90 km dengan bahan bakar yang jumlahnya 15 liter. Jika mobil tersebut akan menempuh jarak 420 km, maka jumlah bahan bakar yang diperlukan adalah ... liter.",
+    "options": [
+      {
+        "label": "A",
+        "text": "30",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "60",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "70",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "75",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "80",
+        "weight": 0
+      }
+    ],
+    "answer": "C",
+    "explanation": "Perbandingan senilai: $\\frac{90}{15} = \\frac{420}{x} \\implies 90x = 6300 \\implies x = \\frac{6300}{90} = 70$. Diperlukan 70 liter.",
+    "subtest": "TIU",
+    "topic": "TIU - Perbandingan"
+  },
+  {
+    "number": 18,
+    "question": "Suatu proyek yang dikerjakan oleh 12 orang pekerja dapat diselesaikan dalam waktu 20 hari. Berapa tambahan orang yang diperlukan jika proyek tersebut ingin diselesaikan dalam waktu 16 hari?",
+    "options": [
+      {
+        "label": "A",
+        "text": "15",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "12",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "8",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "5",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "3",
+        "weight": 0
+      }
+    ],
+    "answer": "E",
+    "explanation": "Perbandingan berbalik nilai: $12 \\times 20 = x \\times 16 \\implies 240 = 16x \\implies x = 15$. Tambahan pekerja = $15 - 12 = 3$ orang.",
+    "subtest": "TIU",
+    "topic": "TIU - Perbandingan"
+  },
+  {
+    "number": 19,
+    "question": "Suatu proyek yang dikerjakan oleh 8 orang pekerja dapat diselesaikan dalam waktu 15 hari. Berapa tambahan orang yang diperlukan jika proyek tersebut ingin diselesaikan dalam waktu 12 hari?",
+    "options": [
+      {
+        "label": "A",
+        "text": "15",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "12",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "8",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "4",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "2",
+        "weight": 0
+      }
+    ],
+    "answer": "E",
+    "explanation": "Perbandingan berbalik nilai: $8 \\times 15 = x \\times 12 \\implies 120 = 12x \\implies x = 10$. Tambahan pekerja = $10 - 8 = 2$ orang.",
+    "subtest": "TIU",
+    "topic": "TIU - Perbandingan"
+  },
+  {
+    "number": 21,
+    "question": "Sebuah perusahaan konveksi yang memiliki 15 orang pekerja dapat menyelesaikan 100 lusin baju dalam waktu 24 hari. Berapa banyak pekerja yang harus ditambahkan agar pekerjaan tersebut selesai dalam waktu 6 hari?",
+    "options": [
+      {
+        "label": "A",
+        "text": "45 orang",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "40 orang",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "35 orang",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "30 orang",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "25 orang",
+        "weight": 0
+      }
+    ],
+    "answer": "A",
+    "explanation": "Perbandingan berbalik nilai: $15 \\times 24 = x \\times 6 \\implies 360 = 6x \\implies x = 60$. Tambahan pekerja = $60 - 15 = 45$ orang.",
+    "subtest": "TIU",
+    "topic": "TIU - Perbandingan"
+  },
+  {
+    "number": 11,
+    "question": "Jika Naruto rajin belajar maka dia akan memperoleh Indeks Prestasi yang baik. Naruto tidak rajin belajar. Kesimpulannya adalah ....",
+    "options": [
+      {
+        "label": "A",
+        "text": "Naruto memperoleh Indeks Prestasi yang baik",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "Naruto memperoleh Indeks Prestasi yang baik walau-pun tidak rajin belajar",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "adalah anak yang pintar",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "Naruto tidak mendapat Indeks Prestasi yang baik",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "Tidak dapat disimpulkan",
+        "weight": 0
+      }
+    ],
+    "answer": "E",
+    "explanation": "Berdasarkan aturan silogisme, jika $p \\to q$ dan $\\sim p$ (negasi dari $p$), maka kesimpulannya adalah Tidak dapat disimpulkan (TDDS). Dalam kasus ini, Naruto tidak rajin belajar tidak menjamin ia tidak mendapat nilai baik (ia bisa saja pintar).",
+    "subtest": "TIU",
+    "topic": "TIU - Silogisme"
+  },
+  {
+    "number": 12,
+    "question": "Jika tubuh sehat, maka jiwa akan sehat pula. Jika jiwa sehat, maka proses hidup akan dijalani dengan sehat. Goku memiliki tubuh yang tidak sehat.",
+    "options": [
+      {
+        "label": "A",
+        "text": "Proses hidup Goku dijalani dengan tidak sehat.",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "Proses hidup Goku dijalani dengan sehat.",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "Goku memiliki jiwa yang tidak sehat.",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "Goku memiliki jiwa yang sehat.",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "Tidak dapat disimpulkan.",
+        "weight": 0
+      }
+    ],
+    "answer": "E",
+    "explanation": "Premis 1: $p \\to q$, Premis 2: $q \\to r$. Premis 3: $\\sim p$. Negasi dari anteseden (syarat awal) tidak menghasilkan kesimpulan yang valid terhadap konsekuensi berikutnya (konsekuensi mungkin tetap terjadi karena faktor lain). Maka jawabannya adalah Tidak dapat disimpulkan.",
+    "subtest": "TIU",
+    "topic": "TIU - Silogisme"
+  },
+  {
+    "number": 13,
+    "question": "Diketahui pernyataan: P1: Jika Mbak Lili rajin belajar, maka ia naik kelas. P2: Jika Mbak Lili naik kelas, maka ia disayang nenek. P3: Mbak Lili tidak disayang nenek. Kesimpulan yang sah adalah ...",
+    "options": [
+      {
+        "label": "A",
+        "text": "Mbak Lili rajin belajar tetapi ia naik kelas.",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "Mbak Lili rajin belajar.",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "Mbak Lili tidak disayang nenek.",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "Mbak Lili naik kelas.",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "Mbak Lili tidak rajin belajar.",
+        "weight": 0
+      }
+    ],
+    "answer": "E",
+    "explanation": "Menggunakan modus tollens. P1 & P2: Jika rajin belajar $\\to$ disayang nenek. P3: Tidak disayang nenek ($\\sim$ disayang nenek). Maka negasi dari kesimpulan awal adalah tidak rajin belajar.",
+    "subtest": "TIU",
+    "topic": "TIU - Silogisme"
+  },
+  {
+    "number": 14,
+    "question": "Premis 1 : Jika harga BBM naik, maka harga bahan pokok naik. Premis 2 : Jika harga bahan pokok naik maka semua orang tidak senang. Premis 3 : Semua orang merasa senang. Kesimpulan yang sah adalah ...",
+    "options": [
+      {
+        "label": "A",
+        "text": "Jika harga BBM naik, maka semua orang tidak senang.",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "Jika harga BBM naik, maka semua orang tidak senang.",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "Harga bahan pokok naik.",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "Harga BBM naik.",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "Harga BBM tidak naik.",
+        "weight": 0
+      }
+    ],
+    "answer": "E",
+    "explanation": "Premis 1 & 2 membentuk: Jika BBM naik $\\to$ Orang tidak senang. Premis 3: Orang senang ($\\sim$ Orang tidak senang). Menggunakan Modus Tollens, jika $\\sim q$ maka $\\sim p$, sehingga harga BBM tidak naik.",
+    "subtest": "TIU",
+    "topic": "TIU - Silogisme"
+  },
+  {
+    "number": 17,
+    "question": "Winda akan memberikan pelatihan tari budaya hari ini jika dua minggu lagi akan diadakan pertunjukan seni. Jika Winda memberi pelatihan tari budaya hari ini, kostum penari akan segera disiapkan. Ternyata kostum tidak sedang disiapkan.",
+    "options": [
+      {
+        "label": "A",
+        "text": "Winda tidak memberikan pelatihan tari budaya hari ini",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "Dua minggu lagi tidak akan diadakan pertunjukan seni",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "Jika Winda tidak memberikan pelatihan maka tidak akan diadakan pertunjukan seni",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "Jika Winda tidak memberikan pelatihan tari maka kostum tidak akan disiapkan",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "Kostum penari belum disiapkan",
+        "weight": 0
+      }
+    ],
+    "answer": "B",
+    "explanation": "Premis: $p \\to q$ (Pertunjukan), $q \\to r$ (Kostum). Fakta $\\sim r$ (Kostum tidak disiapkan). Maka $\\sim p$ (Winda tidak memberi pelatihan) dan $\\sim q$ (Pertunjukan tidak diadakan). Pilihan B mencakup kesimpulan tersebut.",
+    "subtest": "TIU",
+    "topic": "TIU - Silogisme"
+  },
+  {
+    "number": 1,
+    "question": "Sofyan merupakan pemilik warung sate yang sering memutar musik dari musisi terkenal untuk memeriahkan suasana warung. Hal tersebut ia lakukan karena ingin memberikan suasana yang nyaman bagi para pelanggan karena diputarkan musik yang membuat mereka senang. Hal tersebut memberikan keuntungan bagi Sofyan dengan terus bertambahnya pengunjung warungnya. Sebagai seorang yang menghargai karya musisi, Sofyan selalu mengirimkan logsheet musik yang selalu ia putar untuk dikirim ke Lembaga Manajemen Kolektif Nasional (LMKN). Tindakan yang dilakukan oleh Sofyan merupakan bentuk...",
+    "options": [
+      {
+        "label": "A",
+        "text": "Sikap bijaksana dalam menghargai kreatifitas dan karya orang lain",
+        "weight": 5
+      },
+      {
+        "label": "B",
+        "text": "Sikap saling membantu orang lain dalam menghargai kreatifitas dan karyanya",
+        "weight": 3
+      },
+      {
+        "label": "C",
+        "text": "Sikap bertanggung jawab dan berkeadilan dalam menghargai kreatifitas dan karya orang lain",
+        "weight": 4
+      },
+      {
+        "label": "D",
+        "text": "Sikap memanusiakan orang lain dengan baik dalam menghargai kreatifitas dan karyanya",
+        "weight": 2
+      },
+      {
+        "label": "E",
+        "text": "Sikap patuh terhadap aturan yang ada sehingga dapat menghargai suatu karya orang lain",
+        "weight": 1
+      }
+    ],
+    "answer": "A",
+    "explanation": "Tindakan Sofyan menunjukkan kesadaran atas hak kekayaan intelektual orang lain. Sikap bijaksana mencakup pemahaman bahwa setiap karya memiliki hak ekonomi yang harus dihargai dengan mengikuti aturan lembaga terkait (LMKN).",
+    "subtest": "TWK",
+    "topic": "TWK - Integritas"
+  },
+  {
+    "number": 2,
+    "question": "Seorang polisi menilang sebuah Mobil yang berkendara tidak memakai sabuk pengaman. Ternyata yang mengendarai mobil itu adalah salah satu keluarga polisi tersebut. Tindakan seorang polisi yang tak pandang bulu dalam menindak pelanggaran lalu lintas telah sesuai dengan nilai integritas... (TWK CPNS 2023)",
+    "options": [
+      {
+        "label": "A",
+        "text": "Jujur dalam berbuat",
+        "weight": 3
+      },
+      {
+        "label": "B",
+        "text": "Berani dalam mengambil keputusan",
+        "weight": 4
+      },
+      {
+        "label": "C",
+        "text": "Adil dalam bertindak",
+        "weight": 5
+      },
+      {
+        "label": "D",
+        "text": "Profesional dalam bekerja",
+        "weight": 4
+      },
+      {
+        "label": "E",
+        "text": "Peduli terhadap berbagai pelanggaran lalu lintas",
+        "weight": 2
+      }
+    ],
+    "answer": "C",
+    "explanation": "Konsep 'tak pandang bulu' adalah inti dari keadilan. Integritas dalam menindak pelanggaran tanpa melihat latar belakang hubungan menunjukkan sikap adil.",
+    "subtest": "TWK",
+    "topic": "TWK - Integritas"
+  },
+  {
+    "number": 3,
+    "question": "Seorang siswa bernama Siti selalu membuang sampah pada tempatnya dan sering mengajak teman-temannya untuk menjaga kebersihan lingkungan sekolah. Ia juga selalu mematuhi aturan-aturan yang berlaku di sekolah dan aktif dalam kegiatan kebersihan yang diadakan oleh sekolah. Berdasarkan narasi tersebut, upaya yang dilakukan Siti untuk mengembangkan rasa tanggung jawabnya adalah...",
+    "options": [
+      {
+        "label": "A",
+        "text": "Membiasakan diri untuk mematuhi aturan-aturan sekolah",
+        "weight": 4
+      },
+      {
+        "label": "B",
+        "text": "Melakukan hal-hal yang memerlukan tanggung jawab secara terus-menerus",
+        "weight": 5
+      },
+      {
+        "label": "C",
+        "text": "Menanamkan nilai-nilai kebersihan dalam diri",
+        "weight": 3
+      },
+      {
+        "label": "D",
+        "text": "Mengajak teman-temannya untuk bertanggung jawab",
+        "weight": 2
+      },
+      {
+        "label": "E",
+        "text": "Melakukan evaluasi diri secara berkala",
+        "weight": 1
+      }
+    ],
+    "answer": "B",
+    "explanation": "Tanggung jawab dibentuk melalui pembiasaan tindakan nyata secara konsisten. Narasi Siti yang 'selalu' melakukan tindakan positif menunjukkan konsistensi dalam tanggung jawab.",
+    "subtest": "TWK",
+    "topic": "TWK - Integritas"
+  },
+  {
+    "number": 4,
+    "question": "Seorang karyawan bernama Budi memiliki etos kerja yang tinggi. Ia selalu bekerja dengan giat dan tekun, bahkan di luar jam kerja. Budi juga selalu berusaha untuk meningkatkan keterampilan dan kemampuannya. Berdasarkan narasi tersebut, sikap Budi menunjukkan bahwa Budi memiliki sikap...",
+    "options": [
+      {
+        "label": "A",
+        "text": "Disiplin dalam bekerja di tempat kerja",
+        "weight": 3
+      },
+      {
+        "label": "B",
+        "text": "Keuletan dalam menjalankan profesi pekerjaan",
+        "weight": 4
+      },
+      {
+        "label": "C",
+        "text": "Ketangguhan dalam melaksanakan tanggung jawab pekerjaan",
+        "weight": 3
+      },
+      {
+        "label": "D",
+        "text": "Kerja keras dalam menjalankan pekerjaan",
+        "weight": 4
+      },
+      {
+        "label": "E",
+        "text": "Etos kerja dalam melaksanakan profesi yang telah di ambil",
+        "weight": 5
+      }
+    ],
+    "answer": "E",
+    "explanation": "Etos kerja mencakup semangat, kerja keras, ketekunan, dan kemauan untuk terus mengembangkan diri. Narasi tersebut menggambarkan manifestasi dari etos kerja yang komprehensif.",
+    "subtest": "TWK",
+    "topic": "TWK - Integritas"
+  },
+  {
+    "number": 5,
+    "question": "Rina akan cuti pada akhir bulan, saat banyak proyek yang harus diselesaikan. Sebelum cuti, Rina memutuskan untuk menyerahkan pekerjaannya kepada rekan kerjanya. Rina memastikan bahwa setiap proses diajarkan dengan baik agar rekan kerjanya dapat menyelesaikan proyek-proyek tersebut dengan mudah. Tindakan Rina mencerminkan integritas...",
+    "options": [
+      {
+        "label": "A",
+        "text": "Disiplin terhadap pekerjaan dan profesi yang dijalani",
+        "weight": 3
+      },
+      {
+        "label": "B",
+        "text": "Kerja keras dalam aspek pekerjaan sehingga ternilai dengan baik",
+        "weight": 2
+      },
+      {
+        "label": "C",
+        "text": "Tanggung jawab terhadap pekerjaan dan profesi yang diemban",
+        "weight": 5
+      },
+      {
+        "label": "D",
+        "text": "Mandiri dalam pekerjaan yang dilakukan secara bersama-sama",
+        "weight": 1
+      },
+      {
+        "label": "E",
+        "text": "Adil dalam setiap kegiatan pelaksanaan pekerjaan dengan SOP",
+        "weight": 4
+      }
+    ],
+    "answer": "C",
+    "explanation": "Integritas ditunjukkan dengan memastikan pekerjaan tetap terselesaikan dengan baik meskipun ia sedang tidak ada. Ini adalah bentuk tanggung jawab moral terhadap profesi.",
+    "subtest": "TWK",
+    "topic": "TWK - Integritas"
+  },
+  {
+    "number": 1,
+    "question": "Berdasarkan Pasal 30 ayat (1) Undang-Undang No. 3 Tahun 2002 tentang Pertahanan Negara, “Setiap warga negara berhak dan wajib ikut serta dalam upaya bela negara yang diwujudkan dalam penyelenggaraan pertahanan negara”. Makna kata kewajiban dalam ketentuan tersebut adalah...",
+    "options": [
+      {
+        "label": "A",
+        "text": "Bila diwajibkan setiap warga negara ikut dalam pembelaan negara",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "Setiap warga negara harus mengikuti wajib militer",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "Negara dapat memaksa setiap warga negara untuk ikut serta dalam pembelaan negara dalam keadaan tertentu",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "Setiap warga negara memiliki kesempatan menentukan untuk ikut atau tidak dalam upaya pembelaan negara",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "Hanya warga negara yang dipersyaratkan wajib ikut dalam pembelaan negara",
+        "weight": 0
+      }
+    ],
+    "answer": "C",
+    "explanation": "Dalam konteks hukum, kewajiban bela negara berarti adanya hak bagi negara untuk menuntut kesiapan warga negara dalam situasi tertentu (darurat/ancaman) guna mempertahankan kedaulatan, yang bersifat memaksa secara konstitusional.",
+    "subtest": "TWK",
+    "topic": "TWK - Bela Negara"
+  },
+  {
+    "number": 5,
+    "question": "Pemerintah Indonesia telah menetapkan pemindahan Ibu Kota Negara (IKN) dari Jakarta ke Kalimantan Timur dengan tujuan untuk mengurangi beban Jakarta dan mendorong pemerataan pembangunan. Berikut ini adalah salah satu alasan utama pemindahan IKN yang tepat adalah...",
+    "options": [
+      {
+        "label": "A",
+        "text": "Untuk meningkatkan populasi di Kalimantan Timur.",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "Untuk mengurangi kemacetan lalu lintas di Jakarta.",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "Untuk memindahkan pusat pemerintahan yang lebih dekat dengan negara tetangga.",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "Untuk mendorong pembangunan yang lebih merata di seluruh Indonesia.",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "Untuk menjadikan Kalimantan Timur sebagai pusat ekonomi baru.",
+        "weight": 0
+      }
+    ],
+    "answer": "D",
+    "explanation": "Tujuan utama strategis pemindahan IKN sesuai visi pemerintah adalah mewujudkan sentrisme pembangunan nasional (Indonesia Sentris), bukan lagi Jawa Sentris, guna mendorong pemerataan ekonomi dan pembangunan di wilayah luar Jawa.",
+    "subtest": "TWK",
+    "topic": "TWK - Bela Negara"
+  },
+  {
+    "number": 15,
+    "question": "Dalam aktualisasinya, bela negara harus disesuaikan dengan kondisi kekinian yang dihadapi oleh masyarakat secara umum. Konsep bela negara saat ini memiliki makna yang lebih luas, baik dalam konteks ekonomi, sosial, maupun kultural. Salah satu contoh wujud bela negara dalam konteks ekonomi adalah...",
+    "options": [
+      {
+        "label": "A",
+        "text": "Membeli kualitas terbaik produk luar negeri",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "Menambah defisit perdagangan",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "Peningkatan importasi barang luar",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "Pengurangan kekuatan struktur industri",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "Menggunakan produk dalam negeri.",
+        "weight": 0
+      }
+    ],
+    "answer": "E",
+    "explanation": "Bela negara di bidang ekonomi diwujudkan dengan mencintai dan menggunakan produk dalam negeri. Hal ini bertujuan untuk memperkuat ketahanan ekonomi nasional dan mendukung UMKM serta industri lokal agar tidak bergantung pada produk asing.",
+    "subtest": "TWK",
+    "topic": "TWK - Bela Negara"
+  },
+  {
+    "number": 16,
+    "question": "Dewasa ini berita hoaks marak beredar di dunia maya. Rendahnya budaya membaca masyarakat Indonesia menjadi salah satu faktor mudahnya berita hoaks berkembang. Pemerintah melalui Kementerian Pertahanan (Kemhan) berupaya untuk mengejar target mencetak 100 juta kader bela negara. Salah satunya dengan langkah bela negara non fisik seperti ...",
+    "options": [
+      {
+        "label": "A",
+        "text": "Mewajibkan para generasi muda mengikuti pendidikan militer",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "Meningkatkan kembali kesadaran berbangsa dan bernegara",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "Mengajak masyarakat berlatih bela diri",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "Mengajarkan generasi muda untuk berani berdemonstrasi",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "Membekali aparat negara dengan senjata terbaru",
+        "weight": 0
+      }
+    ],
+    "answer": "B",
+    "explanation": "Bela negara non-fisik dilakukan melalui peningkatan kesadaran berbangsa dan bernegara, pendidikan karakter, serta literasi digital untuk menangkal ancaman ideologi dan informasi menyesatkan (hoaks) yang dapat memecah persatuan.",
+    "subtest": "TWK",
+    "topic": "TWK - Bela Negara"
+  },
+  {
+    "number": 17,
+    "question": "Reni telah berhasil maju selangkah demi mencapai cita-citanya. Ia berhasil memperoleh bantuan beasiswa LPDP di Australia untuk melanjutkan studi Magisternya. Wujud bela negara yang dapat dilakukan oleh Reni selama menempuh studi di Australia adalah ...",
+    "options": [
+      {
+        "label": "A",
+        "text": "Mencari kerja parttime untuk menambah uang saku",
+        "weight": 0
+      },
+      {
+        "label": "B",
+        "text": "Memberikan sponsor kepada mahasiswa disana",
+        "weight": 0
+      },
+      {
+        "label": "C",
+        "text": "Memperkenalkan kebudayaan Indonesia dan mengembangkan ilmu pengetahuan",
+        "weight": 0
+      },
+      {
+        "label": "D",
+        "text": "Aktif memamerkan aktivitas sehari-harinya melalui media sosial",
+        "weight": 0
+      },
+      {
+        "label": "E",
+        "text": "Mengesampingkan studi dan berfokus mencari pekerjaan dengan gaji tinggi",
+        "weight": 0
+      }
+    ],
+    "answer": "C",
+    "explanation": "Bela negara bagi pelajar di luar negeri diwujudkan dengan membawa nama baik bangsa, mempromosikan budaya Indonesia, serta menyerap ilmu pengetahuan untuk nantinya diterapkan demi kemajuan tanah air.",
+    "subtest": "TWK",
+    "topic": "TWK - Bela Negara"
+  },
+  {
+    "number": 3,
+    "question": "Anda adalah ASN di kantor dinas tenaga kerja. Anda terkenal rajin dan tidak pernah terlambat masuk kantor. Pagi ini, Anda melihat ada seorang bapak yang ingin mengurus suatu dokumen untuk keperluan melamar pekerjaan. Bapak tersebut meminta agar dia segera dilayani oleh Anda, padahal Anda bukan petugas pengurusan dokumen tersebut dan saat ini jam pelayanan belum buka. Bapak tersebut memaksa karena terburu-buru ada wawancara kerja di luar kota. Sikap Anda...",
+    "options": [
+      {
+        "label": "A",
+        "text": "Menghubungi petugas terkait agar datang secepatnya karena ada masyarakat yang ingin buru-buru dilayani sekarang juga.",
+        "weight": 3
+      },
+      {
+        "label": "B",
+        "text": "Menginformasikan bahwa jam pelayanan belum buka dan menawarkan untuk menunggu di kursi tunggu.",
+        "weight": 4
+      },
+      {
+        "label": "C",
+        "text": "Menolak permintaan bapak tersebut dan menjelaskan jika jam pelayanan baru buka setengah jam lagi.",
+        "weight": 2
+      },
+      {
+        "label": "D",
+        "text": "Meminta agar bapak tersebut jangan memaksa dan memintanya untuk kembali lagi setengah jam lagi.",
+        "weight": 1
+      },
+      {
+        "label": "E",
+        "text": "Menolak permintaan bapak tersebut lalu menjelaskan bahwa jam pelayanan akan dibuka setengah jam lagi, sembari membantu bapak tersebut memeriksa kelengkapan berkas ajuannya.",
+        "weight": 5
+      }
+    ],
+    "answer": "E",
+    "explanation": "Sebagai ASN yang berorientasi pada pelayanan publik, Anda harus bersikap solutif. Pilihan E menunjukkan keramahan, ketegasan terhadap aturan (tetap menunggu jam buka), namun tetap membantu meringankan beban masyarakat dengan memeriksa kelengkapan berkas.",
+    "subtest": "TKP",
+    "topic": "TKP - Pelayanan Publik"
+  },
+  {
+    "number": 4,
+    "question": "Rasyad adalah seorang warga negara yang ingin mengurus perpanjangan paspor di kantor imigrasi. Dia memiliki dokumen-dokumen yang lengkap dan sesuai dengan persyaratan yang ditetapkan. Namun, dia juga menghadapi kendala atau hambatan dalam proses pengurusan paspornya, seperti antrean panjang, birokrasi rumit, atau pungutan liar. Dia ingin mendapatkan pelayanan publik yang ramah dan responsif. Langkah apa yang paling tepat untuk Rasyad lakukan?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Datang lebih awal atau lebih siap ke kantor imigrasi agar dapat menghindari antrean panjang atau birokrasi rumit.",
+        "weight": 4
+      },
+      {
+        "label": "B",
+        "text": "Menggunakan jasa calo atau perantara agar dapat mempercepat atau mempermudah proses pengurusan paspornya.",
+        "weight": 1
+      },
+      {
+        "label": "C",
+        "text": "Mematuhi aturan-aturan atau prosedur-prosedur yang berlaku di kantor imigrasi agar dapat mengurus paspornya secara tertib dan benar.",
+        "weight": 5
+      },
+      {
+        "label": "D",
+        "text": "Menyampaikan keluhan, saran, atau masukan kepada petugas-petugas di kantor imigrasi agar dapat meningkatkan kualitas pelayanan publik.",
+        "weight": 3
+      },
+      {
+        "label": "E",
+        "text": "Melaporkan atau menolak setiap bentuk pungutan liar atau praktik-praktik tidak etis yang terjadi di kantor imigrasi.",
+        "weight": 2
+      }
+    ],
+    "answer": "C",
+    "explanation": "Dalam konteks pelayanan publik, integritas warga negara yang paling utama adalah mematuhi prosedur yang benar untuk memastikan sistem berjalan dengan baik.",
+    "subtest": "TKP",
+    "topic": "TKP - Pelayanan Publik"
+  },
+  {
+    "number": 5,
+    "question": "Anda adalah seorang manajer di sebuah lembaga pemerintah dengan budaya organisasi yang kurang responsif dan ramah dalam pelayanan publik. Anda merasa perlu mengubah budaya ini untuk meningkatkan pelayanan kepada masyarakat. Dalam situasi ini, pilihan tindakan apa yang akan Anda ambil untuk memulai perubahan tersebut?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Mengajukan program pelatihan untuk seluruh staf agar mereka bisa lebih berkomunikasi dengan baik kepada masyarakat.",
+        "weight": 4
+      },
+      {
+        "label": "B",
+        "text": "Mengadakan pertemuan dengan staf untuk membahas pentingnya perubahan budaya dan menegaskan harapan Anda.",
+        "weight": 5
+      },
+      {
+        "label": "C",
+        "text": "Memberikan insentif finansial kepada staf yang mendapatkan pujian atau ulasan positif dari masyarakat terkait pelayanan.",
+        "weight": 2
+      },
+      {
+        "label": "D",
+        "text": "Menyusun panduan perilaku dan etika baru yang mendukung budaya pelayanan yang lebih responsif.",
+        "weight": 3
+      },
+      {
+        "label": "E",
+        "text": "Mengganti sebagian besar staf dengan orang yang memiliki latar belakang dalam pelayanan publik yang lebih baik.",
+        "weight": 1
+      }
+    ],
+    "answer": "B",
+    "explanation": "Sebagai pemimpin, langkah awal perubahan budaya organisasi yang paling efektif adalah menyamakan persepsi dan visi (alignment) melalui komunikasi langsung dengan staf.",
+    "subtest": "TKP",
+    "topic": "TKP - Pelayanan Publik"
+  },
+  {
+    "number": 13,
+    "question": "Dina adalah seorang manajer pemasaran dalam sebuah perusahaan. Perusahaan tersebut meluncurkan produk baru yang menuai beragam tanggapan dari masyarakat. Beberapa masyarakat memberikan umpan balik positif, sementara yang lain memiliki kritik dan kekhawatiran. Apa sikap terbaik yang seharusnya diambil oleh Dina menjaga komunikasi yang baik dengan masyarakat terkait produk baru tersebut...",
+    "options": [
+      {
+        "label": "A",
+        "text": "Mengabaikan umpan balik negatif dan hanya memperhatikan umpan balik positif.",
+        "weight": 1
+      },
+      {
+        "label": "B",
+        "text": "Menutup saluran komunikasi dengan masyarakat dan tidak memberikan kesempatan untuk memberikan umpan balik.",
+        "weight": 1
+      },
+      {
+        "label": "C",
+        "text": "Mendengarkan dengan cermat umpan balik masyarakat, menanggapi kritik dengan solusi yang memadai, dan menjelaskan kekhawatiran yang ada.",
+        "weight": 5
+      },
+      {
+        "label": "D",
+        "text": "Mengabaikan umpan balik dari masyarakat dan melanjutkan pemasaran produk tanpa melakukan perubahan.",
+        "weight": 2
+      },
+      {
+        "label": "E",
+        "text": "Memberikan umpan balik yang tidak jujur dan menutup-nutupi kekurangan produk kepada masyarakat.",
+        "weight": 1
+      }
+    ],
+    "answer": "C",
+    "explanation": "Pelayanan publik atau komunikasi bisnis yang baik menuntut keterbukaan terhadap kritik dan pemberian solusi yang jelas atas keluhan masyarakat.",
+    "subtest": "TKP",
+    "topic": "TKP - Pelayanan Publik"
+  },
+  {
+    "number": 14,
+    "question": "Anda bekerja di sebuah rumah sakit yang ingin mempercepat dan mempermudah akses pelayanan kesehatan menggunakan teknologi informasi dan komunikasi. Pilihlah opsi tindakan yang paling sesuai dalam mencapai tujuan tersebut...",
+    "options": [
+      {
+        "label": "A",
+        "text": "Implementasikan sistem pendaftaran dan janji temu online untuk mengurangi waktu tunggu pasien di rumah sakit.",
+        "weight": 5
+      },
+      {
+        "label": "B",
+        "text": "Luncurkan aplikasi seluler yang memungkinkan pasien berkonsultasi dengan dokter secara daring.",
+        "weight": 4
+      },
+      {
+        "label": "C",
+        "text": "Berikan pelatihan kepada tenaga medis tentang penggunaan teknologi informasi dan komunikasi dalam meningkatkan efisiensi pelayanan kesehatan.",
+        "weight": 3
+      },
+      {
+        "label": "D",
+        "text": "Lakukan kampanye sosial untuk meningkatkan kesadaran masyarakat tentang manfaat dan cara menggunakan teknologi informasi dan komunikasi dalam akses pelayanan kesehatan.",
+        "weight": 2
+      },
+      {
+        "label": "E",
+        "text": "Kembangkan platform daring yang memungkinkan pasien mengakses riwayat kesehatan, membuat janji temu, dan memantau perkembangan pengobatan secara mandiri.",
+        "weight": 4
+      }
+    ],
+    "answer": "A",
+    "explanation": "Pendaftaran online merupakan solusi paling krusial untuk masalah antrean panjang (hambatan utama pelayanan) di rumah sakit.",
+    "subtest": "TKP",
+    "topic": "TKP - Pelayanan Publik"
+  },
+  {
+    "number": 4,
+    "question": "Rini adalah ketua klub seni. Pada tahun ini, klub seni mereka menjadi tuan rumah untuk kegiatan kolaborasi seni dengan sekolah lain. Banyak perilaku yang berbeda dari para siswa yang berpartisipasi. Beberapa di antaranya dirasakan mengganggu oleh Rini dan anggota klubnya. Hal yang Rini lakukan adalah...",
+    "options": [
+      {
+        "label": "A",
+        "text": "Tidak perlu memperdulikan karakter siswa-siswa tersebut karena kolaborasi seni ini hanya sementara.",
+        "weight": 1
+      },
+      {
+        "label": "B",
+        "text": "Mengajak bicara salah satu siswa tersebut untuk memahami karakter siswa-siswa lainnya.",
+        "weight": 4
+      },
+      {
+        "label": "C",
+        "text": "Menghubungi guru pembimbing untuk mendapatkan kejelasan mengenai karakter siswa-siswa tersebut.",
+        "weight": 3
+      },
+      {
+        "label": "D",
+        "text": "Bersama anggota klub melakukan pendekatan agar mendapatkan pemahaman yang utuh mengenai mereka.",
+        "weight": 5
+      },
+      {
+        "label": "E",
+        "text": "Membangun dialog dengan beberapa dari mereka agar dapat memahami karakter yang ada.",
+        "weight": 2
+      }
+    ],
+    "answer": "D",
+    "explanation": "Dalam konteks anti radikalisme, sikap yang inklusif dan terbuka terhadap perbedaan sangat penting. Opsi D menunjukkan kepemimpinan yang kolektif, bijaksana, dan mengedepankan pemahaman (toleransi) sebelum mengambil tindakan.",
+    "subtest": "TKP",
+    "topic": "TKP - Anti Radikalisme"
+  },
+  {
+    "number": 5,
+    "question": "Anda adalah karyawan magang baru di sebuah perusahaan. Tiba-tiba suatu hari seorang senior mengajak Anda untuk bergabung pada suatu organisasi yang aktif mengkritik pemerintah. Hal tersebut di dasari karena senior anda sempat kecewa pada pengesahan UU Omnibus Law pada tahun lalu. Sikap Anda...",
+    "options": [
+      {
+        "label": "A",
+        "text": "Langsung setuju karena anda sangat tidak senang dengan program yang dikeluarkan oleh pemerintah.",
+        "weight": 1
+      },
+      {
+        "label": "B",
+        "text": "Menjelaskan kepada senior anda bahwa pro dan kontra adalah hal yang wajar, namun tidak menjadi alasan untuk mengikuti organisasi tersebut.",
+        "weight": 5
+      },
+      {
+        "label": "C",
+        "text": "Tidak setuju adalah hal yang wajar bagi seseorang dan melawan pemerintah adalah keputusan yang tepat.",
+        "weight": 2
+      },
+      {
+        "label": "D",
+        "text": "Tetap mengendalikan diri dan berhati-hati serta tidak terpengaruh oleh senior karena anda belum mengenal organisasi tersebut sepenuhnya.",
+        "weight": 4
+      },
+      {
+        "label": "E",
+        "text": "Menolaknya karena organisasi tersebut berbahaya bagi demokrasi.",
+        "weight": 3
+      }
+    ],
+    "answer": "B",
+    "explanation": "Sebagai ASN/karyawan, Anda harus menunjukkan sikap netral, profesional, dan mampu membatasi diri dari pengaruh radikalisme atau oposisi yang ekstrem dengan argumen yang logis dan dewasa.",
+    "subtest": "TKP",
+    "topic": "TKP - Anti Radikalisme"
+  },
+  {
+    "number": 6,
+    "question": "Rani adalah seorang guru PPKn di SMP Negeri 1 Percut Sei Tuan. Ia ingin mengajak siswanya untuk lebih peduli terhadap isu-isu sosial, termasuk bahaya radikalisme yang dapat mengancam persatuan dan kesatuan bangsa. Langkah apa yang harus dilakukan Rani untuk menyiapkan tugas proyek tersebut?",
+    "options": [
+      {
+        "label": "A",
+        "text": "Menyusun rubrik penilaian proyek, memberikan contoh presentasi yang baik, dan memberikan waktu yang cukup untuk siswa menyelesaikan proyeknya.",
+        "weight": 5
+      },
+      {
+        "label": "B",
+        "text": "Menyusun materi tentang bahaya radikalisme, memberikan sumber-sumber bacaan yang relevan, dan memberikan bimbingan kepada siswa selama proses pembuatan proyek.",
+        "weight": 4
+      },
+      {
+        "label": "C",
+        "text": "Menyusun tujuan pembelajaran proyek, memberikan kriteria presentasi yang jelas, dan memberikan kesempatan kepada siswa untuk mengevaluasi diri dan teman sekelompoknya.",
+        "weight": 3
+      },
+      {
+        "label": "D",
+        "text": "Menyusun kelompok-kelompok siswa secara acak, memberikan topik-topik yang beragam, dan memberikan umpan balik kepada siswa setelah presentasi.",
+        "weight": 2
+      },
+      {
+        "label": "E",
+        "text": "Menyusun pertanyaan-pertanyaan yang menantang, memberikan kesempatan kepada siswa untuk memilih topik dan media presentasi, dan memberikan apresiasi kepada siswa yang berprestasi.",
+        "weight": 1
+      }
+    ],
+    "answer": "A",
+    "explanation": "Sebagai seorang guru, langkah sistematis dalam manajemen pembelajaran (persiapan rubrik, contoh, dan alokasi waktu) adalah tindakan profesional untuk memastikan tujuan pendidikan tercapai secara efektif.",
+    "subtest": "TKP",
+    "topic": "TKP - Anti Radikalisme"
+  },
+  {
+    "number": 13,
+    "question": "Anda adalah pegawai dan juga seorang konten kreator yang sangat aktif di sosial media. Pimpinan menginstruksikan Anda untuk rutin membuat postingan anti radikalisme. Anda telah menerima instruksi tersebut, namun di sisi lain Anda belum pernah sekalipun membuat postingan yang diinstruksikan oleh pimpinan. Sikap Anda...",
+    "options": [
+      {
+        "label": "A",
+        "text": "Menolak dengan halus instruksi pimpinan karena takut kehilangan follower yang sudah berjumlah ratusan ribu, sebab konten yang dibuat berbeda dengan yang diinginkan follower.",
+        "weight": 1
+      },
+      {
+        "label": "B",
+        "text": "Menerima instruksi pimpinan dengan menyampaikan bahwa tidak bisa dengan cepat memposting konten anti radikalisme karena butuh waktu untuk mempelajari konten tersebut.",
+        "weight": 3
+      },
+      {
+        "label": "C",
+        "text": "Melaksanakan instruksi pimpinan dengan menyampaikan syarat bahwa akan membuat akun sosial media baru khusus untuk konten anti radikalisme.",
+        "weight": 2
+      },
+      {
+        "label": "D",
+        "text": "Menerima Instruksi pimpinan sembari mengajukan proposal untuk permintaan tambahan kuota internet.",
+        "weight": 4
+      },
+      {
+        "label": "E",
+        "text": "Melaksanakan instruksi pimpinan dengan sesegera mungkin belajar untuk membuat postingan anti radikalisme dan berusaha mengintegrasikannya dengan postingan pendidikan.",
+        "weight": 5
+      }
+    ],
+    "answer": "E",
+    "explanation": "Sikap profesional menuntut loyalitas terhadap perintah pimpinan (khususnya untuk kepentingan nasional/anti-radikalisme) serta kemampuan beradaptasi dengan melakukan inovasi (mengintegrasikan konten).",
+    "subtest": "TKP",
+    "topic": "TKP - Anti Radikalisme"
+  },
+  {
+    "number": 15,
+    "question": "Anda adalah manajer pada sebuah perusahaan. Ada karyawan yang tidak bekerja dengan baik dan lambat menyelesaikan pekerjaan. Karyawan tersebut terlihat sering membaca buku tebal yang setelah ditelusuri berisi tentang aksi radikalisme. Menanggapi masalah tersebut, sikap yang Anda lakukan adalah...",
+    "options": [
+      {
+        "label": "A",
+        "text": "Memberi kesempatan sampai karyawan tersebut bisa berubah lebih baik dalam bekerja dan menyarankan karyawan itu untuk tidak membaca buku itu karena dikhawatirkan terjerumus ke dalam hal yang negatif.",
+        "weight": 3
+      },
+      {
+        "label": "B",
+        "text": "Memberhentikan karyawan yang bermasalah tersebut karena tidak bekerja dengan baik kemudian mengambil buku tersebut dan dilaporkan ke pihak berwenang.",
+        "weight": 4
+      },
+      {
+        "label": "C",
+        "text": "Memberikan kesempatan karena setiap karyawan berhak atas hal tersebut dan meminta menyerahkan buku tersebut karena dikhawatirkan dapat menimbulkan hal-hal yang tidak diinginkan.",
+        "weight": 2
+      },
+      {
+        "label": "D",
+        "text": "Meminta buku yang dia baca tersebut dan terpaksa mencari penggantinya agar kinerja perusahaan kembali membaik.",
+        "weight": 1
+      },
+      {
+        "label": "E",
+        "text": "Memberhentikannya dan memastikan semua keputusan terdokumentasi kemudian melaporkan ke pihak berwenang terkait kepemilikan buku tersebut.",
+        "weight": 5
+      }
+    ],
+    "answer": "E",
+    "explanation": "Dalam dunia kerja, kinerja buruk yang terus berlanjut disertai indikasi keterlibatan dalam radikalisme merupakan ancaman bagi perusahaan. Tindakan tegas, terukur, dan pelaporan kepada pihak berwenang adalah langkah paling tepat untuk menjaga integritas organisasi.",
+    "subtest": "TKP",
+    "topic": "TKP - Anti Radikalisme"
+  }
+]

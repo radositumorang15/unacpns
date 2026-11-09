@@ -13,6 +13,7 @@ import customQuestions from "@/data/custom_questions.json";
 import { TIU_TO_CPNS_QUESTIONS } from "@/lib/parsers/tiuToCpnsDataset";
 import { PASTI_BISA_LOLOS_QUESTIONS } from "@/lib/parsers/pastiBisaLolosDataset";
 import { PANDUAN_CPNS_QUESTIONS } from "@/lib/parsers/panduanCpnsDataset";
+import { getAlFaizCpnsQuestions } from "@/lib/parsers/alFaizCpnsDataset";
 
 export const PACKAGE_MAP: Record<string, any[]> = {
   "11111111-1111-1111-1111-111111111111": pkg1,
@@ -29,11 +30,20 @@ export const PACKAGE_MAP: Record<string, any[]> = {
   "custom-package-tiu": TIU_TO_CPNS_QUESTIONS,
   "custom-package-pasti-bisa": PASTI_BISA_LOLOS_QUESTIONS,
   "custom-package-panduan-cpns": PANDUAN_CPNS_QUESTIONS,
-  "custom-package-pdf": customQuestions.length > 0 ? customQuestions : TIU_TO_CPNS_QUESTIONS,
+  "custom-package-alfaiz": getAlFaizCpnsQuestions("SEMUA"),
+  "custom-package-pdf": customQuestions.length > 0 ? customQuestions : getAlFaizCpnsQuestions("SEMUA"),
 };
 
 export function getRawPackageQuestions(packageIdOrSession?: string): any[] {
   if (packageIdOrSession) {
+    if (
+      packageIdOrSession.includes("custom-package-alfaiz") ||
+      packageIdOrSession.includes("alfaiz") ||
+      packageIdOrSession.includes("al-faiz") ||
+      packageIdOrSession.includes("993")
+    ) {
+      return getAlFaizCpnsQuestions("SEMUA");
+    }
     if (packageIdOrSession.includes("custom-package-tiu") || packageIdOrSession.includes("tiu-tocpns")) {
       return TIU_TO_CPNS_QUESTIONS;
     }
@@ -44,7 +54,7 @@ export function getRawPackageQuestions(packageIdOrSession?: string): any[] {
       return PANDUAN_CPNS_QUESTIONS.slice(0, 110);
     }
     if (packageIdOrSession.includes("custom")) {
-      return (customQuestions && customQuestions.length > 0) ? customQuestions : TIU_TO_CPNS_QUESTIONS;
+      return (customQuestions && customQuestions.length > 0) ? customQuestions : getAlFaizCpnsQuestions("SEMUA");
     }
     for (const [id, list] of Object.entries(PACKAGE_MAP)) {
       if (packageIdOrSession.includes(id)) {
