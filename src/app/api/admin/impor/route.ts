@@ -41,6 +41,12 @@ import {
   getWangsitCpnsQuestions,
   WANGSIT_CPNS_STATS,
 } from "@/lib/parsers/wangsitCpnsDataset";
+import {
+  isAlFaizCpnsBook,
+  getAlFaizCpnsMateri,
+  getAlFaizCpnsQuestions,
+  AL_FAIZ_CPNS_STATS,
+} from "@/lib/parsers/alFaizCpnsDataset";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -720,6 +726,50 @@ export async function POST(req: Request) {
         { error: "Mohon sertakan berkas PDF, gambar halaman, atau teks naskah untuk diimpor." },
         { status: 400 }
       );
+    }
+
+    // Prioritas 0.000: Deteksi Otomatis Buku 8: [ 993 ] SKD HOTS AL FAIZ CPNS & KEDINASAN 2024 (Tim Privat Al Faiz - 434 Hal)
+    if (isAlFaizCpnsBook(fileName, textContent)) {
+      const materi = getAlFaizCpnsMateri(requestedSubtest);
+      const filter =
+        requestedSubtest && requestedSubtest !== "ALL" && requestedSubtest !== "SEMUA"
+          ? requestedSubtest
+          : "SEMUA";
+      const questions = getAlFaizCpnsQuestions(filter);
+
+      if (documentType === "materi") {
+        return NextResponse.json(materi);
+      }
+      if (documentType === "soal") {
+        return NextResponse.json({
+          type: "SOAL",
+          documentTitle: fileName || "[ 993 ] - SKD HOTS AL FAIZ CPNS & Kedinasan 2024 TWK TIU TKP (SCANBOOK).pdf",
+          subtest: filter === "SEMUA" ? "SEMUA (10 Paket CAT, Hubungan X & Y, Figural 9 Kotak SVG)" : filter,
+          isAutoDetectedBook: true,
+          bookTitle: "Buku [ 993 ] SKD HOTS AL FAIZ CPNS & Kedinasan 2024 (Tim Privat Al Faiz - 434 Halaman)",
+          stats: AL_FAIZ_CPNS_STATS,
+          totalExtracted: questions.length,
+          questions,
+        });
+      }
+      // Mode DUAL (Default): Ekstrak Materi & Soal Sekaligus
+      return NextResponse.json({
+        type: "DUAL",
+        documentTitle: fileName || "[ 993 ] - SKD HOTS AL FAIZ CPNS & Kedinasan 2024 TWK TIU TKP (SCANBOOK).pdf",
+        subtest: "SEMUA (25 Tema Modul Materi & 10 Paket CAT Al Faiz)",
+        isAutoDetectedBook: true,
+        bookTitle: "Buku [ 993 ] SKD HOTS AL FAIZ CPNS & Kedinasan 2024 (Tim Privat Al Faiz - 434 Halaman)",
+        stats: AL_FAIZ_CPNS_STATS,
+        materi,
+        soal: {
+          type: "SOAL",
+          documentTitle: fileName || "[ 993 ] - SKD HOTS AL FAIZ CPNS & Kedinasan 2024 TWK TIU TKP (SCANBOOK).pdf",
+          subtest: filter === "SEMUA" ? "SEMUA (10 Paket CAT, Hubungan X & Y, Figural 9 Kotak SVG)" : filter,
+          totalExtracted: questions.length,
+          questions,
+        },
+        questions,
+      });
     }
 
     // Prioritas 0.00: Deteksi Otomatis Buku 7: 4422. WANGSIT CPNS & PPPK 2024-2025 (Tim Pusat Karier Salemba / Grasindo - 511 Hal)

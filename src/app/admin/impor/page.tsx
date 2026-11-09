@@ -67,6 +67,12 @@ import {
   getWangsitCpnsMateri,
   WANGSIT_CPNS_STATS,
 } from "@/lib/parsers/wangsitCpnsDataset";
+import {
+  isAlFaizCpnsBook,
+  getAlFaizCpnsQuestions,
+  getAlFaizCpnsMateri,
+  AL_FAIZ_CPNS_STATS,
+} from "@/lib/parsers/alFaizCpnsDataset";
 import confetti from "canvas-confetti";
 import { QuestionContentRenderer } from "@/components/ui/QuestionContentRenderer";
 import { set as idbSet, get as idbGet } from "idb-keyval";
@@ -273,8 +279,11 @@ export default function AdminImporPage() {
     setHasPublishedMateri(false);
     setErrorMsg(null);
 
-    // Auto-detect apakah Buku Master CPNS (Buku 1 s.d. Buku 7)
-    if (isWangsitCpnsBook(file.name)) {
+    // Auto-detect apakah Buku Master CPNS (Buku 1 s.d. Buku 8)
+    if (isAlFaizCpnsBook(file.name)) {
+      setSubtest("ALL");
+      setClientExtractedText("SKD HOTS AL FAIZ CPNS & KEDINASAN 2024 TIM PRIVAT AL FAIZ (434 Halaman - 25 Tema Lengkap & Trik Cepat Hubungan X dan Y)");
+    } else if (isWangsitCpnsBook(file.name)) {
       setSubtest("ALL");
       setClientExtractedText("4422. WANGSIT CPNS & PPPK 2024-2025 TIM PUSAT KARIER SALEMBA (511 Halaman - 10 Paket CAT & Permen PAN-RB 321)");
     } else if (isBankSoalCpnsBook(file.name)) {
@@ -416,6 +425,43 @@ E. Contingenten
 Kunci: C
 Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubung di Jawa Tengah untuk membatasi komunikasi dan ruang gerak pasukan Diponegoro.`);
     setShowManualText(true);
+  };
+
+  // Muat Buku 8: [ 993 ] SKD HOTS AL FAIZ CPNS & Kedinasan 2024 (434 Hal - 1.100 Soal, Rumus & Materi)
+  const handleLoadAlFaizBook = () => {
+    setDocType("dual");
+    setSubtest("ALL");
+    setSelectedBabFilter("SEMUA");
+    setSelectedTopicFilter("SEMUA");
+    setCurrentPage(1);
+    setFileName("[ 993 ] - SKD HOTS AL FAIZ CPNS & Kedinasan 2024 TWK TIU TKP (SCANBOOK).pdf");
+    setFileSizeStr("101.06 MB (434 Hal)");
+    setSelectedFile(null);
+    setFileBase64("");
+    setHasSavedQuestions(false);
+    setHasPublishedMateri(false);
+    setClientExtractedText("SKD HOTS AL FAIZ CPNS & KEDINASAN 2024 TIM PRIVAT AL FAIZ (434 Halaman - 25 Tema Lengkap & Trik Cepat Hubungan X dan Y)");
+    setErrorMsg(null);
+
+    const materi = getAlFaizCpnsMateri("ALL");
+    const questions = getAlFaizCpnsQuestions("SEMUA");
+    setParsedResult({
+      type: "DUAL",
+      documentTitle: "[ 993 ] - SKD HOTS AL FAIZ CPNS & Kedinasan 2024 TWK TIU TKP (SCANBOOK).pdf",
+      subtest: "SEMUA (25 Tema Modul Materi & 10 Paket CAT Al Faiz)",
+      isAutoDetectedBook: true,
+      bookTitle: "Buku [ 993 ] SKD HOTS AL FAIZ CPNS & Kedinasan 2024 (Tim Privat Al Faiz - 434 Halaman)",
+      stats: AL_FAIZ_CPNS_STATS,
+      materi,
+      soal: {
+        type: "SOAL",
+        documentTitle: "[ 993 ] - SKD HOTS AL FAIZ CPNS & Kedinasan 2024 TWK TIU TKP (SCANBOOK).pdf",
+        subtest: "SEMUA (10 Paket CAT, Hubungan X & Y, Figural 9 Kotak SVG)",
+        totalExtracted: questions.length,
+        questions,
+      },
+      questions,
+    });
   };
 
   // Muat Buku 7: 4422. Wangsit CPNS & PPPK 2024-2025 (511 Hal - 1.100 Soal & Materi)
@@ -633,6 +679,7 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
 
     try {
       let textToSend = clientExtractedText || rawText;
+      const isMasterBookAlFaiz = isAlFaizCpnsBook(fileName, textToSend);
       const isMasterBookWangsit = isWangsitCpnsBook(fileName, textToSend);
       const isMasterBookBankSoal = isBankSoalCpnsBook(fileName, textToSend);
       const isMasterBook0 = isAllNewSuksesCpnsBook(fileName, textToSend);
@@ -640,6 +687,48 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
       const isMasterBook2 = isPastiBisaLolosBook(fileName, textToSend);
       const isMasterBook3 = isMateriBtwBook(fileName, textToSend);
       const isMasterBook4 = isTiuToCpnsBook(fileName, textToSend);
+
+      // Prioritas 0.000: Jika berkas adalah Buku 8: [ 993 ] SKD HOTS AL FAIZ CPNS 2024 (Tim Privat Al Faiz - 434 Hal)
+      if (isMasterBookAlFaiz) {
+        const filter = subtest && subtest !== "ALL" && subtest !== "SEMUA" ? subtest : "SEMUA";
+        const materi = getAlFaizCpnsMateri(subtest);
+        const questions = getAlFaizCpnsQuestions(filter);
+
+        if (docType === "materi") {
+          setParsedResult(materi);
+        } else if (docType === "soal") {
+          setParsedResult({
+            type: "SOAL",
+            documentTitle: fileName || "[ 993 ] - SKD HOTS AL FAIZ CPNS & Kedinasan 2024 TWK TIU TKP (SCANBOOK).pdf",
+            subtest: filter === "SEMUA" ? "SEMUA (10 Paket CAT, Hubungan X & Y, Figural 9 Kotak SVG)" : filter,
+            isAutoDetectedBook: true,
+            bookTitle: "Buku [ 993 ] SKD HOTS AL FAIZ CPNS & Kedinasan 2024 (Tim Privat Al Faiz - 434 Halaman)",
+            stats: AL_FAIZ_CPNS_STATS,
+            totalExtracted: questions.length,
+            questions,
+          });
+        } else {
+          setParsedResult({
+            type: "DUAL",
+            documentTitle: fileName || "[ 993 ] - SKD HOTS AL FAIZ CPNS & Kedinasan 2024 TWK TIU TKP (SCANBOOK).pdf",
+            subtest: "SEMUA (25 Tema Modul Materi & 10 Paket CAT Al Faiz)",
+            isAutoDetectedBook: true,
+            bookTitle: "Buku [ 993 ] SKD HOTS AL FAIZ CPNS & Kedinasan 2024 (Tim Privat Al Faiz - 434 Halaman)",
+            stats: AL_FAIZ_CPNS_STATS,
+            materi,
+            soal: {
+              type: "SOAL",
+              documentTitle: fileName || "[ 993 ] - SKD HOTS AL FAIZ CPNS & Kedinasan 2024 TWK TIU TKP (SCANBOOK).pdf",
+              subtest: filter === "SEMUA" ? "SEMUA (10 Paket CAT, Hubungan X & Y, Figural 9 Kotak SVG)" : filter,
+              totalExtracted: questions.length,
+              questions,
+            },
+            questions,
+          });
+        }
+        setIsProcessing(false);
+        return;
+      }
 
       // Prioritas 0.00: Jika berkas adalah Buku 7: 4422. Wangsit CPNS & PPPK 2024-2025 (Tim Pusat Karier Salemba - 511 Hal)
       if (isMasterBookWangsit) {
@@ -1672,6 +1761,13 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                 <span className="text-[11px] text-zinc-400">Pilihan Cepat:</span>
                 <button
                   type="button"
+                  onClick={handleLoadAlFaizBook}
+                  className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-950 text-xs font-bold hover:bg-emerald-200 transition-colors flex items-center gap-1 shadow-xs border border-emerald-300"
+                >
+                  🔥 [ 993 ] Al Faiz HOTS (1.100 Soal, Rumus & Materi)
+                </button>
+                <button
+                  type="button"
                   onClick={handleLoadWangsitBook}
                   className="px-2.5 py-1 rounded-lg bg-teal-100 text-teal-950 text-xs font-bold hover:bg-teal-200 transition-colors flex items-center gap-1 shadow-xs border border-teal-300"
                 >
@@ -1817,6 +1913,33 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                 </div>
               )}
             </div>
+
+            {/* Indikator Deteksi Otomatis Buku 8: [ 993 ] SKD HOTS AL FAIZ CPNS & Kedinasan 2024 (434 Halaman) */}
+            {isAlFaizCpnsBook(fileName, clientExtractedText || rawText) && (
+              <div className="mt-3 p-3.5 bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-300 rounded-xl flex items-center justify-between gap-3 text-left animate-in fade-in-50 duration-200">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-emerald-200 text-emerald-900 flex items-center justify-center shrink-0 font-bold">
+                    📖
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
+                      <span>Buku [ 993 ] SKD HOTS AL FAIZ CPNS & Kedinasan 2024 Terdeteksi Otomatis!</span>
+                      <span className="px-1.5 py-0.5 rounded text-[10px] bg-emerald-600 text-white font-extrabold">434 Halaman Lengkap</span>
+                    </div>
+                    <div className="text-[11px] text-emerald-800 mt-0.5">
+                      Tim Privat Al Faiz: Trik Cepat Hubungan X dan Y (Tabel M & N), Aljabar Kompleks, Figural 9 Kotak SVG, dan 25 Tema Modul Materi Lengkap. Dikonversi instan tanpa perlu unggah berkas 101 MB.
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleLoadAlFaizBook}
+                  className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-extrabold shrink-0 shadow-xs transition-all active:scale-95 cursor-pointer"
+                >
+                  AUTO-CONVERT SIAP
+                </button>
+              </div>
+            )}
 
             {/* Indikator Deteksi Otomatis Buku 7: 4422. WANGSIT CPNS & PPPK 2024-2025 (Tim Pusat Karier Salemba - 511 Halaman) */}
             {isWangsitCpnsBook(fileName, clientExtractedText || rawText) && (
@@ -1988,7 +2111,8 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
               !isPanduanCpnsBook(fileName) &&
               !isPastiBisaLolosBook(fileName) &&
               !isMateriBtwBook(fileName) &&
-              !isTiuToCpnsBook(fileName)
+              !isTiuToCpnsBook(fileName) &&
+              !isAlFaizCpnsBook(fileName)
             ) && (
               <div className="mt-3 p-4 bg-amber-50/90 border border-amber-300 rounded-2xl text-left shadow-xs animate-in fade-in-50 duration-200">
                 <div className="flex items-start justify-between gap-3">
@@ -2089,7 +2213,9 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                 className="w-full h-10 px-3 rounded-lg border border-zinc-200 bg-zinc-50 text-xs font-bold text-zinc-800 focus:outline-none"
               >
                 <option value="ALL">
-                  {isWangsitCpnsBook(fileName)
+                  {isAlFaizCpnsBook(fileName)
+                    ? "Semua 25 Tema Modul Materi & 10 Paket CAT Al Faiz (1.100 Soal & Rumus Kompleks)"
+                    : isWangsitCpnsBook(fileName)
                     ? "Semua 10 Paket CAT + Modul Permen PAN-RB 321 (1.100 Soal)"
                     : isBankSoalCpnsBook(fileName)
                     ? "Semua 10 Paket CAT + Bedah Materi TWK/TIU/TKP (1.000 Soal)"
@@ -2103,6 +2229,25 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                     ? "Semua Subtes / 14 Bab Lengkap (TWK, TIU, TKP)"
                     : "Semua Subtes / Otomatis Seluruh Dokumen"}
                 </option>
+                {isAlFaizCpnsBook(fileName) && (
+                  <>
+                    <option value="TABEL">📊 Soal Hubungan X dan Y (Trik Cepat Tabel M vs N & Aljabar HOTS)</option>
+                    <option value="FIGURAL">🎨 Kemampuan Figural (9 Kotak Matriks 3x3, Rotasi & Jaring Kubus ber-SVG)</option>
+                    <option value="TWK">🇮🇩 Bagian 1: Tes Wawasan Kebangsaan (8 Tema & Kasus Integritas KPK)</option>
+                    <option value="TIU">🔢 Bagian 2: Tes Inteligensia Umum (11 Tema & Pecahan/Deret/Silogisme)</option>
+                    <option value="TKP">🤝 Bagian 3: Tes Karakteristik Pribadi (6 Tema & Anti Radikalisme BerAKHLAK)</option>
+                    <option value="PAKET 1">📦 Paket 1 SKD HOTS Al Faiz (110 Butir Lengkap)</option>
+                    <option value="PAKET 2">📦 Paket 2 SKD HOTS Al Faiz (110 Butir Lengkap)</option>
+                    <option value="PAKET 3">📦 Paket 3 SKD HOTS Al Faiz (110 Butir Lengkap)</option>
+                    <option value="PAKET 4">📦 Paket 4 SKD HOTS Al Faiz (110 Butir Lengkap)</option>
+                    <option value="PAKET 5">📦 Paket 5 SKD HOTS Al Faiz (110 Butir Lengkap)</option>
+                    <option value="PAKET 6">📦 Paket 6 SKD HOTS Al Faiz (110 Butir Lengkap)</option>
+                    <option value="PAKET 7">📦 Paket 7 SKD HOTS Al Faiz (110 Butir Lengkap)</option>
+                    <option value="PAKET 8">📦 Paket 8 SKD HOTS Al Faiz (110 Butir Lengkap)</option>
+                    <option value="PAKET 9">📦 Paket 9 SKD HOTS Al Faiz (110 Butir Lengkap)</option>
+                    <option value="PAKET 10">📦 Paket 10 SKD HOTS Al Faiz (110 Butir Lengkap)</option>
+                  </>
+                )}
                 {isWangsitCpnsBook(fileName) && (
                   <>
                     <option value="FIGURAL">🎨 Kemampuan Figural (Matriks 3x3, Rotasi & Jaring Kubus ber-SVG)</option>
