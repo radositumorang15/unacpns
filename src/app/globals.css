@@ -84,4 +84,9 @@
   overflow-x: auto;
   overflow-y: hidden;
 }
+.katex-error {
+  color: inherit !important;
+  background-color: transparent !important;
+  font-family: inherit !important;
+}
 

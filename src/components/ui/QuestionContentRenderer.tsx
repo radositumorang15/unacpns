@@ -147,20 +147,12 @@ function escapeHtml(str: string): string {
     .replace(/'/g, "&#039;");
 }
 
-// Deteksi apakah string mengandung perintah LaTeX tanpa tanda pembatas $
-function isRawLatex(str: string): boolean {
+// Deteksi apakah string murni rumus LaTeX tanpa delimiter $ (misal: \frac{2009}{1009^2 + 2009})
+function isPureLatexFormula(str: string): boolean {
   const trimmed = str.trim();
-  if (
-    trimmed.startsWith("$") ||
-    trimmed.startsWith("\\(") ||
-    trimmed.startsWith("\\[") ||
-    trimmed.startsWith("$$")
-  ) {
-    return false;
-  }
-  return /\\(frac|sqrt|times|cdot|div|pm|mp|le|ge|ne|approx|sim|infty|sum|prod|int|alpha|beta|gamma|theta|pi|partial|iff|implies|to|left|right|text|vec|overline|underline|mathbf|mathrm|quad)\b/.test(
-    trimmed
-  );
+  if (!trimmed.startsWith("\\")) return false;
+  if (trimmed.includes("$")) return false;
+  return /^\\[a-zA-Z]+/.test(trimmed);
 }
 
 const MATH_AND_MARKDOWN_REGEX =
@@ -169,16 +161,6 @@ const MATH_AND_MARKDOWN_REGEX =
 // Render teks dengan formula matematika KaTeX (display & inline), bold, italic, code
 export function renderFormattedText(text: string): React.ReactNode {
   if (!text) return null;
-
-  // Cek apakah seluruh teks adalah raw LaTeX tanpa delimiter (misal di tabel: \frac{2009}{...})
-  if (isRawLatex(text)) {
-    return (
-      <span
-        className="inline-block align-middle px-0.5"
-        dangerouslySetInnerHTML={{ __html: renderKatexHtml(text, false) }}
-      />
-    );
-  }
 
   const parts = text.split(MATH_AND_MARKDOWN_REGEX);
 
@@ -250,8 +232,8 @@ export function renderFormattedText(text: string): React.ReactNode {
       );
     }
 
-    // 6. Cek jika part mengandung raw LaTeX
-    if (isRawLatex(part)) {
+    // 6. Cek jika token berdiri sendiri adalah rumus LaTeX murni (misal dalam sel tabel)
+    if (isPureLatexFormula(part)) {
       return (
         <span
           key={`rl-${idx}`}
