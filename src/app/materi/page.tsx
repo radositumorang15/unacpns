@@ -39,6 +39,14 @@ import { SwipeBaku } from "@/components/materi/interactive/SwipeBaku";
 import { ScenarioBranching } from "@/components/materi/interactive/ScenarioBranching";
 import { FiguralLab } from "@/components/materi/interactive/FiguralLab";
 
+const normalizeSub = (s?: string): "TWK" | "TIU" | "TKP" | "VIP" => {
+  const u = (s || "").toUpperCase();
+  if (u.includes("VIP") || u.includes("SIMULASI")) return "VIP";
+  if (u.includes("TIU") || u.includes("INTEL")) return "TIU";
+  if (u.includes("TKP") || u.includes("KARAKTER")) return "TKP";
+  return "TWK";
+};
+
 export default function MateriPage() {
   const [activeTab, setActiveTab] = useState<"resmi" | "evolusi" | "legacy" | "lab">("resmi");
   const [subtestFilter, setSubtestFilter] = useState<string>("ALL");
@@ -55,7 +63,11 @@ export default function MateriPage() {
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          setCustomModules(parsed);
+          const normalized = parsed.map((m: any) => ({
+            ...m,
+            subtest: normalizeSub(m.subtest),
+          }));
+          setCustomModules(normalized);
         }
       }
     } catch (e) {
@@ -69,7 +81,12 @@ export default function MateriPage() {
         if (data?.modules && Array.isArray(data.modules)) {
           setCustomModules((prev) => {
             const existingTitles = new Set(prev.map((m) => m.title));
-            const newModules = data.modules.filter((m: any) => !existingTitles.has(m.title));
+            const newModules = data.modules
+              .map((m: any) => ({
+                ...m,
+                subtest: normalizeSub(m.subtest),
+              }))
+              .filter((m: any) => !existingTitles.has(m.title));
             const combined = [...newModules, ...prev];
             try {
               localStorage.setItem("unacpns_custom_modules", JSON.stringify(combined));
@@ -85,7 +102,7 @@ export default function MateriPage() {
 
   // Filter 22 Modul Resmi + Modul Impor Baru
   const filteredResmiModules = allResmiModules.filter((mod) => {
-    if (subtestFilter !== "ALL" && mod.subtest !== subtestFilter) return false;
+    if (subtestFilter !== "ALL" && normalizeSub(mod.subtest) !== subtestFilter) return false;
     if (searchQuery.trim() !== "") {
       const q = searchQuery.toLowerCase();
       const matchTitle = mod.title.toLowerCase().includes(q);
@@ -233,24 +250,24 @@ export default function MateriPage() {
                   {
                     id: "TWK",
                     label: `TWK (M01–M05${
-                      customModules.filter((m) => m.subtest === "TWK").length > 0
-                        ? ` + ${customModules.filter((m) => m.subtest === "TWK").length} Impor`
+                      customModules.filter((m) => normalizeSub(m.subtest) === "TWK").length > 0
+                        ? ` + ${customModules.filter((m) => normalizeSub(m.subtest) === "TWK").length} Impor`
                         : ""
                     })`,
                   },
                   {
                     id: "TIU",
                     label: `TIU (M06–M15${
-                      customModules.filter((m) => m.subtest === "TIU").length > 0
-                        ? ` + ${customModules.filter((m) => m.subtest === "TIU").length} Impor`
+                      customModules.filter((m) => normalizeSub(m.subtest) === "TIU").length > 0
+                        ? ` + ${customModules.filter((m) => normalizeSub(m.subtest) === "TIU").length} Impor`
                         : ""
                     })`,
                   },
                   {
                     id: "TKP",
                     label: `TKP (M16–M21${
-                      customModules.filter((m) => m.subtest === "TKP").length > 0
-                        ? ` + ${customModules.filter((m) => m.subtest === "TKP").length} Impor`
+                      customModules.filter((m) => normalizeSub(m.subtest) === "TKP").length > 0
+                        ? ` + ${customModules.filter((m) => normalizeSub(m.subtest) === "TKP").length} Impor`
                         : ""
                     })`,
                   },

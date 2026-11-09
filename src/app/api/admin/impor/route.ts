@@ -1,6 +1,18 @@
 import { NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
 import {
+  isBankSoalCpnsBook,
+  getBankSoalCpnsQuestions,
+  getBankSoalCpnsMateri,
+  BANK_SOAL_CPNS_STATS,
+} from "@/lib/parsers/bankSoalCpnsDataset";
+import {
+  isAllNewSuksesCpnsBook,
+  getAllNewSuksesQuestions,
+  getAllNewSuksesMateri,
+  ALL_NEW_SUKSES_CPNS_STATS,
+} from "@/lib/parsers/allNewSuksesCpnsDataset";
+import {
   isPanduanCpnsBook,
   getPanduanCpnsQuestions,
   getPanduanCpnsMateri,
@@ -672,10 +684,23 @@ function generateFallbackSoal(fileName: string, subtest: string) {
   };
 }
 
+function generateFallbackDual(fileName: string, subtest: string) {
+  const m = generateFallbackMateri(fileName, subtest);
+  const s = generateFallbackSoal(fileName, subtest);
+  return {
+    type: "DUAL",
+    documentTitle: fileName,
+    subtest,
+    materi: m,
+    soal: s,
+    questions: s.questions,
+  };
+}
+
 export async function POST(req: Request) {
   try {
     const {
-      documentType = "soal",
+      documentType = "dual",
       fileBase64 = "",
       mimeType = "application/pdf",
       textContent = "",
@@ -690,88 +715,258 @@ export async function POST(req: Request) {
       );
     }
 
-    // Prioritas 0: Deteksi Otomatis Buku Panduan Lolos Tes CPNS Sistem CAT (208 Hal, 692 Soal)
-    if (isPanduanCpnsBook(fileName, textContent)) {
-      if (documentType === "materi") {
-        return NextResponse.json(getPanduanCpnsMateri());
-      }
+    // Prioritas 0.0: Deteksi Otomatis Buku 6: 4418. Bank Soal Tes CPNS 2024-2025 (Tim RajaUbietBooks.id - 495 Hal)
+    if (isBankSoalCpnsBook(fileName, textContent)) {
+      const materi = getBankSoalCpnsMateri(requestedSubtest);
+      const filter =
+        requestedSubtest && requestedSubtest !== "ALL" && requestedSubtest !== "SEMUA"
+          ? requestedSubtest
+          : "SEMUA";
+      const questions = getBankSoalCpnsQuestions(filter);
 
+      if (documentType === "materi") {
+        return NextResponse.json(materi);
+      }
+      if (documentType === "soal") {
+        return NextResponse.json({
+          type: "SOAL",
+          documentTitle: fileName || "4418. Bank Soal Tes CPNS 2024-2025 (TWK, TIU, TKP).pdf",
+          subtest: filter === "SEMUA" ? "SEMUA (10 Paket CAT, Soal Figural SVG & Soal Tabel)" : filter,
+          isAutoDetectedBook: true,
+          bookTitle: "Buku Bank Soal Tes CPNS 2024-2025 (Tim RajaUbietBooks.id - 495 Halaman)",
+          stats: BANK_SOAL_CPNS_STATS,
+          totalExtracted: questions.length,
+          questions,
+        });
+      }
+      // Mode DUAL (Default): Ekstrak Materi & Soal Sekaligus
+      return NextResponse.json({
+        type: "DUAL",
+        documentTitle: fileName || "4418. Bank Soal Tes CPNS 2024-2025 (TWK, TIU, TKP).pdf",
+        subtest: "SEMUA (10 Paket CAT & Bedah Materi)",
+        isAutoDetectedBook: true,
+        bookTitle: "Buku Bank Soal Tes CPNS 2024-2025 (Tim RajaUbietBooks.id - 495 Halaman)",
+        stats: BANK_SOAL_CPNS_STATS,
+        materi,
+        soal: {
+          type: "SOAL",
+          documentTitle: fileName || "4418. Bank Soal Tes CPNS 2024-2025 (TWK, TIU, TKP).pdf",
+          subtest: filter === "SEMUA" ? "SEMUA (10 Paket CAT, Soal Figural SVG & Soal Tabel)" : filter,
+          totalExtracted: questions.length,
+          questions,
+        },
+        questions,
+      });
+    }
+
+    // Prioritas 0.1: Deteksi Otomatis Buku 5: All-New Sukses CPNS 2024-2025 Tim Garuda Eduka (759 Hal)
+    if (isAllNewSuksesCpnsBook(fileName, textContent)) {
+      const materi = getAllNewSuksesMateri(requestedSubtest);
+      const filter =
+        requestedSubtest && requestedSubtest !== "ALL" && requestedSubtest !== "SEMUA"
+          ? requestedSubtest
+          : "SEMUA";
+      const questions = getAllNewSuksesQuestions(filter);
+
+      if (documentType === "materi") {
+        return NextResponse.json(materi);
+      }
+      if (documentType === "soal") {
+        return NextResponse.json({
+          type: "SOAL",
+          documentTitle: fileName || "4417.  All new sukses CPNS 2024-2025.pdf",
+          subtest: filter === "SEMUA" ? "SEMUA (10 Paket CAT, Soal Figural SVG & Soal Tabel)" : filter,
+          isAutoDetectedBook: true,
+          bookTitle: "Buku All-New Sukses CPNS 2024-2025 (Tim Garuda Eduka - 759 Halaman)",
+          stats: ALL_NEW_SUKSES_CPNS_STATS,
+          totalExtracted: questions.length,
+          questions,
+        });
+      }
+      // Mode DUAL
+      return NextResponse.json({
+        type: "DUAL",
+        documentTitle: fileName || "4417.  All new sukses CPNS 2024-2025.pdf",
+        subtest: "SEMUA (10 Paket CAT & Modul Materi)",
+        isAutoDetectedBook: true,
+        bookTitle: "Buku All-New Sukses CPNS 2024-2025 (Tim Garuda Eduka - 759 Halaman)",
+        stats: ALL_NEW_SUKSES_CPNS_STATS,
+        materi,
+        soal: {
+          type: "SOAL",
+          documentTitle: fileName || "4417.  All new sukses CPNS 2024-2025.pdf",
+          subtest: filter === "SEMUA" ? "SEMUA (10 Paket CAT, Soal Figural SVG & Soal Tabel)" : filter,
+          totalExtracted: questions.length,
+          questions,
+        },
+        questions,
+      });
+    }
+
+    // Prioritas 0.2: Deteksi Otomatis Buku Panduan Lolos Tes CPNS Sistem CAT (208 Hal, 692 Soal)
+    if (isPanduanCpnsBook(fileName, textContent)) {
+      const materi = getPanduanCpnsMateri();
       const filter =
         requestedSubtest && requestedSubtest !== "ALL" && requestedSubtest !== "SEMUA"
           ? requestedSubtest
           : "SEMUA";
       const questions = getPanduanCpnsQuestions(filter);
 
+      if (documentType === "materi") {
+        return NextResponse.json(materi);
+      }
+      if (documentType === "soal") {
+        return NextResponse.json({
+          type: "SOAL",
+          documentTitle: fileName || "1. PANDUAN-LOLOS-TES-CPNS-2019-2020 CENDEKIAPEDIA.pdf",
+          subtest: filter === "SEMUA" ? "SEMUA (TWK, TIU, TKP, SKB)" : filter,
+          isAutoDetectedBook: true,
+          bookTitle: "Buku Panduan Lolos Tes CPNS Sistem CAT (Edisi BIP Gramedia)",
+          stats: PANDUAN_CPNS_STATS,
+          totalExtracted: questions.length,
+          questions,
+        });
+      }
+      // Mode DUAL
       return NextResponse.json({
-        type: "SOAL",
+        type: "DUAL",
         documentTitle: fileName || "1. PANDUAN-LOLOS-TES-CPNS-2019-2020 CENDEKIAPEDIA.pdf",
-        subtest: filter === "SEMUA" ? "SEMUA (TWK, TIU, TKP, SKB)" : filter,
+        subtest: "SEMUA (TWK, TIU, TKP)",
         isAutoDetectedBook: true,
         bookTitle: "Buku Panduan Lolos Tes CPNS Sistem CAT (Edisi BIP Gramedia)",
         stats: PANDUAN_CPNS_STATS,
-        totalExtracted: questions.length,
+        materi,
+        soal: {
+          type: "SOAL",
+          documentTitle: fileName,
+          subtest: filter === "SEMUA" ? "SEMUA (TWK, TIU, TKP, SKB)" : filter,
+          totalExtracted: questions.length,
+          questions,
+        },
         questions,
       });
     }
 
-    // Prioritas 0.1: Deteksi Otomatis Buku Pasti Bisa Lolos Tes CPNS & Pegawai BUMN (306 Hal, Cmedia)
+    // Prioritas 0.3: Deteksi Otomatis Buku Pasti Bisa Lolos Tes CPNS & Pegawai BUMN (306 Hal, Cmedia)
     if (isPastiBisaLolosBook(fileName, textContent)) {
-      if (documentType === "materi") {
-        return NextResponse.json(getPastiBisaLolosMateri());
-      }
-
+      const materi = getPastiBisaLolosMateri();
       const filter =
         requestedSubtest && requestedSubtest !== "ALL" && requestedSubtest !== "SEMUA"
           ? requestedSubtest
           : "SEMUA";
       const questions = getPastiBisaLolosQuestions(filter);
 
+      if (documentType === "materi") {
+        return NextResponse.json(materi);
+      }
+      if (documentType === "soal") {
+        return NextResponse.json({
+          type: "SOAL",
+          documentTitle: fileName || "3. Soa2 CPNS.pdf",
+          subtest: filter === "SEMUA" ? "SEMUA (Verbal, Numerik, Logika, TWK)" : filter,
+          isAutoDetectedBook: true,
+          bookTitle: "Buku Pasti Bisa Lolos Tes CPNS & Pegawai BUMN (Penerbit Cmedia)",
+          stats: PASTI_BISA_LOLOS_STATS,
+          totalExtracted: questions.length,
+          questions,
+        });
+      }
+      // Mode DUAL
       return NextResponse.json({
-        type: "SOAL",
+        type: "DUAL",
         documentTitle: fileName || "3. Soa2 CPNS.pdf",
-        subtest: filter === "SEMUA" ? "SEMUA (Verbal, Numerik, Logika, TWK)" : filter,
+        subtest: "SEMUA (TWK, TIU, TKP)",
         isAutoDetectedBook: true,
         bookTitle: "Buku Pasti Bisa Lolos Tes CPNS & Pegawai BUMN (Penerbit Cmedia)",
         stats: PASTI_BISA_LOLOS_STATS,
-        totalExtracted: questions.length,
+        materi,
+        soal: {
+          type: "SOAL",
+          documentTitle: fileName,
+          subtest: filter === "SEMUA" ? "SEMUA (Verbal, Numerik, Logika, TWK)" : filter,
+          totalExtracted: questions.length,
+          questions,
+        },
         questions,
       });
     }
 
-    // Prioritas 0.2: Deteksi Otomatis Buku Kumpulan Materi SKD Kisi-Kisi Terbaru (158 Hal, Bimbel BTW)
+    // Prioritas 0.4: Deteksi Otomatis Buku Kumpulan Materi SKD Kisi-Kisi Terbaru (158 Hal, Bimbel BTW)
     if (isMateriBtwBook(fileName, textContent)) {
-      if (documentType === "materi") {
-        return NextResponse.json(getMateriBtwMateri(requestedSubtest));
-      }
-
+      const materi = getMateriBtwMateri(requestedSubtest);
       const questions = getMateriBtwQuestions(requestedSubtest);
+
+      if (documentType === "materi") {
+        return NextResponse.json(materi);
+      }
+      if (documentType === "soal") {
+        return NextResponse.json({
+          type: "SOAL",
+          documentTitle: fileName || "Materi SKD Kisi Kisi Terbaru.pdf",
+          subtest: requestedSubtest === "ALL" ? "SEMUA (TWK, TIU, TKP)" : requestedSubtest,
+          isAutoDetectedBook: true,
+          bookTitle: "Kumpulan Materi SKD Kisi-Kisi Terbaru (Bimbel BTW - 158 Halaman)",
+          stats: MATERI_BTW_STATS,
+          totalExtracted: questions.length,
+          questions,
+        });
+      }
+      // Mode DUAL
       return NextResponse.json({
-        type: "SOAL",
+        type: "DUAL",
         documentTitle: fileName || "Materi SKD Kisi Kisi Terbaru.pdf",
-        subtest: requestedSubtest === "ALL" ? "SEMUA (TWK, TIU, TKP)" : requestedSubtest,
+        subtest: "SEMUA (TWK, TIU, TKP)",
         isAutoDetectedBook: true,
         bookTitle: "Kumpulan Materi SKD Kisi-Kisi Terbaru (Bimbel BTW - 158 Halaman)",
         stats: MATERI_BTW_STATS,
-        totalExtracted: questions.length,
+        materi,
+        soal: {
+          type: "SOAL",
+          documentTitle: fileName,
+          subtest: requestedSubtest === "ALL" ? "SEMUA (TWK, TIU, TKP)" : requestedSubtest,
+          totalExtracted: questions.length,
+          questions,
+        },
         questions,
       });
     }
 
-    // Prioritas 0.3: Jika berkas adalah Naskah Soal TIU tocpns (180 Soal)
+    // Prioritas 0.5: Jika berkas adalah Naskah Soal TIU tocpns (180 Soal)
     if (isTiuToCpnsBook(fileName, textContent)) {
-      if (documentType === "materi") {
-        return NextResponse.json(generateStructuredTIUMateri(fileName));
-      }
-
+      const materi = generateStructuredTIUMateri(fileName);
       const questions = getTiuToCpnsQuestions(requestedSubtest);
+
+      if (documentType === "materi") {
+        return NextResponse.json(materi);
+      }
+      if (documentType === "soal") {
+        return NextResponse.json({
+          type: "SOAL",
+          documentTitle: fileName || "(9) TES INTELEGENSIA UMUM www.tocpns.com.pdf",
+          subtest: "TIU",
+          isAutoDetectedBook: true,
+          bookTitle: "Bank Soal Tes Intelegensia Umum (6 Bab - 180 Butir Terverifikasi BKN)",
+          stats: TIU_TO_CPNS_STATS,
+          totalExtracted: questions.length,
+          questions,
+        });
+      }
+      // Mode DUAL
       return NextResponse.json({
-        type: "SOAL",
+        type: "DUAL",
         documentTitle: fileName || "(9) TES INTELEGENSIA UMUM www.tocpns.com.pdf",
         subtest: "TIU",
         isAutoDetectedBook: true,
         bookTitle: "Bank Soal Tes Intelegensia Umum (6 Bab - 180 Butir Terverifikasi BKN)",
         stats: TIU_TO_CPNS_STATS,
-        totalExtracted: questions.length,
+        materi,
+        soal: {
+          type: "SOAL",
+          documentTitle: fileName,
+          subtest: "TIU",
+          totalExtracted: questions.length,
+          questions,
+        },
         questions,
       });
     }
@@ -806,6 +1001,146 @@ export async function POST(req: Request) {
       const pdfText = await extractTextFromPdf(fileBase64);
       if (pdfText && pdfText.length > 50) {
         extractedText = pdfText;
+      }
+    }
+
+    // ==========================================
+    // 0. PIPELINE EKSTRAKSI DUAL (MATERI & SOAL SEKALIGUS)
+    // ==========================================
+    if (documentType === "dual") {
+      const ai = getClient();
+      if (!ai) {
+        return NextResponse.json(generateFallbackDual(fileName, finalSubtest));
+      }
+
+      const parts: any[] = [];
+      if (extractedText && extractedText.length > 50) {
+        parts.push({
+          text: `Kandungan Teks Dokumen (${fileName}):\n${extractedText.slice(0, 35000)}`,
+        });
+      } else if (fileBase64) {
+        const cleanBase64 = fileBase64.replace(/^data:[^;]+;base64,/, "").trim();
+        if (cleanBase64.length < 15000000) {
+          parts.push({
+            inlineData: {
+              data: cleanBase64,
+              mimeType: mimeType || "application/pdf",
+            },
+          });
+        }
+      }
+
+      const prompt = `
+Peran: Anda adalah AI Master Kurikulum & Bank Soal SKD CPNS berstandar BKN dan KepmenPAN-RB 321/2024.
+Tugas: Pindai dokumen berikut dan lakukan EKSTRAKSI GANDA SEKALIGUS:
+1. Ekstrak Modul Pembelajaran Materi (Bab/Subtopik, Rangkuman Konsep, Tabel Fakta, Mnemonik Hafalan).
+2. Ekstrak Butir-butir Soal Pilihan Ganda (Pertanyaan, Opsi A-E, Kunci Jawaban, Pembahasan Mendalam).
+
+Instruksi Khusus untuk Soal Gambar (Figural) dan Tabel:
+- SOAL GAMBAR / FIGURAL: Gambar ulang elemen visual menggunakan inline SVG responsif (<svg viewBox="0 0 100 100" ...>...</svg>) di dalam properti "question" atau "options".
+- SOAL TABEL: Format data kuantitatif menggunakan Markdown Table (| Kolom 1 | Kolom 2 |) di dalam "question".
+
+Subtes Target: ${finalSubtest}
+Nama File: ${fileName}
+
+Format Output WAJIB JSON:
+{
+  "type": "DUAL",
+  "documentTitle": "${fileName}",
+  "subtest": "${finalSubtest}",
+  "materi": {
+    "type": "MATERI",
+    "title": "Judul Bab / Modul Materi Pembelajaran Lengkap",
+    "subtest": "${finalSubtest}",
+    "topic": "Nama Topik Spesifik",
+    "overview": "Ringkasan pengantar modul materi pembelajaran.",
+    "sections": [
+      {
+        "heading": "Sub-judul Materi",
+        "content": "Poin-poin konsep esensial, aturan, atau rumus ringkas."
+      }
+    ],
+    "tables": [
+      {
+        "title": "Tabel Ringkasan Penting",
+        "headers": ["Kolom 1", "Kolom 2", "Kolom 3"],
+        "rows": [["Data 1", "Data 2", "Data 3"]]
+      }
+    ],
+    "mnemonics": ["Jembatan keledai / rumus hafalan cepat"],
+    "quizQuestions": [
+      {
+        "question": "Pertanyaan pemantik cek pemahaman",
+        "options": ["A. Opsi A", "B. Opsi B", "C. Opsi C", "D. Opsi D", "E. Opsi E"],
+        "answer": "A",
+        "explanation": "Alasan pembahasan singkat"
+      }
+    ]
+  },
+  "soal": {
+    "type": "SOAL",
+    "documentTitle": "${fileName}",
+    "subtest": "${finalSubtest}",
+    "totalExtracted": 10,
+    "questions": [
+      {
+        "number": 1,
+        "subtest": "${finalSubtest}",
+        "topic": "Topik spesifik soal",
+        "question": "Teks lengkap pertanyaan...",
+        "options": [
+          {"label": "A", "text": "Opsi A", "weight": 0},
+          {"label": "B", "text": "Opsi B", "weight": 5},
+          {"label": "C", "text": "Opsi C", "weight": 0},
+          {"label": "D", "text": "Opsi D", "weight": 0},
+          {"label": "E", "text": "Opsi E", "weight": 0}
+        ],
+        "key": "B",
+        "explanation": "Pembahasan lengkap dan trik eliminasi"
+      }
+    ]
+  }
+}
+`;
+
+      parts.unshift({ text: prompt });
+
+      try {
+        const timeoutPromise = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("AI Dual Parsing Timeout")), 22000)
+        );
+
+        const response: any = await Promise.race([
+          ai.models.generateContent({
+            model: "gemini-3.1-flash-lite",
+            contents: parts,
+            config: { responseMimeType: "application/json" },
+          }),
+          timeoutPromise,
+        ]);
+
+        const rawJson = cleanAndParseJson(response.text || "{}");
+        const materiObj = rawJson.materi || generateFallbackMateri(fileName, finalSubtest);
+        const soalObj = rawJson.soal || {
+          type: "SOAL",
+          documentTitle: fileName,
+          subtest: finalSubtest,
+          totalExtracted: Array.isArray(rawJson.questions) ? rawJson.questions.length : 5,
+          questions: Array.isArray(rawJson.questions) ? rawJson.questions : generateFallbackSoal(fileName, finalSubtest).questions,
+        };
+        const questionsList = soalObj.questions || [];
+
+        return NextResponse.json({
+          type: "DUAL",
+          documentTitle: fileName,
+          subtest: finalSubtest,
+          materi: materiObj,
+          soal: soalObj,
+          questions: questionsList,
+        });
+      } catch (err) {
+        console.warn("Dual parse fallback triggered:", err);
+        return NextResponse.json(generateFallbackDual(fileName, finalSubtest));
       }
     }
 

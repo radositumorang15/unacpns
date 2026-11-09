@@ -201,5 +201,60 @@ export const FiguralSvg = {
         Analogi Relasi: Pertukaran posisi dan warna lapisan objek geometris
       </text>
     </svg>`;
+  },
+
+  /**
+   * Rotasi Spasial 2D: Bentuk Geometris Berputar 90° / 180°
+   */
+  spatialRotate(type = "A", size = 180): string {
+    return `<svg width="${size}" height="${Math.round(size * 0.7)}" viewBox="0 0 240 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="240" height="140" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+      <!-- Objek Awal (Kiri) -->
+      <g transform="translate(60, 65)">
+        <polygon points="0,-35 25,25 -25,25" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5"/>
+        <line x1="0" y1="-35" x2="0" y2="10" stroke="#0EA5E9" stroke-width="3"/>
+        <circle cx="-12" cy="15" r="5" fill="#0F172A"/>
+      </g>
+      <!-- Panah Rotasi 90° -->
+      <g transform="translate(120, 65)">
+        <path d="M -15,-10 A 20 20 0 0 1 15,10" fill="none" stroke="#F97316" stroke-width="2.5" stroke-dasharray="3 3"/>
+        <polygon points="12,18 22,10 14,4" fill="#F97316"/>
+        <text x="0" y="-18" text-anchor="middle" font-size="11" font-weight="extrabold" fill="#EA580C">+90°</text>
+      </g>
+      <!-- Objek Setelah Rotasi 90° (Kanan) -->
+      <g transform="translate(180, 65) rotate(90)">
+        <polygon points="0,-35 25,25 -25,25" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5"/>
+        <line x1="0" y1="-35" x2="0" y2="10" stroke="#0EA5E9" stroke-width="3"/>
+        <circle cx="-12" cy="15" r="5" fill="#0F172A"/>
+      </g>
+      <text x="120" y="128" text-anchor="middle" font-size="10" font-family="sans-serif" font-weight="bold" fill="#64748B">
+        Rotasi 90° searah jarum jam (Clockwise)
+      </text>
+    </svg>`;
+  },
+
+  /**
+   * Jaring-jaring Kubus & Proyeksi 3D
+   */
+  cubeFold(type = "B", size = 200): string {
+    return `<svg width="${size}" height="${Math.round(size * 0.75)}" viewBox="0 0 260 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="260" height="170" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+      <!-- Sisi Kubus 3D Perspektif -->
+      <g transform="translate(130, 80)">
+        <!-- Sisi Atas -->
+        <polygon points="0,-45 40,-25 0,-5 -40,-25" fill="#F1F5F9" stroke="#0F172A" stroke-width="2"/>
+        <circle cx="0" cy="-25" r="8" fill="#F97316"/>
+        <!-- Sisi Depan Kiri -->
+        <polygon points="-40,-25 0,-5 0,40 -40,20" fill="#E2E8F0" stroke="#0F172A" stroke-width="2"/>
+        <circle cx="-20" cy="8" r="5" fill="#0F172A"/>
+        <!-- Sisi Depan Kanan -->
+        <polygon points="0,-5 40,-25 40,20 0,40" fill="#CBD5E1" stroke="#0F172A" stroke-width="2"/>
+        <rect x="12" y="10" width="16" height="16" fill="#0EA5E9" stroke="#0284C7" stroke-width="1.5"/>
+      </g>
+      <text x="130" y="152" text-anchor="middle" font-size="10" font-family="sans-serif" font-weight="bold" fill="#475569">
+        Proyeksi Kubus 3D Hasil Lipatan Jaring
+      </text>
+    </svg>`;
   }
 };
+

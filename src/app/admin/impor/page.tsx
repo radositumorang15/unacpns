@@ -27,6 +27,18 @@ import {
   Filter,
 } from "lucide-react";
 import {
+  isBankSoalCpnsBook,
+  getBankSoalCpnsQuestions,
+  getBankSoalCpnsMateri,
+  BANK_SOAL_CPNS_STATS,
+} from "@/lib/parsers/bankSoalCpnsDataset";
+import {
+  isAllNewSuksesCpnsBook,
+  getAllNewSuksesQuestions,
+  getAllNewSuksesMateri,
+  ALL_NEW_SUKSES_CPNS_STATS,
+} from "@/lib/parsers/allNewSuksesCpnsDataset";
+import {
   isPanduanCpnsBook,
   getPanduanCpnsQuestions,
   getPanduanCpnsMateri,
@@ -49,20 +61,24 @@ import {
   getTiuToCpnsQuestions,
   TIU_TO_CPNS_STATS,
 } from "@/lib/parsers/tiuToCpnsDataset";
-import {
-  isAllNewSuksesCpnsBook,
-  getAllNewSuksesQuestions,
-  getAllNewSuksesMateri,
-  ALL_NEW_SUKSES_CPNS_STATS,
-} from "@/lib/parsers/allNewSuksesCpnsDataset";
+import confetti from "canvas-confetti";
 import { QuestionContentRenderer } from "@/components/ui/QuestionContentRenderer";
+
+function normalizeSubtestCode(raw: string = ""): "TWK" | "TIU" | "TKP" {
+  const upper = (raw || "").toUpperCase();
+  if (upper.includes("TWK") || upper.includes("WAWASAN") || upper.includes("KEBANGSAAN") || upper.includes("SEJARAH") || upper.includes("PANCASILA") || upper.includes("UUD") || upper.includes("NKRI")) return "TWK";
+  if (upper.includes("TKP") || upper.includes("KARAKTERISTIK") || upper.includes("KEPRIBADIAN") || upper.includes("PELAYANAN") || upper.includes("BERAKHLAK")) return "TKP";
+  return "TIU";
+}
 
 export default function AdminImporPage() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Mode: "soal" (default prioritas user) vs "materi"
-  const [docType, setDocType] = useState<"soal" | "materi">("soal");
+  // Mode: "dual" (default ekstraksi materi & soal sekaligus) vs "soal" vs "materi"
+  const [docType, setDocType] = useState<"dual" | "soal" | "materi">("dual");
   const [subtest, setSubtest] = useState("TWK");
+  const [dualActiveTab, setDualActiveTab] = useState<"soal" | "materi">("soal");
+  const [isPublishingBoth, setIsPublishingBoth] = useState(false);
 
   // File Upload State
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -163,8 +179,11 @@ export default function AdminImporPage() {
     setClientExtractedText("");
     setErrorMsg(null);
 
-    // Auto-detect apakah Buku Master CPNS (Buku 1, Buku 2, Buku 3, Buku 4, atau Buku 5 All-New Sukses)
-    if (isAllNewSuksesCpnsBook(file.name)) {
+    // Auto-detect apakah Buku Master CPNS (Buku 1 s.d. Buku 6)
+    if (isBankSoalCpnsBook(file.name)) {
+      setSubtest("ALL");
+      setClientExtractedText("4418. BANK SOAL TES CPNS 2024-2025 TIM RAJAUBIETBOOKS (495 Halaman - 10 Paket CAT & Bedah Materi)");
+    } else if (isAllNewSuksesCpnsBook(file.name)) {
       setSubtest("ALL");
       setClientExtractedText("ALL-NEW SUKSES CPNS 2024-2025 TIM GARUDA EDUKA (759 Halaman - 10 Paket CAT & Tes Figural)");
     } else if (isPanduanCpnsBook(file.name)) {
@@ -292,6 +311,76 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
     setShowManualText(true);
   };
 
+  // Muat Buku 6: 4418. Bank Soal Tes CPNS 2024-2025 (495 Hal - 1.000 Soal & Materi)
+  const handleLoadBankSoalBook = () => {
+    setDocType("dual");
+    setSubtest("ALL");
+    setSelectedBabFilter("SEMUA");
+    setSelectedTopicFilter("SEMUA");
+    setCurrentPage(1);
+    setFileName("4418. Bank Soal Tes CPNS 2024-2025 (TWK, TIU, TKP).pdf");
+    setFileSizeStr("84.18 MB (495 Hal)");
+    setSelectedFile(null);
+    setFileBase64("");
+    setClientExtractedText("4418. BANK SOAL TES CPNS 2024-2025 TIM RAJAUBIETBOOKS (495 Halaman - 10 Paket CAT & Bedah Materi)");
+    setErrorMsg(null);
+
+    const materi = getBankSoalCpnsMateri("ALL");
+    const questions = getBankSoalCpnsQuestions("SEMUA");
+    setParsedResult({
+      type: "DUAL",
+      documentTitle: "4418. Bank Soal Tes CPNS 2024-2025 (TWK, TIU, TKP).pdf",
+      subtest: "SEMUA (10 Paket CAT & Bedah Materi)",
+      isAutoDetectedBook: true,
+      bookTitle: "Buku Bank Soal Tes CPNS 2024-2025 (Tim RajaUbietBooks.id - 495 Halaman)",
+      stats: BANK_SOAL_CPNS_STATS,
+      materi,
+      soal: {
+        type: "SOAL",
+        documentTitle: "4418. Bank Soal Tes CPNS 2024-2025 (TWK, TIU, TKP).pdf",
+        subtest: "SEMUA (10 Paket CAT, Soal Figural SVG & Soal Tabel)",
+        totalExtracted: questions.length,
+        questions,
+      },
+      questions,
+    });
+  };
+
+  // Muat Buku 5: All-New Sukses CPNS 2024-2025 (759 Hal - 1.100 Soal & Materi)
+  const handleLoadAllNewSuksesBook = () => {
+    setDocType("dual");
+    setSubtest("ALL");
+    setSelectedBabFilter("SEMUA");
+    setSelectedTopicFilter("SEMUA");
+    setCurrentPage(1);
+    setFileName("4417.  All new sukses CPNS 2024-2025.pdf");
+    setFileSizeStr("75.2 MB (759 Hal)");
+    setSelectedFile(null);
+    setFileBase64("");
+    setClientExtractedText("ALL-NEW SUKSES CPNS 2024-2025 TIM GARUDA EDUKA (759 Halaman - 10 Paket CAT & Tes Figural)");
+    setErrorMsg(null);
+
+    const materi = getAllNewSuksesMateri("ALL");
+    const questions = getAllNewSuksesQuestions("SEMUA");
+    setParsedResult({
+      type: "DUAL",
+      documentTitle: "4417.  All new sukses CPNS 2024-2025.pdf",
+      subtest: "SEMUA (10 Paket CAT, Soal Figural SVG & Modul Materi)",
+      isAutoDetectedBook: true,
+      bookTitle: "Buku All-New Sukses CPNS 2024-2025 (Tim Garuda Eduka - 759 Halaman)",
+      stats: ALL_NEW_SUKSES_CPNS_STATS,
+      materi,
+      soal: {
+        type: "SOAL",
+        documentTitle: "4417.  All new sukses CPNS 2024-2025.pdf",
+        subtest: "SEMUA (10 Paket CAT, Soal Figural SVG & Soal Tabel)",
+        totalExtracted: questions.length,
+        questions,
+      },
+      questions,
+    });
+  };
+
   // Muat Buku Panduan CPNS 208 Halaman (692 Soal Terverifikasi)
   const handleLoadPanduanBook = () => {
     setDocType("soal");
@@ -398,19 +487,65 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
 
     try {
       let textToSend = clientExtractedText || rawText;
+      const isMasterBookBankSoal = isBankSoalCpnsBook(fileName, textToSend);
       const isMasterBook0 = isAllNewSuksesCpnsBook(fileName, textToSend);
       const isMasterBook1 = isPanduanCpnsBook(fileName, textToSend);
       const isMasterBook2 = isPastiBisaLolosBook(fileName, textToSend);
       const isMasterBook3 = isMateriBtwBook(fileName, textToSend);
       const isMasterBook4 = isTiuToCpnsBook(fileName, textToSend);
 
-      // Prioritas 0: Jika berkas adalah Buku 5: All-New Sukses CPNS 2024-2025 Tim Garuda Eduka (759 Halaman)
-      if (isMasterBook0) {
+      // Prioritas 0.0: Jika berkas adalah Buku 6: 4418. Bank Soal Tes CPNS 2024-2025 (Tim RajaUbietBooks.id - 495 Hal)
+      if (isMasterBookBankSoal) {
+        const filter = subtest && subtest !== "ALL" && subtest !== "SEMUA" ? subtest : "SEMUA";
+        const materi = getBankSoalCpnsMateri(subtest);
+        const questions = getBankSoalCpnsQuestions(filter);
+
         if (docType === "materi") {
-          setParsedResult(getAllNewSuksesMateri(subtest));
+          setParsedResult(materi);
+        } else if (docType === "soal") {
+          setParsedResult({
+            type: "SOAL",
+            documentTitle: fileName || "4418. Bank Soal Tes CPNS 2024-2025 (TWK, TIU, TKP).pdf",
+            subtest: filter === "SEMUA" ? "SEMUA (10 Paket CAT, Soal Figural SVG & Soal Tabel)" : filter,
+            isAutoDetectedBook: true,
+            bookTitle: "Buku Bank Soal Tes CPNS 2024-2025 (Tim RajaUbietBooks.id - 495 Halaman)",
+            stats: BANK_SOAL_CPNS_STATS,
+            totalExtracted: questions.length,
+            questions,
+          });
         } else {
-          const filter = subtest && subtest !== "ALL" && subtest !== "SEMUA" ? subtest : "SEMUA";
-          const questions = getAllNewSuksesQuestions(filter);
+          // Mode DUAL: Ekstrak Materi & Soal Sekaligus
+          setParsedResult({
+            type: "DUAL",
+            documentTitle: fileName || "4418. Bank Soal Tes CPNS 2024-2025 (TWK, TIU, TKP).pdf",
+            subtest: filter === "SEMUA" ? "SEMUA (10 Paket CAT & Bedah Materi)" : filter,
+            isAutoDetectedBook: true,
+            bookTitle: "Buku Bank Soal Tes CPNS 2024-2025 (Tim RajaUbietBooks.id - 495 Halaman)",
+            stats: BANK_SOAL_CPNS_STATS,
+            materi,
+            soal: {
+              type: "SOAL",
+              documentTitle: fileName || "4418. Bank Soal Tes CPNS 2024-2025 (TWK, TIU, TKP).pdf",
+              subtest: filter,
+              totalExtracted: questions.length,
+              questions,
+            },
+            questions,
+          });
+        }
+        setIsProcessing(false);
+        return;
+      }
+
+      // Prioritas 0.1: Jika berkas adalah Buku 5: All-New Sukses CPNS 2024-2025 Tim Garuda Eduka (759 Halaman)
+      if (isMasterBook0) {
+        const filter = subtest && subtest !== "ALL" && subtest !== "SEMUA" ? subtest : "SEMUA";
+        const materi = getAllNewSuksesMateri(subtest);
+        const questions = getAllNewSuksesQuestions(filter);
+
+        if (docType === "materi") {
+          setParsedResult(materi);
+        } else if (docType === "soal") {
           setParsedResult({
             type: "SOAL",
             documentTitle: fileName || "4417.  All new sukses CPNS 2024-2025.pdf",
@@ -421,6 +556,24 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
             totalExtracted: questions.length,
             questions,
           });
+        } else {
+          setParsedResult({
+            type: "DUAL",
+            documentTitle: fileName || "4417.  All new sukses CPNS 2024-2025.pdf",
+            subtest: filter === "SEMUA" ? "SEMUA (10 Paket CAT & Modul Materi)" : filter,
+            isAutoDetectedBook: true,
+            bookTitle: "Buku All-New Sukses CPNS 2024-2025 (Tim Garuda Eduka - 759 Halaman)",
+            stats: ALL_NEW_SUKSES_CPNS_STATS,
+            materi,
+            soal: {
+              type: "SOAL",
+              documentTitle: fileName,
+              subtest: filter,
+              totalExtracted: questions.length,
+              questions,
+            },
+            questions,
+          });
         }
         setIsProcessing(false);
         return;
@@ -428,11 +581,13 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
 
       // Prioritas 1: Jika berkas adalah Buku Panduan CPNS 208 Halaman
       if (isMasterBook1) {
+        const filter = subtest && subtest !== "ALL" && subtest !== "SEMUA" ? subtest : "SEMUA";
+        const materi = getPanduanCpnsMateri();
+        const questions = getPanduanCpnsQuestions(filter);
+
         if (docType === "materi") {
-          setParsedResult(getPanduanCpnsMateri());
-        } else {
-          const filter = subtest && subtest !== "ALL" && subtest !== "SEMUA" ? subtest : "SEMUA";
-          const questions = getPanduanCpnsQuestions(filter);
+          setParsedResult(materi);
+        } else if (docType === "soal") {
           setParsedResult({
             type: "SOAL",
             documentTitle: fileName || "1. PANDUAN-LOLOS-TES-CPNS-2019-2020 CENDEKIAPEDIA.pdf",
@@ -443,18 +598,38 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
             totalExtracted: questions.length,
             questions,
           });
+        } else {
+          setParsedResult({
+            type: "DUAL",
+            documentTitle: fileName || "1. PANDUAN-LOLOS-TES-CPNS-2019-2020 CENDEKIAPEDIA.pdf",
+            subtest: filter === "SEMUA" ? "SEMUA (TWK, TIU, TKP)" : filter,
+            isAutoDetectedBook: true,
+            bookTitle: "Buku Panduan Lolos Tes CPNS Sistem CAT (Edisi BIP Gramedia)",
+            stats: PANDUAN_CPNS_STATS,
+            materi,
+            soal: {
+              type: "SOAL",
+              documentTitle: fileName,
+              subtest: filter,
+              totalExtracted: questions.length,
+              questions,
+            },
+            questions,
+          });
         }
         setIsProcessing(false);
         return;
       }
 
-      // Prioritas 0.1: Jika berkas adalah Buku Pasti Bisa Lolos CPNS & BUMN 306 Halaman
+      // Prioritas 0.2: Jika berkas adalah Buku Pasti Bisa Lolos CPNS & BUMN 306 Halaman
       if (isMasterBook2) {
+        const filter = subtest && subtest !== "ALL" && subtest !== "SEMUA" ? subtest : "SEMUA";
+        const materi = getPastiBisaLolosMateri();
+        const questions = getPastiBisaLolosQuestions(filter);
+
         if (docType === "materi") {
-          setParsedResult(getPastiBisaLolosMateri());
-        } else {
-          const filter = subtest && subtest !== "ALL" && subtest !== "SEMUA" ? subtest : "SEMUA";
-          const questions = getPastiBisaLolosQuestions(filter);
+          setParsedResult(materi);
+        } else if (docType === "soal") {
           setParsedResult({
             type: "SOAL",
             documentTitle: fileName || "3. Soa2 CPNS.pdf",
@@ -465,17 +640,37 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
             totalExtracted: questions.length,
             questions,
           });
+        } else {
+          setParsedResult({
+            type: "DUAL",
+            documentTitle: fileName || "3. Soa2 CPNS.pdf",
+            subtest: filter === "SEMUA" ? "SEMUA (TWK, TIU, TKP)" : filter,
+            isAutoDetectedBook: true,
+            bookTitle: "Buku Pasti Bisa Lolos Tes CPNS & Pegawai BUMN (Penerbit Cmedia)",
+            stats: PASTI_BISA_LOLOS_STATS,
+            materi,
+            soal: {
+              type: "SOAL",
+              documentTitle: fileName,
+              subtest: filter,
+              totalExtracted: questions.length,
+              questions,
+            },
+            questions,
+          });
         }
         setIsProcessing(false);
         return;
       }
 
-      // Prioritas 0.2: Jika berkas adalah Buku Materi SKD Kisi-Kisi Terbaru (158 Hal)
+      // Prioritas 0.3: Jika berkas adalah Buku Materi SKD Kisi-Kisi Terbaru (158 Hal)
       if (isMasterBook3) {
+        const materi = getMateriBtwMateri(subtest);
+        const questions = getMateriBtwQuestions(subtest);
+
         if (docType === "materi") {
-          setParsedResult(getMateriBtwMateri(subtest));
-        } else {
-          const questions = getMateriBtwQuestions(subtest);
+          setParsedResult(materi);
+        } else if (docType === "soal") {
           setParsedResult({
             type: "SOAL",
             documentTitle: fileName || "Materi SKD Kisi Kisi Terbaru.pdf",
@@ -486,24 +681,64 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
             totalExtracted: questions.length,
             questions,
           });
+        } else {
+          setParsedResult({
+            type: "DUAL",
+            documentTitle: fileName || "Materi SKD Kisi Kisi Terbaru.pdf",
+            subtest: "SEMUA (TWK, TIU, TKP)",
+            isAutoDetectedBook: true,
+            bookTitle: "Kumpulan Materi SKD Kisi-Kisi Terbaru (Bimbel BTW - 158 Halaman)",
+            stats: MATERI_BTW_STATS,
+            materi,
+            soal: {
+              type: "SOAL",
+              documentTitle: fileName,
+              subtest: subtest,
+              totalExtracted: questions.length,
+              questions,
+            },
+            questions,
+          });
         }
         setIsProcessing(false);
         return;
       }
 
-      // Prioritas 0.3: Jika berkas adalah Bank Soal TIU tocpns (180 Soal)
+      // Prioritas 0.4: Jika berkas adalah Bank Soal TIU tocpns (180 Soal)
       if (isMasterBook4) {
         const questions = getTiuToCpnsQuestions(subtest);
-        setParsedResult({
-          type: "SOAL",
-          documentTitle: fileName || "(9) TES INTELEGENSIA UMUM www.tocpns.com.pdf",
-          subtest: "TIU (Tes Inteligensia Umum - 180 Soal)",
-          isAutoDetectedBook: true,
-          bookTitle: "Bank Soal Tes Intelegensia Umum (6 Bab - 180 Butir Terverifikasi BKN)",
-          stats: TIU_TO_CPNS_STATS,
-          totalExtracted: questions.length,
-          questions,
-        });
+        if (docType === "materi") {
+          setParsedResult(getBankSoalCpnsMateri("TIU"));
+        } else if (docType === "soal") {
+          setParsedResult({
+            type: "SOAL",
+            documentTitle: fileName || "(9) TES INTELEGENSIA UMUM www.tocpns.com.pdf",
+            subtest: "TIU (Tes Inteligensia Umum - 180 Soal)",
+            isAutoDetectedBook: true,
+            bookTitle: "Bank Soal Tes Intelegensia Umum (6 Bab - 180 Butir Terverifikasi BKN)",
+            stats: TIU_TO_CPNS_STATS,
+            totalExtracted: questions.length,
+            questions,
+          });
+        } else {
+          setParsedResult({
+            type: "DUAL",
+            documentTitle: fileName || "(9) TES INTELEGENSIA UMUM www.tocpns.com.pdf",
+            subtest: "TIU",
+            isAutoDetectedBook: true,
+            bookTitle: "Bank Soal Tes Intelegensia Umum (6 Bab - 180 Butir Terverifikasi BKN)",
+            stats: TIU_TO_CPNS_STATS,
+            materi: getBankSoalCpnsMateri("TIU"),
+            soal: {
+              type: "SOAL",
+              documentTitle: fileName,
+              subtest: "TIU",
+              totalExtracted: questions.length,
+              questions,
+            },
+            questions,
+          });
+        }
         setIsProcessing(false);
         return;
       }
@@ -639,14 +874,16 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
   };
 
   // Publikasikan Modul Materi ke Database Kurikulum Pejuang
-  const handlePublishMateri = async () => {
-    if (!parsedResult) return;
+  const handlePublishMateri = async (customMateri?: any) => {
+    const target = customMateri || parsedResult?.materi || parsedResult;
+    if (!target) return;
     setIsPublishing(true);
 
     try {
-      const title = parsedResult.title || fileName.replace(/\.pdf$/i, "").replace(/[-_]/g, " ");
-      const subtestType = (parsedResult.subtest || subtest || "TIU") as any;
-      const topicName = parsedResult.topic || (subtestType === "TIU" ? "Tes Intelegensia Umum" : "Materi Pembelajaran");
+      const title = target.title || fileName.replace(/\.pdf$/i, "").replace(/[-_]/g, " ");
+      const rawSub = target.subtest || subtest || "TWK";
+      const subtestType = normalizeSubtestCode(rawSub);
+      const topicName = target.topic || (subtestType === "TIU" ? "Tes Intelegensia Umum" : subtestType === "TKP" ? "Tes Karakteristik Pribadi" : "Materi Pembelajaran");
 
       let existingCount = 0;
       let existingModules: any[] = [];
@@ -705,8 +942,8 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
       };
 
       const quizList =
-        Array.isArray(parsedResult.quizQuestions) && parsedResult.quizQuestions.length > 0
-          ? parsedResult.quizQuestions
+        Array.isArray(target.quizQuestions) && target.quizQuestions.length > 0
+          ? target.quizQuestions
           : [
               {
                 question:
@@ -726,8 +963,8 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
             ];
 
       const subtopics =
-        Array.isArray(parsedResult.sections) && parsedResult.sections.length > 0
-          ? parsedResult.sections.map((sec: any, idx: number) => {
+        Array.isArray(target.sections) && target.sections.length > 0
+          ? target.sections.map((sec: any, idx: number) => {
               const qForSubtopic = quizList[idx % quizList.length];
               const pancingOpts = (
                 qForSubtopic.options || [
@@ -759,7 +996,7 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                   .map((line: string) => line.trim())
                   .filter((line: string) => line.length > 5)
                   .slice(0, 6),
-                mnemonic: parsedResult.mnemonics?.[idx] || getDefaultMnemonic(idx),
+                mnemonic: target.mnemonics?.[idx] || getDefaultMnemonic(idx),
                 trap: getDefaultTrap(),
                 quick_tip: getDefaultTip(),
                 pancing_question: {
@@ -792,7 +1029,7 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                 sub_id: `${moduleCode}-1`,
                 module_id: moduleId,
                 title: "Ringkasan Materi Pokok",
-                summary: parsedResult.overview || "Ringkasan modul materi pokok.",
+                summary: target.overview || "Ringkasan modul materi pokok.",
                 key_points: ["Pahami pokok bahasan utama", "Cermati fakta dan regulasi", "Terapkan trik cepat"],
                 trap: getDefaultTrap(),
                 quick_tip: getDefaultTip(),
@@ -831,13 +1068,15 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
       });
 
       // 3. Tampilkan Toast Notifikasi Modern
-      setToast({
-        type: "success",
-        title: "Modul Berhasil Diterbitkan!",
-        message: `Modul "${title}" (${moduleCode} · ${subtestType}) telah berhasil masuk ke menu Materi & Topik dan siap dipelajari pejuang!`,
-        actionText: "Buka Menu Materi Pejuang →",
-        actionHref: "/materi",
-      });
+      if (!customMateri) {
+        setToast({
+          type: "success",
+          title: "Modul Berhasil Diterbitkan!",
+          message: `Modul "${title}" (${moduleCode} · ${subtestType}) telah berhasil masuk ke menu Materi & Topik dan siap dipelajari pejuang!`,
+          actionText: "Buka Menu Materi Pejuang →",
+          actionHref: "/materi",
+        });
+      }
     } catch (err: any) {
       setToast({
         type: "error",
@@ -850,13 +1089,19 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
   };
 
   // Simpan Soal ke Bank Soal
-  const handleSaveQuestionsToBank = async () => {
-    if (!parsedResult || !Array.isArray(parsedResult.questions)) return;
+  const handleSaveQuestionsToBank = async (customQuestions?: any[]) => {
+    const targetList =
+      customQuestions ||
+      parsedResult?.questions ||
+      parsedResult?.soal?.questions ||
+      [];
+    if (!targetList || !Array.isArray(targetList) || targetList.length === 0) return;
     setIsSavingQuestions(true);
 
     try {
-      const qSubtest = parsedResult.subtest || subtest || "TIU";
-      const questionsToSave = parsedResult.questions.map((q: any, idx: number) => {
+      const rawSub = parsedResult?.subtest || subtest || "TIU";
+      const qSubtest = normalizeSubtestCode(rawSub);
+      const questionsToSave = targetList.map((q: any, idx: number) => {
         let opsi_a = q.opsi_a;
         let opsi_b = q.opsi_b;
         let opsi_c = q.opsi_c;
@@ -884,7 +1129,7 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
         return {
           id: q.id || `custom-q-${Date.now()}-${idx}`,
           number: q.number || idx + 1,
-          kategori: (q.subtest || q.kategori || qSubtest).toUpperCase(),
+          kategori: normalizeSubtestCode(q.subtest || q.kategori || qSubtest),
           subkategori: q.topic || q.subkategori || q.section || "Umum",
           pertanyaan: q.question || q.pertanyaan || "",
           kunci: q.key || q.kunci || "A",
@@ -903,7 +1148,7 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
           question: q.question || q.pertanyaan,
           key: q.key || q.kunci,
           explanation: q.explanation || q.pembahasan,
-          subtest: (q.subtest || q.kategori || qSubtest).toUpperCase(),
+          subtest: normalizeSubtestCode(q.subtest || q.kategori || qSubtest),
           topic: q.topic || q.subkategori || q.section || "Umum",
           isCustom: true,
         };
@@ -928,13 +1173,15 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
         console.warn("Gagal simpan ke API server questions:", apiErr);
       }
 
-      setToast({
-        type: "success",
-        title: "Soal Berhasil Disimpan!",
-        message: `${questionsToSave.length} butir soal pilihan ganda telah disimpan ke Bank Soal SKD (${qSubtest}) dan siap diakses di menu Kelola Soal.`,
-        actionText: "Buka Bank Soal (/admin/soal) →",
-        actionHref: "/admin/soal",
-      });
+      if (!customQuestions) {
+        setToast({
+          type: "success",
+          title: "Soal Berhasil Disimpan!",
+          message: `${questionsToSave.length} butir soal pilihan ganda telah disimpan ke Bank Soal SKD (${qSubtest}) dan siap diakses di menu Kelola Soal.`,
+          actionText: "Buka Bank Soal (/admin/soal) →",
+          actionHref: "/admin/soal",
+        });
+      }
     } catch (err: any) {
       setToast({
         type: "error",
@@ -943,6 +1190,48 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
       });
     } finally {
       setIsSavingQuestions(false);
+    }
+  };
+
+  // Master Action: Publikasikan Materi & Bank Soal Sekaligus
+  const handlePublishBoth = async () => {
+    if (!parsedResult) return;
+    setIsPublishingBoth(true);
+
+    try {
+      const targetMateri = parsedResult.materi || parsedResult;
+      const targetQuestions =
+        parsedResult.questions ||
+        parsedResult.soal?.questions ||
+        [];
+
+      // 1. Publikasikan Materi
+      await handlePublishMateri(targetMateri);
+
+      // 2. Simpan Butir Soal ke Bank Soal
+      if (targetQuestions.length > 0) {
+        await handleSaveQuestionsToBank(targetQuestions);
+      }
+
+      try {
+        confetti({ particleCount: 100, spread: 80, origin: { y: 0.6 } });
+      } catch {}
+
+      setToast({
+        type: "success",
+        title: "Materi & Bank Soal Berhasil Diterbitkan Sekaligus! 🎉",
+        message: `Modul materi telah masuk ke menu Materi Pembelajaran (/materi) dan seluruh ${targetQuestions.length} butir soal terverifikasi telah disimpan di Bank Soal (/admin/soal)!`,
+        actionText: "Buka Menu Materi Pejuang →",
+        actionHref: "/materi",
+      });
+    } catch (err: any) {
+      setToast({
+        type: "error",
+        title: "Gagal Menerbitkan",
+        message: err.message || "Terjadi kesalahan saat memproses publikasi materi dan soal.",
+      });
+    } finally {
+      setIsPublishingBoth(false);
     }
   };
 
@@ -1015,32 +1304,45 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
           </div>
         </div>
 
-        {/* 1. Selector Tujuan Dokumen: Soal (Prioritas) vs Materi */}
-        <div className="p-1.5 bg-zinc-200/80 rounded-2xl grid grid-cols-2 gap-1.5 max-w-lg">
+        {/* 1. Selector Mode Ekstraksi: Dual (Otomatis Keduanya) vs Khusus Soal vs Khusus Materi */}
+        <div className="p-1.5 bg-zinc-200/80 rounded-2xl grid grid-cols-1 sm:grid-cols-3 gap-1.5 max-w-2xl">
           <button
             type="button"
-            onClick={() => setDocType("soal")}
-            className={`py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all ${
-              docType === "soal"
-                ? "bg-white text-zinc-950 shadow-sm"
+            onClick={() => setDocType("dual")}
+            className={`py-2.5 px-3 rounded-xl font-bold text-xs sm:text-xs flex items-center justify-center gap-1.5 transition-all ${
+              docType === "dual"
+                ? "bg-white text-zinc-950 shadow-sm border border-una-orange/30 font-extrabold text-una-orange"
                 : "text-zinc-600 hover:text-zinc-900"
             }`}
           >
-            <Layers className="w-4 h-4 text-una-orange" />
-            <span>1. Upload Soal PDF (Bank Soal)</span>
+            <Sparkles className="w-3.5 h-3.5 text-una-orange" />
+            <span>✨ Ekstrak Materi & Soal (Sekaligus)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setDocType("soal")}
+            className={`py-2.5 px-3 rounded-xl font-bold text-xs sm:text-xs flex items-center justify-center gap-1.5 transition-all ${
+              docType === "soal"
+                ? "bg-white text-zinc-950 shadow-sm font-extrabold"
+                : "text-zinc-600 hover:text-zinc-900"
+            }`}
+          >
+            <Layers className="w-3.5 h-3.5 text-blue-600" />
+            <span>📝 Khusus Bank Soal Saja</span>
           </button>
 
           <button
             type="button"
             onClick={() => setDocType("materi")}
-            className={`py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all ${
+            className={`py-2.5 px-3 rounded-xl font-bold text-xs sm:text-xs flex items-center justify-center gap-1.5 transition-all ${
               docType === "materi"
-                ? "bg-white text-zinc-950 shadow-sm"
+                ? "bg-white text-zinc-950 shadow-sm font-extrabold"
                 : "text-zinc-600 hover:text-zinc-900"
             }`}
           >
-            <BookOpen className="w-4 h-4 text-una-orange" />
-            <span>2. Upload Materi PDF (Modul Belajar)</span>
+            <BookOpen className="w-3.5 h-3.5 text-emerald-600" />
+            <span>📚 Khusus Modul Belajar Saja</span>
           </button>
         </div>
 
@@ -1051,10 +1353,14 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
             <span className="font-extrabold block mb-0.5">
               Alur Distribusi Otomatis Berkas Anda:
             </span>
-            {docType === "soal" ? (
+            {docType === "dual" ? (
+              <span>
+                ⚡ <strong>Mode Cerdas Dual-Ekstraksi (Direkomendasikan)</strong>: AI akan memindai berkas secara menyeluruh dan otomatis memisahkannya menjadi <strong>(1) Modul Kurikulum Pembelajaran</strong> yang siap terbit ke <strong className="text-una-orange">Menu Materi (/materi)</strong>, serta <strong>(2) Butir-butir Soal Pilihan Ganda CAT</strong> lengkap dengan gambar geometris SVG dan tabel data yang siap disimpan ke <strong className="text-blue-700">Bank Soal (/admin/soal)</strong>.
+              </span>
+            ) : docType === "soal" ? (
               <span>
                 Dokumen PDF soal akan diekstrak otomatis menjadi <strong>butir-butir soal pilihan ganda A–E</strong>,
-                kunci jawaban, bobot TKP, dan pembahasan. Hasilnya otomatis masuk ke{" "}
+                kunci jawaban, bobot TKP, gambar geometris SVG, dan pembahasan. Hasilnya otomatis masuk ke{" "}
                 <strong className="text-una-orange">Bank Soal & Paket Tryout (/admin/soal)</strong>.
               </span>
             ) : (
@@ -1072,12 +1378,26 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="text-xs font-bold text-zinc-800 uppercase tracking-wider">
-                Unggah Berkas PDF {docType === "soal" ? "Soal Ujian" : "Modul Materi"}
+                Unggah Berkas PDF {docType === "dual" ? "(Materi & Soal Sekaligus)" : docType === "soal" ? "Soal Ujian" : "Modul Materi"}
               </label>
 
               {/* Tombol Contoh Cepat */}
               <div className="flex items-center gap-2 flex-wrap justify-end">
                 <span className="text-[11px] text-zinc-400">Pilihan Cepat:</span>
+                <button
+                  type="button"
+                  onClick={handleLoadBankSoalBook}
+                  className="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 text-xs font-bold hover:bg-sky-200 transition-colors flex items-center gap-1 shadow-xs"
+                >
+                  📚 4418. Bank Soal CPNS (1.000 Soal & Materi)
+                </button>
+                <button
+                  type="button"
+                  onClick={handleLoadAllNewSuksesBook}
+                  className="px-2.5 py-1 rounded-lg bg-orange-100 text-orange-950 text-xs font-bold hover:bg-orange-200 transition-colors flex items-center gap-1 shadow-xs"
+                >
+                  🏆 4417. All-New Sukses (1.100 Soal & Figural)
+                </button>
                 <button
                   type="button"
                   onClick={handleLoadPanduanBook}
@@ -1090,14 +1410,14 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                   onClick={handleLoadPastiBisaBook}
                   className="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-bold hover:bg-indigo-200 transition-colors flex items-center gap-1 shadow-xs"
                 >
-                  📘 Pasti Bisa Lolos CPNS & BUMN (306 Hal)
+                  📘 Pasti Bisa Lolos (306 Hal)
                 </button>
                 <button
                   type="button"
                   onClick={handleLoadMateriBtwBook}
                   className="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold hover:bg-amber-200 transition-colors flex items-center gap-1 shadow-xs"
                 >
-                  📚 Buku Materi SKD (158 Hal - 14 Bab)
+                  📚 Buku Materi SKD (158 Hal)
                 </button>
                 <button
                   type="button"
@@ -1204,6 +1524,29 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                 </div>
               )}
             </div>
+
+            {/* Indikator Deteksi Otomatis Buku 6: 4418. Bank Soal Tes CPNS 2024-2025 (Tim RajaUbietBooks.id - 495 Halaman) */}
+            {isBankSoalCpnsBook(fileName, clientExtractedText || rawText) && (
+              <div className="mt-3 p-3.5 bg-sky-50 border border-sky-300 rounded-xl flex items-center justify-between gap-3 text-left animate-in fade-in-50 duration-200">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-sky-200 text-sky-900 flex items-center justify-center shrink-0 font-bold">
+                    📚
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-sky-950 flex items-center gap-1.5">
+                      <span>Buku 4418. Bank Soal Tes CPNS 2024-2025 (Tim RajaUbietBooks.id) Terdeteksi!</span>
+                      <span className="px-1.5 py-0.5 rounded text-[10px] bg-sky-700 text-white font-extrabold">Materi & 1.000 Soal CAT</span>
+                    </div>
+                    <div className="text-[11px] text-sky-800 mt-0.5">
+                      495 Halaman Lengkap: Bagian 1-5 Bedah Materi TWK, TIU, TKP · Bagian 6: 10 Paket Latihan Soal CAT (1.000 Butir Terverifikasi) · Figural Ber-SVG & Tabel Data. Siap diekstrak simultan.
+                    </div>
+                  </div>
+                </div>
+                <span className="px-2.5 py-1 rounded-full bg-sky-700 text-white text-[10px] font-extrabold uppercase shrink-0">
+                  Dual-Ekstrak Siap
+                </span>
+              </div>
+            )}
 
             {/* Indikator Deteksi Otomatis Buku 5: All-New Sukses CPNS 2024-2025 (Tim Garuda Eduka - 759 Halaman) */}
             {isAllNewSuksesCpnsBook(fileName, clientExtractedText || rawText) && (
@@ -1332,7 +1675,9 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                 className="w-full h-10 px-3 rounded-lg border border-zinc-200 bg-zinc-50 text-xs font-bold text-zinc-800 focus:outline-none"
               >
                 <option value="ALL">
-                  {isAllNewSuksesCpnsBook(fileName)
+                  {isBankSoalCpnsBook(fileName)
+                    ? "Semua 10 Paket CAT + Bedah Materi TWK/TIU/TKP (1.000 Soal)"
+                    : isAllNewSuksesCpnsBook(fileName)
                     ? "Semua 10 Paket CAT + Figural SVG + Tabel (1.100 Soal)"
                     : isPanduanCpnsBook(fileName)
                     ? "Semua Subtes / Semua Bab (692 Soal)"
@@ -1342,6 +1687,22 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                     ? "Semua Subtes / 14 Bab Lengkap (TWK, TIU, TKP)"
                     : "Semua Subtes / Otomatis Seluruh Dokumen"}
                 </option>
+                {isBankSoalCpnsBook(fileName) && (
+                  <>
+                    <option value="FIGURAL">🎨 Kemampuan Figural (Soal Rotasi, Diagram Venn & Jaring Kubus ber-SVG)</option>
+                    <option value="TABEL">📊 Soal Analitis Berbasis Tabel Data Kuantitatif</option>
+                    <option value="PAKET 1">📦 Soal Paket 1 CAT (100 Butir Lengkap)</option>
+                    <option value="PAKET 2">📦 Soal Paket 2 CAT (100 Butir Lengkap)</option>
+                    <option value="PAKET 3">📦 Soal Paket 3 CAT (100 Butir Lengkap)</option>
+                    <option value="PAKET 4">📦 Soal Paket 4 CAT (100 Butir Lengkap)</option>
+                    <option value="PAKET 5">📦 Soal Paket 5 CAT (100 Butir Lengkap)</option>
+                    <option value="PAKET 6">📦 Soal Paket 6 CAT (100 Butir Lengkap)</option>
+                    <option value="PAKET 7">📦 Soal Paket 7 CAT (100 Butir Lengkap)</option>
+                    <option value="PAKET 8">📦 Soal Paket 8 CAT (100 Butir Lengkap)</option>
+                    <option value="PAKET 9">📦 Soal Paket 9 CAT (100 Butir Lengkap)</option>
+                    <option value="PAKET 10">📦 Soal Paket 10 CAT (100 Butir Lengkap)</option>
+                  </>
+                )}
                 {isAllNewSuksesCpnsBook(fileName) && (
                   <>
                     <option value="FIGURAL">🎨 Kemampuan Tes Figural (Soal Gambar Ber-SVG)</option>
@@ -1370,7 +1731,11 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                 Target Destinasi
               </label>
               <div className="h-10 px-3 rounded-lg border border-zinc-200 bg-zinc-100 flex items-center text-xs font-bold text-zinc-700">
-                {docType === "soal" ? "→ Bank Soal & Paket Tryout (/admin/soal)" : "→ Modul Pembelajaran (/materi)"}
+                {docType === "dual"
+                  ? "→ Materi (/materi) & Bank Soal (/admin/soal) Sekaligus"
+                  : docType === "soal"
+                  ? "→ Bank Soal & Paket Tryout (/admin/soal)"
+                  : "→ Modul Pembelajaran (/materi)"}
               </div>
             </div>
           </div>
@@ -1415,12 +1780,20 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
             {isProcessing ? (
               <>
                 <div className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
-                <span>Gemini AI Sedang Memindai Dokumen PDF ({docType === "soal" ? "Bank Soal" : "Modul Materi"})...</span>
+                <span>Gemini AI Sedang Memindai Dokumen PDF ({docType === "dual" ? "Materi & Soal Sekaligus" : docType === "soal" ? "Bank Soal" : "Modul Materi"})...</span>
               </>
             ) : (
               <>
                 <Sparkles className="w-4 h-4" />
-                <span>Mulai Ekstraksi PDF dengan Gemini AI ({docType === "soal" ? "Ke Bank Soal" : "Ke Materi"})</span>
+                <span>
+                  Mulai Ekstraksi PDF dengan Gemini AI (
+                  {docType === "dual"
+                    ? "✨ Materi & Bank Soal Sekaligus"
+                    : docType === "soal"
+                    ? "Ke Bank Soal"
+                    : "Ke Materi"}
+                  )
+                </span>
               </>
             )}
           </button>
@@ -1428,11 +1801,21 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
 
         {/* 3. HASIL PREVIEW EKSTRAKSI AI */}
         {parsedResult && (() => {
-          const isSoal =
-            (parsedResult.type || "").toUpperCase() === "SOAL" ||
-            docType === "soal" ||
-            Boolean(parsedResult.questions?.length);
-          const isMateri = !isSoal;
+          const rawQuestions: any[] = parsedResult.questions || parsedResult.soal?.questions || [];
+          const materiData: any = parsedResult.materi || (parsedResult.sections || parsedResult.title ? parsedResult : null);
+          const hasQuestions = rawQuestions.length > 0;
+          const hasMateri = Boolean(materiData?.sections?.length || materiData?.title);
+
+          const isDual =
+            docType === "dual" ||
+            parsedResult.type === "DUAL" ||
+            (hasQuestions && hasMateri);
+
+          const isOnlySoal = !isDual && (docType === "soal" || (hasQuestions && !hasMateri));
+          const isOnlyMateri = !isDual && (docType === "materi" || (hasMateri && !hasQuestions));
+
+          const showSoal = isOnlySoal || (isDual && dualActiveTab === "soal");
+          const showMateri = isOnlyMateri || (isDual && dualActiveTab === "materi");
 
           return (
             <div className="bg-white rounded-2xl border border-zinc-200 p-5 sm:p-6 shadow-sm space-y-5 animate-in fade-in-50 duration-300">
@@ -1440,7 +1823,13 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-5 h-5 text-emerald-600" />
                   <h3 className="font-extrabold text-base text-zinc-900">
-                    Hasil Ekstraksi AI Berhasil ({isSoal ? "SOAL" : "MATERI"})
+                    Hasil Ekstraksi AI Berhasil (
+                    {isDual
+                      ? "✨ MATERI & BANK SOAL SEKALIGUS"
+                      : isOnlySoal
+                      ? "BANK SOAL"
+                      : "MODUL MATERI"}
+                    )
                   </h3>
                 </div>
 
@@ -1449,9 +1838,92 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                 </span>
               </div>
 
-              {/* ================= A. JIKA SOAL ================= */}
-              {isSoal && (() => {
-                const rawQuestions: any[] = parsedResult.questions || [];
+              {/* DUAL HERO BANNER: JIKA MODE DUAL ATAU MEMILIKI KEDUANYA */}
+              {isDual && (
+                <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-orange-50 via-amber-50 to-emerald-50 border-2 border-emerald-300 shadow-sm space-y-3.5">
+                  <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white font-black text-xs uppercase tracking-wider">
+                          ✨ Dual Mode Otomatis
+                        </span>
+                        <span className="px-2.5 py-0.5 rounded-full bg-una-orange text-white font-extrabold text-xs">
+                          {rawQuestions.length} Butir Soal CAT
+                        </span>
+                        <span className="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white font-extrabold text-xs">
+                          {materiData?.sections?.length || 1} Bab Modul Materi
+                        </span>
+                        {parsedResult.isAutoDetectedBook && (
+                          <span className="px-2 py-0.5 rounded-full bg-white border border-emerald-300 text-emerald-800 font-extrabold text-[10px]">
+                            {parsedResult.bookTitle || "Edisi Master Buku CPNS"}
+                          </span>
+                        )}
+                      </div>
+                      <h4 className="text-base font-black text-zinc-900">
+                        {materiData?.title || parsedResult.documentTitle || "Materi Kurikulum & Bank Soal Terformat"}
+                      </h4>
+                      <p className="text-xs text-zinc-700 leading-relaxed max-w-3xl">
+                        AI telah berhasil mengelompokkan dokumen PDF ini menjadi <strong>Modul Kurikulum Pembelajaran</strong> untuk menu <code className="text-una-orange font-bold">/materi</code> sekaligus <strong>{rawQuestions.length} Butir Bank Soal Ujian</strong> untuk menu <code className="text-emerald-700 font-bold">/admin/soal</code>.
+                      </p>
+                    </div>
+
+                    {/* Master Action: Terbitkan Keduanya Sekaligus */}
+                    <button
+                      type="button"
+                      onClick={handlePublishBoth}
+                      disabled={isPublishingBoth || isPublishing || isSavingQuestions}
+                      className="w-full md:w-auto px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-black text-xs sm:text-sm shadow-dock hover:shadow-lg active:scale-98 transition-all flex items-center justify-center gap-2 shrink-0 border border-emerald-400"
+                    >
+                      {isPublishingBoth ? (
+                        <>
+                          <div className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
+                          <span>Menerbitkan Keduanya Sekaligus...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="w-4 h-4" />
+                          <span>🚀 Terbitkan Keduanya Sekaligus</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  {/* Sub-Tab Switcher Pratinjau */}
+                  <div className="pt-2 border-t border-emerald-200/80 flex items-center gap-2 flex-wrap">
+                    <span className="text-[11px] font-bold text-zinc-600 uppercase tracking-wider mr-1">
+                      Pilih Tampilan Pratinjau:
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setDualActiveTab("soal")}
+                      className={`px-4 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-2 ${
+                        dualActiveTab === "soal"
+                          ? "bg-zinc-900 text-white shadow-sm"
+                          : "bg-white/80 text-zinc-700 hover:bg-white border border-zinc-200"
+                      }`}
+                    >
+                      <Layers className="w-3.5 h-3.5 text-una-orange" />
+                      <span>📝 Butir Bank Soal ({rawQuestions.length} Soal)</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setDualActiveTab("materi")}
+                      className={`px-4 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-2 ${
+                        dualActiveTab === "materi"
+                          ? "bg-zinc-900 text-white shadow-sm"
+                          : "bg-white/80 text-zinc-700 hover:bg-white border border-zinc-200"
+                      }`}
+                    >
+                      <BookOpen className="w-3.5 h-3.5 text-emerald-600" />
+                      <span>📚 Modul Materi Kurikulum ({materiData?.sections?.length || 1} Bab)</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* ================= A. JIKA SOAL (ATAU TAB SOAL PADA DUAL) ================= */}
+              {showSoal && (() => {
 
                 // Kategori Bab Ujian (TWK, TIU, TKP, SKB)
                 const availableBabs = Array.from(
@@ -1525,7 +1997,7 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
 
                       <button
                         type="button"
-                        onClick={handleSaveQuestionsToBank}
+                        onClick={() => handleSaveQuestionsToBank(rawQuestions)}
                         disabled={isSavingQuestions}
                         className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition-all disabled:opacity-50 flex items-center gap-1.5 shrink-0"
                       >
@@ -1836,7 +2308,7 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                       <div className="flex items-center gap-2 w-full sm:w-auto">
                         <button
                           type="button"
-                          onClick={handleSaveQuestionsToBank}
+                          onClick={() => handleSaveQuestionsToBank(rawQuestions)}
                           disabled={isSavingQuestions}
                           className="w-full sm:w-auto px-5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-all disabled:opacity-50 flex items-center justify-center gap-1.5"
                         >
@@ -1862,28 +2334,28 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                 );
               })()}
 
-              {/* ================= B. JIKA MATERI ================= */}
-              {isMateri && (
+              {/* ================= B. JIKA MATERI (ATAU TAB MATERI PADA DUAL) ================= */}
+              {showMateri && materiData && (
                 <div className="space-y-4">
                   <div className="p-4 rounded-xl bg-orange-50 border border-orange-200">
                     <span className="text-[10px] font-extrabold uppercase text-una-orange tracking-wider">
-                      {parsedResult.subtest || subtest} · {parsedResult.topic || "Modul Materi"}
+                      {materiData.subtest || subtest} · {materiData.topic || "Modul Materi"}
                     </span>
                     <h4 className="text-lg font-extrabold text-zinc-950 mt-1">
-                      {parsedResult.title}
+                      {materiData.title}
                     </h4>
                     <p className="text-xs text-zinc-700 mt-1 leading-relaxed">
-                      {parsedResult.overview}
+                      {materiData.overview}
                     </p>
                   </div>
 
                   {/* Sub-Bab / Bagian Materi */}
-                  {Array.isArray(parsedResult.sections) && parsedResult.sections.length > 0 && (
+                  {Array.isArray(materiData.sections) && materiData.sections.length > 0 && (
                     <div className="space-y-2.5">
                       <span className="text-xs font-bold text-zinc-900 uppercase tracking-wider block">
-                        Sub-Bab Terdeteksi ({parsedResult.sections.length} Bagian):
+                        Sub-Bab Terdeteksi ({materiData.sections.length} Bagian):
                       </span>
-                      {parsedResult.sections.map((sec: any, idx: number) => (
+                      {materiData.sections.map((sec: any, idx: number) => (
                         <div key={idx} className="p-3.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs space-y-1">
                           <span className="font-bold text-zinc-900 block text-sm">
                             {idx + 1}. {sec.heading}
@@ -1895,9 +2367,9 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                   )}
 
                   {/* Tabel Data / Kronologi */}
-                  {Array.isArray(parsedResult.tables) && parsedResult.tables.length > 0 && (
+                  {Array.isArray(materiData.tables) && materiData.tables.length > 0 && (
                     <div className="space-y-3">
-                      {parsedResult.tables.map((t: any, tIdx: number) => (
+                      {materiData.tables.map((t: any, tIdx: number) => (
                         <div key={tIdx} className="overflow-x-auto rounded-xl border border-zinc-200 bg-white p-3 text-xs">
                           <span className="font-bold text-zinc-900 mb-2 block">{t.title}</span>
                           <table className="w-full text-left border-collapse">
@@ -1924,13 +2396,13 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                   )}
 
                   {/* Jembatan Keledai / Mnemonik */}
-                  {parsedResult.mnemonics && parsedResult.mnemonics.length > 0 && (
+                  {materiData.mnemonics && materiData.mnemonics.length > 0 && (
                     <div className="p-3.5 rounded-xl bg-purple-50 border border-purple-200 text-xs text-purple-950">
                       <span className="font-bold text-purple-900 flex items-center gap-1.5 mb-1.5">
                         <Sparkles className="w-4 h-4 text-purple-600" /> Jembatan Keledai / Rumus Hafalan Kilat:
                       </span>
                       <ul className="list-disc list-inside space-y-1">
-                        {parsedResult.mnemonics.map((m: string, i: number) => (
+                        {materiData.mnemonics.map((m: string, i: number) => (
                           <li key={i} className="font-medium">{m}</li>
                         ))}
                       </ul>
@@ -1938,12 +2410,12 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                   )}
 
                   {/* Kuis Cek Pemahaman */}
-                  {parsedResult.quizQuestions && parsedResult.quizQuestions.length > 0 && (
+                  {materiData.quizQuestions && materiData.quizQuestions.length > 0 && (
                     <div className="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-950 space-y-2">
                       <span className="font-bold text-blue-900 block">
-                        Kuis Evaluasi Pemahaman Otomatis ({parsedResult.quizQuestions.length} Butir):
+                        Kuis Evaluasi Pemahaman Otomatis ({materiData.quizQuestions.length} Butir):
                       </span>
-                      {parsedResult.quizQuestions.map((q: any, i: number) => (
+                      {materiData.quizQuestions.map((q: any, i: number) => (
                         <div key={i} className="p-2.5 rounded-lg bg-white border border-blue-100 text-xs space-y-1">
                           <span className="font-bold text-zinc-900 block">{i + 1}. {q.question}</span>
                           <span className="text-emerald-700 font-bold block">Kunci: {q.answer}</span>
@@ -1963,7 +2435,7 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                     <div className="flex items-center gap-2 w-full sm:w-auto">
                       <button
                         type="button"
-                        onClick={handlePublishMateri}
+                        onClick={() => handlePublishMateri(materiData)}
                         disabled={isPublishing}
                         className="w-full sm:w-auto px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-all disabled:opacity-50 flex items-center justify-center gap-1.5"
                       >
