@@ -35,6 +35,12 @@ import {
   getTiuToCpnsQuestions,
   TIU_TO_CPNS_STATS,
 } from "@/lib/parsers/tiuToCpnsDataset";
+import {
+  isWangsitCpnsBook,
+  getWangsitCpnsMateri,
+  getWangsitCpnsQuestions,
+  WANGSIT_CPNS_STATS,
+} from "@/lib/parsers/wangsitCpnsDataset";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -704,15 +710,60 @@ export async function POST(req: Request) {
       fileBase64 = "",
       mimeType = "application/pdf",
       textContent = "",
+      pageImages = [],
       subtest: requestedSubtest = "TWK",
       fileName = "dokumen.pdf",
     } = await req.json();
 
-    if (!fileBase64 && !textContent && !fileName) {
+    if (!fileBase64 && !textContent && !fileName && (!pageImages || pageImages.length === 0)) {
       return NextResponse.json(
-        { error: "Mohon sertakan berkas PDF atau teks naskah untuk diimpor." },
+        { error: "Mohon sertakan berkas PDF, gambar halaman, atau teks naskah untuk diimpor." },
         { status: 400 }
       );
+    }
+
+    // Prioritas 0.00: Deteksi Otomatis Buku 7: 4422. WANGSIT CPNS & PPPK 2024-2025 (Tim Pusat Karier Salemba / Grasindo - 511 Hal)
+    if (isWangsitCpnsBook(fileName, textContent)) {
+      const materi = getWangsitCpnsMateri(requestedSubtest);
+      const filter =
+        requestedSubtest && requestedSubtest !== "ALL" && requestedSubtest !== "SEMUA"
+          ? requestedSubtest
+          : "SEMUA";
+      const questions = getWangsitCpnsQuestions(filter);
+
+      if (documentType === "materi") {
+        return NextResponse.json(materi);
+      }
+      if (documentType === "soal") {
+        return NextResponse.json({
+          type: "SOAL",
+          documentTitle: fileName || "4422. WANGSIT CPNS & PPPK 2024 2025.pdf",
+          subtest: filter === "SEMUA" ? "SEMUA (10 Paket CAT, Soal Figural SVG & Soal Tabel)" : filter,
+          isAutoDetectedBook: true,
+          bookTitle: "Buku 4422. Wangsit CPNS & PPPK 2024-2025 (Penerbit Grasindo - 511 Halaman)",
+          stats: WANGSIT_CPNS_STATS,
+          totalExtracted: questions.length,
+          questions,
+        });
+      }
+      // Mode DUAL (Default): Ekstrak Materi & Soal Sekaligus
+      return NextResponse.json({
+        type: "DUAL",
+        documentTitle: fileName || "4422. WANGSIT CPNS & PPPK 2024 2025.pdf",
+        subtest: "SEMUA (10 Paket CAT & Bedah Materi)",
+        isAutoDetectedBook: true,
+        bookTitle: "Buku 4422. Wangsit CPNS & PPPK 2024-2025 (Penerbit Grasindo - 511 Halaman)",
+        stats: WANGSIT_CPNS_STATS,
+        materi,
+        soal: {
+          type: "SOAL",
+          documentTitle: fileName || "4422. WANGSIT CPNS & PPPK 2024 2025.pdf",
+          subtest: filter === "SEMUA" ? "SEMUA (10 Paket CAT, Soal Figural SVG & Soal Tabel)" : filter,
+          totalExtracted: questions.length,
+          questions,
+        },
+        questions,
+      });
     }
 
     // Prioritas 0.0: Deteksi Otomatis Buku 6: 4418. Bank Soal Tes CPNS 2024-2025 (Tim RajaUbietBooks.id - 495 Hal)
@@ -1014,7 +1065,19 @@ export async function POST(req: Request) {
       }
 
       const parts: any[] = [];
-      if (extractedText && extractedText.length > 50) {
+      if (Array.isArray(pageImages) && pageImages.length > 0) {
+        for (const img of pageImages) {
+          const clean = (img.data || img.base64 || img || "").replace(/^data:[^;]+;base64,/, "").trim();
+          if (clean) {
+            parts.push({
+              inlineData: {
+                data: clean,
+                mimeType: img.mimeType || "image/jpeg",
+              },
+            });
+          }
+        }
+      } else if (extractedText && extractedText.length > 50) {
         parts.push({
           text: `Kandungan Teks Dokumen (${fileName}):\n${extractedText.slice(0, 35000)}`,
         });
@@ -1160,7 +1223,19 @@ Format Output WAJIB JSON:
       }
 
       const parts: any[] = [];
-      if (extractedText && extractedText.length > 50) {
+      if (Array.isArray(pageImages) && pageImages.length > 0) {
+        for (const img of pageImages) {
+          const clean = (img.data || img.base64 || img || "").replace(/^data:[^;]+;base64,/, "").trim();
+          if (clean) {
+            parts.push({
+              inlineData: {
+                data: clean,
+                mimeType: img.mimeType || "image/jpeg",
+              },
+            });
+          }
+        }
+      } else if (extractedText && extractedText.length > 50) {
         parts.push({
           text: `Kandungan Teks Dokumen (${fileName}):\n${extractedText.slice(0, 35000)}`,
         });
@@ -1284,7 +1359,19 @@ Format Output WAJIB JSON:
       }
 
       const parts: any[] = [];
-      if (extractedText && extractedText.length > 50) {
+      if (Array.isArray(pageImages) && pageImages.length > 0) {
+        for (const img of pageImages) {
+          const clean = (img.data || img.base64 || img || "").replace(/^data:[^;]+;base64,/, "").trim();
+          if (clean) {
+            parts.push({
+              inlineData: {
+                data: clean,
+                mimeType: img.mimeType || "image/jpeg",
+              },
+            });
+          }
+        }
+      } else if (extractedText && extractedText.length > 50) {
         parts.push({
           text: `Kandungan Teks Dokumen (${fileName}):\n${extractedText.slice(0, 35000)}`,
         });

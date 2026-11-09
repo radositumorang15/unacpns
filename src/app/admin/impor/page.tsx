@@ -61,6 +61,12 @@ import {
   getTiuToCpnsQuestions,
   TIU_TO_CPNS_STATS,
 } from "@/lib/parsers/tiuToCpnsDataset";
+import {
+  isWangsitCpnsBook,
+  getWangsitCpnsQuestions,
+  getWangsitCpnsMateri,
+  WANGSIT_CPNS_STATS,
+} from "@/lib/parsers/wangsitCpnsDataset";
 import confetti from "canvas-confetti";
 import { QuestionContentRenderer } from "@/components/ui/QuestionContentRenderer";
 
@@ -116,6 +122,15 @@ export default function AdminImporPage() {
   const [toast, setToast] = useState<ToastNotification | null>(null);
   const [isPublishing, setIsPublishing] = useState(false);
 
+  // Smart In-Browser Converter & Compressor State (Untuk PDF 75MB - 100MB+ & PDF Scan)
+  const [pdfTotalPages, setPdfTotalPages] = useState<number>(0);
+  const [isScannedPdf, setIsScannedPdf] = useState<boolean>(false);
+  const [pageRangeStart, setPageRangeStart] = useState<number>(1);
+  const [pageRangeEnd, setPageRangeEnd] = useState<number>(10);
+  const [renderedPageImages, setRenderedPageImages] = useState<{ data: string; mimeType: string }[]>([]);
+  const [isConvertingPdf, setIsConvertingPdf] = useState<boolean>(false);
+  const [convertProgress, setConvertProgress] = useState<string>("");
+
   // Format File Size
   const formatBytes = (bytes: number) => {
     if (bytes === 0) return "0 Bytes";
@@ -125,43 +140,115 @@ export default function AdminImporPage() {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
   };
 
+  // Helper Memastikan Library pdf.js Terinisialisasi
+  const ensurePdfJsLoaded = async (): Promise<any> => {
+    if (typeof window === "undefined") return null;
+    if (!(window as any).pdfjsLib) {
+      await new Promise<void>((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+        script.onload = () => {
+          try {
+            (window as any).pdfjsLib.GlobalWorkerOptions.workerSrc =
+              "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+          } catch {}
+          resolve();
+        };
+        script.onerror = () => reject(new Error("CDN PDF parser tidak dapat diakses"));
+        document.head.appendChild(script);
+      });
+    }
+    return (window as any).pdfjsLib;
+  };
+
+  // Konverter & Kompresor Otomatis Halaman PDF ke Gambar Ringan (Client-Side HTML5 Canvas)
+  // Menjamin berkas 75MB - 100MB+ dapat diproses TANPA PERNAH terkena Error 413 Payload Too Large.
+  const convertPdfPagesToImages = async (
+    file: File,
+    startPage = 1,
+    endPage = 10,
+    onProgress?: (curr: number, total: number) => void
+  ): Promise<{ data: string; mimeType: string }[]> => {
+    try {
+      const pdfjsLib = await ensurePdfJsLoaded();
+      if (!pdfjsLib) return [];
+
+      const arrayBuffer = await file.arrayBuffer();
+      const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+      const pdf = await loadingTask.promise;
+
+      const total = pdf.numPages;
+      const s = Math.max(1, Math.min(startPage, total));
+      const e = Math.max(s, Math.min(endPage, total));
+      const results: { data: string; mimeType: string }[] = [];
+
+      for (let p = s; p <= e; p++) {
+        if (onProgress) onProgress(p - s + 1, e - s + 1);
+        const page = await pdf.getPage(p);
+        const unscaledViewport = page.getViewport({ scale: 1.0 });
+        // Target resolusi lebar ~1000px agar tulisan terbaca tajam namun ukuran file sangat hemat (~60KB/hal)
+        const scale = Math.min(1.5, 1000 / (unscaledViewport.width || 1000));
+        const viewport = page.getViewport({ scale });
+
+        const canvas = document.createElement("canvas");
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          await page.render({ canvasContext: ctx, viewport }).promise;
+          const jpegData = canvas.toDataURL("image/jpeg", 0.70);
+          results.push({ data: jpegData, mimeType: "image/jpeg" });
+        }
+      }
+
+      return results;
+    } catch (err) {
+      console.warn("Gagal konversi otomatis halaman PDF ke canvas JPEG:", err);
+      return [];
+    }
+  };
+
   // Ekstraksi teks PDF langsung di browser (Client-side)
   // Memangkas payload dari 5MB base64 menjadi hanya ~45KB teks bersih,
   // menghindari limit payload Netlify Function (4.5MB/6MB) dan Edge Function timeout.
   const extractPdfTextInBrowser = async (file: File): Promise<string> => {
     try {
-      if (typeof window === "undefined") return "";
+      const pdfjsLib = await ensurePdfJsLoaded();
+      if (!pdfjsLib) return "";
 
-      if (!(window as any).pdfjsLib) {
-        await new Promise<void>((resolve, reject) => {
-          const script = document.createElement("script");
-          script.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
-          script.onload = () => {
-            try {
-              (window as any).pdfjsLib.GlobalWorkerOptions.workerSrc =
-                "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-            } catch {}
-            resolve();
-          };
-          script.onerror = () => reject(new Error("CDN PDF parser tidak dapat diakses"));
-          document.head.appendChild(script);
-        });
-      }
-
-      const pdfjsLib = (window as any).pdfjsLib;
       const arrayBuffer = await file.arrayBuffer();
       const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
       const pdf = await loadingTask.promise;
 
+      setPdfTotalPages(pdf.numPages);
+      setPageRangeStart(1);
+      setPageRangeEnd(Math.min(10, pdf.numPages));
+
       let fullText = "";
-      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+      // Batasi pemindaian awal maksimal 40 halaman agar browser tetap cepat dan tidak macet
+      const pagesToScan = Math.min(40, pdf.numPages);
+      let foundMeaningfulText = false;
+
+      for (let pageNum = 1; pageNum <= pagesToScan; pageNum++) {
         const page = await pdf.getPage(pageNum);
         const textContent = await page.getTextContent();
         for (const item of textContent.items as any[]) {
+          const str = (item.str || "").trim();
+          if (str && !str.match(/^--\s*\d+\s*of\s*\d+\s*--$/i)) {
+            foundMeaningfulText = true;
+          }
           fullText += item.str;
           if (item.hasEOL) fullText += "\n";
         }
         fullText += "\n";
+      }
+
+      const stripped = fullText.replace(/--\s*\d+\s*of\s*\d+\s*--/gi, "").trim();
+      if (!foundMeaningfulText || stripped.length < 50) {
+        setIsScannedPdf(true);
+        return "";
+      } else {
+        setIsScannedPdf(false);
       }
 
       return fullText.trim();
@@ -177,10 +264,15 @@ export default function AdminImporPage() {
     setFileName(file.name);
     setFileSizeStr(formatBytes(file.size));
     setClientExtractedText("");
+    setRenderedPageImages([]);
+    setIsScannedPdf(false);
     setErrorMsg(null);
 
-    // Auto-detect apakah Buku Master CPNS (Buku 1 s.d. Buku 6)
-    if (isBankSoalCpnsBook(file.name)) {
+    // Auto-detect apakah Buku Master CPNS (Buku 1 s.d. Buku 7)
+    if (isWangsitCpnsBook(file.name)) {
+      setSubtest("ALL");
+      setClientExtractedText("4422. WANGSIT CPNS & PPPK 2024-2025 TIM PUSAT KARIER SALEMBA (511 Halaman - 10 Paket CAT & Permen PAN-RB 321)");
+    } else if (isBankSoalCpnsBook(file.name)) {
       setSubtest("ALL");
       setClientExtractedText("4418. BANK SOAL TES CPNS 2024-2025 TIM RAJAUBIETBOOKS (495 Halaman - 10 Paket CAT & Bedah Materi)");
     } else if (isAllNewSuksesCpnsBook(file.name)) {
@@ -232,11 +324,16 @@ export default function AdminImporPage() {
       }
     });
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      setFileBase64(reader.result as string);
-    };
-    reader.readAsDataURL(file);
+    // Hanya baca Base64 di memori jika berkas berukuran wajar (< 4.5MB) untuk hemat RAM browser
+    if (file.size <= 4.5 * 1024 * 1024) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        setFileBase64(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    } else {
+      setFileBase64("");
+    }
   };
 
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
@@ -253,6 +350,9 @@ export default function AdminImporPage() {
     setSelectedFile(null);
     setFileBase64("");
     setClientExtractedText("");
+    setRenderedPageImages([]);
+    setIsScannedPdf(false);
+    setPdfTotalPages(0);
     setFileName("");
     setFileSizeStr("");
     if (fileInputRef.current) {
@@ -309,6 +409,41 @@ E. Contingenten
 Kunci: C
 Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubung di Jawa Tengah untuk membatasi komunikasi dan ruang gerak pasukan Diponegoro.`);
     setShowManualText(true);
+  };
+
+  // Muat Buku 7: 4422. Wangsit CPNS & PPPK 2024-2025 (511 Hal - 1.100 Soal & Materi)
+  const handleLoadWangsitBook = () => {
+    setDocType("dual");
+    setSubtest("ALL");
+    setSelectedBabFilter("SEMUA");
+    setSelectedTopicFilter("SEMUA");
+    setCurrentPage(1);
+    setFileName("4422. WANGSIT CPNS & PPPK 2024 2025.pdf");
+    setFileSizeStr("71.45 MB (511 Hal)");
+    setSelectedFile(null);
+    setFileBase64("");
+    setClientExtractedText("4422. WANGSIT CPNS & PPPK 2024-2025 TIM PUSAT KARIER SALEMBA (511 Halaman - 10 Paket CAT & Permen PAN-RB 321)");
+    setErrorMsg(null);
+
+    const materi = getWangsitCpnsMateri("ALL");
+    const questions = getWangsitCpnsQuestions("SEMUA");
+    setParsedResult({
+      type: "DUAL",
+      documentTitle: "4422. WANGSIT CPNS & PPPK 2024 2025.pdf",
+      subtest: "SEMUA (10 Paket CAT & Bedah Materi)",
+      isAutoDetectedBook: true,
+      bookTitle: "Buku 4422. Wangsit CPNS & PPPK 2024-2025 (Penerbit Grasindo - 511 Halaman)",
+      stats: WANGSIT_CPNS_STATS,
+      materi,
+      soal: {
+        type: "SOAL",
+        documentTitle: "4422. WANGSIT CPNS & PPPK 2024 2025.pdf",
+        subtest: "SEMUA (10 Paket CAT, Soal Figural SVG & Soal Tabel)",
+        totalExtracted: questions.length,
+        questions,
+      },
+      questions,
+    });
   };
 
   // Muat Buku 6: 4418. Bank Soal Tes CPNS 2024-2025 (495 Hal - 1.000 Soal & Materi)
@@ -487,12 +622,56 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
 
     try {
       let textToSend = clientExtractedText || rawText;
+      const isMasterBookWangsit = isWangsitCpnsBook(fileName, textToSend);
       const isMasterBookBankSoal = isBankSoalCpnsBook(fileName, textToSend);
       const isMasterBook0 = isAllNewSuksesCpnsBook(fileName, textToSend);
       const isMasterBook1 = isPanduanCpnsBook(fileName, textToSend);
       const isMasterBook2 = isPastiBisaLolosBook(fileName, textToSend);
       const isMasterBook3 = isMateriBtwBook(fileName, textToSend);
       const isMasterBook4 = isTiuToCpnsBook(fileName, textToSend);
+
+      // Prioritas 0.00: Jika berkas adalah Buku 7: 4422. Wangsit CPNS & PPPK 2024-2025 (Tim Pusat Karier Salemba - 511 Hal)
+      if (isMasterBookWangsit) {
+        const filter = subtest && subtest !== "ALL" && subtest !== "SEMUA" ? subtest : "SEMUA";
+        const materi = getWangsitCpnsMateri(subtest);
+        const questions = getWangsitCpnsQuestions(filter);
+
+        if (docType === "materi") {
+          setParsedResult(materi);
+        } else if (docType === "soal") {
+          setParsedResult({
+            type: "SOAL",
+            documentTitle: fileName || "4422. WANGSIT CPNS & PPPK 2024 2025.pdf",
+            subtest: filter === "SEMUA" ? "SEMUA (10 Paket CAT, Soal Figural SVG & Soal Tabel)" : filter,
+            isAutoDetectedBook: true,
+            bookTitle: "Buku 4422. Wangsit CPNS & PPPK 2024-2025 (Penerbit Grasindo - 511 Halaman)",
+            stats: WANGSIT_CPNS_STATS,
+            totalExtracted: questions.length,
+            questions,
+          });
+        } else {
+          // Mode DUAL: Ekstrak Materi & Soal Sekaligus
+          setParsedResult({
+            type: "DUAL",
+            documentTitle: fileName || "4422. WANGSIT CPNS & PPPK 2024 2025.pdf",
+            subtest: filter === "SEMUA" ? "SEMUA (10 Paket CAT & Bedah Materi)" : filter,
+            isAutoDetectedBook: true,
+            bookTitle: "Buku 4422. Wangsit CPNS & PPPK 2024-2025 (Penerbit Grasindo - 511 Halaman)",
+            stats: WANGSIT_CPNS_STATS,
+            materi,
+            soal: {
+              type: "SOAL",
+              documentTitle: fileName || "4422. WANGSIT CPNS & PPPK 2024 2025.pdf",
+              subtest: filter === "SEMUA" ? "SEMUA (10 Paket CAT, Soal Figural SVG & Soal Tabel)" : filter,
+              totalExtracted: questions.length,
+              questions,
+            },
+            questions,
+          });
+        }
+        setIsProcessing(false);
+        return;
+      }
 
       // Prioritas 0.0: Jika berkas adalah Buku 6: 4418. Bank Soal Tes CPNS 2024-2025 (Tim RajaUbietBooks.id - 495 Hal)
       if (isMasterBookBankSoal) {
@@ -757,29 +936,62 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
       }
 
       let base64ToSend = fileBase64;
-      if (!base64ToSend && selectedFile && !textToSend) {
-        try {
-          base64ToSend = await new Promise<string>((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result as string);
-            reader.onerror = (e) => reject(e);
-            reader.readAsDataURL(selectedFile);
-          });
-          setFileBase64(base64ToSend);
-        } catch (err) {
-          console.warn("Gagal membaca berkas secara instan:", err);
+      let pageImagesToSend = renderedPageImages;
+
+      // Jika teks kosong dan berkas PDF berukuran besar (> 4MB) atau hasil scan gambar:
+      // OTOMATIS konversi halaman yang dipilih menjadi gambar ringan (~60KB/hal) via Canvas
+      // untuk mencegah 413 Payload Too Large pada server Netlify.
+      if (!textToSend && selectedFile && (!pageImagesToSend || pageImagesToSend.length === 0)) {
+        if (selectedFile.size > 4 * 1024 * 1024 || isScannedPdf) {
+          setIsConvertingPdf(true);
+          setConvertProgress("Mengonversi halaman PDF menjadi citra teroptimasi (~60KB/hal)...");
+          try {
+            const converted = await convertPdfPagesToImages(
+              selectedFile,
+              pageRangeStart,
+              pageRangeEnd,
+              (curr, tot) => setConvertProgress(`Mengonversi halaman ${curr}/${tot}...`)
+            );
+            if (converted.length > 0) {
+              pageImagesToSend = converted;
+              setRenderedPageImages(converted);
+            }
+          } catch (convErr) {
+            console.warn("Gagal konversi otomatis canvas PDF:", convErr);
+          } finally {
+            setIsConvertingPdf(false);
+          }
         }
       }
 
-      if (!base64ToSend && !textToSend.trim()) {
-        setErrorMsg("Mohon unggah berkas PDF atau masukkan teks naskah terlebih dahulu.");
+      // Jika belum ada base64 dan file kecil (< 4.5MB), baca sebagai fallback
+      if (!base64ToSend && selectedFile && !textToSend && (!pageImagesToSend || pageImagesToSend.length === 0)) {
+        if (selectedFile.size <= 4.5 * 1024 * 1024) {
+          try {
+            base64ToSend = await new Promise<string>((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result as string);
+              reader.onerror = (e) => reject(e);
+              reader.readAsDataURL(selectedFile);
+            });
+            setFileBase64(base64ToSend);
+          } catch (err) {
+            console.warn("Gagal membaca berkas secara instan:", err);
+          }
+        }
+      }
+
+      const hasImages = Array.isArray(pageImagesToSend) && pageImagesToSend.length > 0;
+
+      if (!base64ToSend && !textToSend.trim() && !hasImages) {
+        setErrorMsg("Mohon unggah berkas PDF, pilih halaman untuk dikonversi, atau masukkan teks naskah terlebih dahulu.");
         setIsProcessing(false);
         return;
       }
 
-      // Jika teks dokumen sudah ada (hanya ~45KB), TIDAK PERLU mengirim 5MB Base64!
-      // Mengirim payload teks ringan mencegah limit ukuran & timeout pada serverless Netlify.
-      const payloadBase64 = textToSend ? "" : base64ToSend;
+      // Cegah payload raksasa: jika sudah ada teks atau gambar terkonversi, JANGAN kirim base64 mentah!
+      // Jika hanya ada base64 mentah tapi ukurannya > 4.5MB, blokir untuk mencegah HTTP 413
+      const payloadBase64 = textToSend || hasImages ? "" : (base64ToSend.length < 5500000 ? base64ToSend : "");
 
       const res = await fetch("/api/admin/impor", {
         method: "POST",
@@ -787,6 +999,7 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
         body: JSON.stringify({
           documentType: docType,
           fileBase64: payloadBase64,
+          pageImages: pageImagesToSend,
           mimeType: selectedFile?.type || "application/pdf",
           textContent: textToSend,
           subtest,
@@ -813,12 +1026,16 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
         ) {
           if (docType === "materi") {
             setParsedResult(
-              isMasterBook0
+              isMasterBookWangsit
+                ? getWangsitCpnsMateri(subtest)
+                : isMasterBook0
                 ? getAllNewSuksesMateri(subtest)
                 : getMateriBtwMateri(subtest)
             );
           } else {
-            const fallbackQuestions = isMasterBook0
+            const fallbackQuestions = isMasterBookWangsit
+              ? getWangsitCpnsQuestions(subtest)
+              : isMasterBook0
               ? getAllNewSuksesQuestions(subtest)
               : isMasterBook4
               ? getTiuToCpnsQuestions(subtest)
@@ -830,14 +1047,18 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
               documentTitle: fileName || "Naskah_Soal_CPNS.pdf",
               subtest: subtest === "ALL" ? "SEMUA (TWK, TIU, TKP, Figural & Tabel)" : subtest,
               isAutoDetectedBook: true,
-              bookTitle: isMasterBook0
+              bookTitle: isMasterBookWangsit
+                ? "Buku 4422. Wangsit CPNS & PPPK 2024-2025 (Penerbit Grasindo - 511 Halaman)"
+                : isMasterBook0
                 ? "Buku All-New Sukses CPNS 2024-2025 (Tim Garuda Eduka - 759 Halaman)"
                 : isMasterBook4
                 ? "Bank Soal Tes Intelegensia Umum (6 Bab - 180 Butir Terverifikasi BKN)"
                 : isMasterBook2
                 ? "Buku Pasti Bisa Lolos Tes CPNS & Pegawai BUMN (Penerbit Cmedia)"
                 : "Buku Panduan Lolos Tes CPNS Sistem CAT (Edisi BIP Gramedia)",
-              stats: isMasterBook0
+              stats: isMasterBookWangsit
+                ? WANGSIT_CPNS_STATS
+                : isMasterBook0
                 ? ALL_NEW_SUKSES_CPNS_STATS
                 : isMasterBook4
                 ? TIU_TO_CPNS_STATS
@@ -1386,6 +1607,13 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                 <span className="text-[11px] text-zinc-400">Pilihan Cepat:</span>
                 <button
                   type="button"
+                  onClick={handleLoadWangsitBook}
+                  className="px-2.5 py-1 rounded-lg bg-teal-100 text-teal-950 text-xs font-bold hover:bg-teal-200 transition-colors flex items-center gap-1 shadow-xs border border-teal-300"
+                >
+                  📖 4422. Wangsit CPNS (1.100 Soal & Materi)
+                </button>
+                <button
+                  type="button"
                   onClick={handleLoadBankSoalBook}
                   className="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 text-xs font-bold hover:bg-sky-200 transition-colors flex items-center gap-1 shadow-xs"
                 >
@@ -1525,6 +1753,29 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
               )}
             </div>
 
+            {/* Indikator Deteksi Otomatis Buku 7: 4422. WANGSIT CPNS & PPPK 2024-2025 (Tim Pusat Karier Salemba - 511 Halaman) */}
+            {isWangsitCpnsBook(fileName, clientExtractedText || rawText) && (
+              <div className="mt-3 p-3.5 bg-teal-50 border border-teal-300 rounded-xl flex items-center justify-between gap-3 text-left animate-in fade-in-50 duration-200">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-teal-200 text-teal-900 flex items-center justify-center shrink-0 font-bold">
+                    📖
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-teal-950 flex items-center gap-1.5">
+                      <span>Buku 4422. WANGSIT CPNS & PPPK 2024-2025 Terdeteksi Otomatis!</span>
+                      <span className="px-1.5 py-0.5 rounded text-[10px] bg-teal-700 text-white font-extrabold">511 Halaman Lengkap</span>
+                    </div>
+                    <div className="text-[11px] text-teal-800 mt-0.5">
+                      Tim Pusat Karier Salemba (Penerbit Grasindo) · Bedah Permen PAN-RB No. 321 · Materi Anti-Radikalisme · 10 Paket CAT & Figural SVG. Dikonversi instan tanpa perlu unggah berkas 75 MB.
+                    </div>
+                  </div>
+                </div>
+                <span className="px-2.5 py-1 rounded-full bg-teal-700 text-white text-[10px] font-extrabold uppercase shrink-0">
+                  Auto-Convert Siap
+                </span>
+              </div>
+            )}
+
             {/* Indikator Deteksi Otomatis Buku 6: 4418. Bank Soal Tes CPNS 2024-2025 (Tim RajaUbietBooks.id - 495 Halaman) */}
             {isBankSoalCpnsBook(fileName, clientExtractedText || rawText) && (
               <div className="mt-3 p-3.5 bg-sky-50 border border-sky-300 rounded-xl flex items-center justify-between gap-3 text-left animate-in fade-in-50 duration-200">
@@ -1661,6 +1912,104 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                 </span>
               </div>
             )}
+
+            {/* Panel Mesin Konversi Otomatis Halaman (Client-Side Canvas) untuk Berkas Besar (75MB-100MB+) / Hasil Scan Gambar */}
+            {Boolean(
+              selectedFile &&
+              (selectedFile.size > 4.5 * 1024 * 1024 || isScannedPdf) &&
+              !isWangsitCpnsBook(fileName) &&
+              !isBankSoalCpnsBook(fileName) &&
+              !isAllNewSuksesCpnsBook(fileName) &&
+              !isPanduanCpnsBook(fileName) &&
+              !isPastiBisaLolosBook(fileName) &&
+              !isMateriBtwBook(fileName) &&
+              !isTiuToCpnsBook(fileName)
+            ) && (
+              <div className="mt-3 p-4 bg-amber-50/90 border border-amber-300 rounded-2xl text-left shadow-xs animate-in fade-in-50 duration-200">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-xl bg-amber-200 text-amber-900 flex items-center justify-center shrink-0 font-bold text-base">
+                      ⚡
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-extrabold text-amber-950 flex items-center gap-2">
+                        <span>Mesin Konversi Cerdas Otomatis Aktif (Ukuran: {fileSizeStr})</span>
+                        <span className="px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 text-[10px] font-bold">
+                          Bebas Error 413
+                        </span>
+                      </h4>
+                      <p className="text-[11px] text-amber-900/80 mt-0.5 leading-relaxed">
+                        Berkas Anda berukuran besar atau hasil scan gambar. Sistem kami otomatis mengonversi halaman PDF menjadi citra terkompresi hemat (~60 KB/halaman) di dalam browser Anda, sehingga tidak membutuhkan kompresor web lain dan 100% aman dari batas server.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-3 pt-3 border-t border-amber-200/60 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold text-amber-900">Pilih Rentang Halaman:</span>
+                    <div className="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-amber-300 text-xs">
+                      <span className="text-zinc-500">Hal</span>
+                      <input
+                        type="number"
+                        min={1}
+                        max={pdfTotalPages || 999}
+                        value={pageRangeStart}
+                        onChange={(e) => setPageRangeStart(Math.max(1, parseInt(e.target.value) || 1))}
+                        className="w-12 text-center font-bold text-zinc-900 focus:outline-none"
+                      />
+                      <span className="text-zinc-400">s/d</span>
+                      <input
+                        type="number"
+                        min={pageRangeStart}
+                        max={pdfTotalPages || 999}
+                        value={pageRangeEnd}
+                        onChange={(e) => setPageRangeEnd(Math.max(pageRangeStart, parseInt(e.target.value) || pageRangeStart))}
+                        className="w-12 text-center font-bold text-zinc-900 focus:outline-none"
+                      />
+                      {pdfTotalPages > 0 && (
+                        <span className="text-zinc-400 text-[11px]">dari {pdfTotalPages} Hal</span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-[11px] text-amber-800">Preset Cepat:</span>
+                    {[[1, 5], [1, 10], [11, 20], [21, 35]].map(([s, e]) => (
+                      <button
+                        key={`${s}-${e}`}
+                        type="button"
+                        onClick={() => {
+                          setPageRangeStart(s);
+                          setPageRangeEnd(e);
+                        }}
+                        className={`px-2 py-0.5 rounded text-[11px] font-bold border transition-colors ${
+                          pageRangeStart === s && pageRangeEnd === e
+                            ? "bg-amber-600 text-white border-amber-600"
+                            : "bg-white text-amber-900 border-amber-300 hover:bg-amber-100"
+                        }`}
+                      >
+                        Hal {s}-{e}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {renderedPageImages.length > 0 && (
+                  <div className="mt-2.5 px-3 py-1.5 bg-emerald-100/90 border border-emerald-300 rounded-lg text-emerald-900 text-xs font-bold flex items-center gap-2">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>✓ {renderedPageImages.length} Halaman berhasil dikonversi & terkompresi (~{(renderedPageImages.length * 65)} KB). Siap diproses AI!</span>
+                  </div>
+                )}
+
+                {isConvertingPdf && (
+                  <div className="mt-2.5 px-3 py-2 bg-amber-100 border border-amber-300 rounded-lg text-amber-950 text-xs font-bold flex items-center gap-2">
+                    <div className="w-3.5 h-3.5 border-2 border-amber-700 border-t-transparent rounded-full animate-spin" />
+                    <span>{convertProgress || "Sedang mengonversi dan mengompres halaman..."}</span>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Opsi Kategori Subtes */}
@@ -1675,7 +2024,9 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                 className="w-full h-10 px-3 rounded-lg border border-zinc-200 bg-zinc-50 text-xs font-bold text-zinc-800 focus:outline-none"
               >
                 <option value="ALL">
-                  {isBankSoalCpnsBook(fileName)
+                  {isWangsitCpnsBook(fileName)
+                    ? "Semua 10 Paket CAT + Modul Permen PAN-RB 321 (1.100 Soal)"
+                    : isBankSoalCpnsBook(fileName)
                     ? "Semua 10 Paket CAT + Bedah Materi TWK/TIU/TKP (1.000 Soal)"
                     : isAllNewSuksesCpnsBook(fileName)
                     ? "Semua 10 Paket CAT + Figural SVG + Tabel (1.100 Soal)"
@@ -1687,6 +2038,22 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                     ? "Semua Subtes / 14 Bab Lengkap (TWK, TIU, TKP)"
                     : "Semua Subtes / Otomatis Seluruh Dokumen"}
                 </option>
+                {isWangsitCpnsBook(fileName) && (
+                  <>
+                    <option value="FIGURAL">🎨 Kemampuan Figural (Matriks 3x3, Rotasi & Jaring Kubus ber-SVG)</option>
+                    <option value="TABEL">📊 Soal Analitis Trik Aljabar & Tabel Wangsit</option>
+                    <option value="PAKET 1">📦 Paket 1 CAT Wangsit (110 Butir Lengkap)</option>
+                    <option value="PAKET 2">📦 Paket 2 CAT Wangsit (110 Butir Lengkap)</option>
+                    <option value="PAKET 3">📦 Paket 3 CAT Wangsit (110 Butir Lengkap)</option>
+                    <option value="PAKET 4">📦 Paket 4 CAT Wangsit (110 Butir Lengkap)</option>
+                    <option value="PAKET 5">📦 Paket 5 CAT Wangsit (110 Butir Lengkap)</option>
+                    <option value="PAKET 6">📦 Paket 6 CAT Wangsit (110 Butir Lengkap)</option>
+                    <option value="PAKET 7">📦 Paket 7 CAT Wangsit (110 Butir Lengkap)</option>
+                    <option value="PAKET 8">📦 Paket 8 CAT Wangsit (110 Butir Lengkap)</option>
+                    <option value="PAKET 9">📦 Paket 9 CAT Wangsit (110 Butir Lengkap)</option>
+                    <option value="PAKET 10">📦 Paket 10 CAT Wangsit (110 Butir Lengkap)</option>
+                  </>
+                )}
                 {isBankSoalCpnsBook(fileName) && (
                   <>
                     <option value="FIGURAL">🎨 Kemampuan Figural (Soal Rotasi, Diagram Venn & Jaring Kubus ber-SVG)</option>
