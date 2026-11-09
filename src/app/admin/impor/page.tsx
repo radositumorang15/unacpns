@@ -122,6 +122,8 @@ export default function AdminImporPage() {
   }
   const [toast, setToast] = useState<ToastNotification | null>(null);
   const [isPublishing, setIsPublishing] = useState(false);
+  const [hasSavedQuestions, setHasSavedQuestions] = useState(false);
+  const [hasPublishedMateri, setHasPublishedMateri] = useState(false);
 
   // Smart In-Browser Converter & Compressor State (Untuk PDF 75MB - 100MB+ & PDF Scan)
   const [pdfTotalPages, setPdfTotalPages] = useState<number>(0);
@@ -267,6 +269,8 @@ export default function AdminImporPage() {
     setClientExtractedText("");
     setRenderedPageImages([]);
     setIsScannedPdf(false);
+    setHasSavedQuestions(false);
+    setHasPublishedMateri(false);
     setErrorMsg(null);
 
     // Auto-detect apakah Buku Master CPNS (Buku 1 s.d. Buku 7)
@@ -356,6 +360,8 @@ export default function AdminImporPage() {
     setPdfTotalPages(0);
     setFileName("");
     setFileSizeStr("");
+    setHasSavedQuestions(false);
+    setHasPublishedMateri(false);
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
@@ -423,6 +429,8 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
     setFileSizeStr("71.45 MB (511 Hal)");
     setSelectedFile(null);
     setFileBase64("");
+    setHasSavedQuestions(false);
+    setHasPublishedMateri(false);
     setClientExtractedText("4422. WANGSIT CPNS & PPPK 2024-2025 TIM PUSAT KARIER SALEMBA (511 Halaman - 10 Paket CAT & Permen PAN-RB 321)");
     setErrorMsg(null);
 
@@ -620,6 +628,8 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
     setIsProcessing(true);
     setErrorMsg(null);
     setParsedResult(null);
+    setHasSavedQuestions(false);
+    setHasPublishedMateri(false);
 
     try {
       let textToSend = clientExtractedText || rawText;
@@ -1096,7 +1106,7 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
   };
 
   // Publikasikan Modul Materi ke Database Kurikulum Pejuang
-  const handlePublishMateri = async (customMateri?: any) => {
+  const handlePublishMateri = async (customMateri?: any, skipToast: boolean = false) => {
     const target = customMateri || parsedResult?.materi || parsedResult;
     if (!target) return;
     setIsPublishing(true);
@@ -1306,8 +1316,10 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
         body: JSON.stringify(fullModule),
       });
 
+      setHasPublishedMateri(true);
+
       // 3. Tampilkan Toast Notifikasi Modern
-      if (!customMateri) {
+      if (!skipToast) {
         setToast({
           type: "success",
           title: "Modul Berhasil Diterbitkan!",
@@ -1315,6 +1327,9 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
           actionText: "Buka Menu Materi Pejuang →",
           actionHref: "/materi",
         });
+        try {
+          confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+        } catch {}
       }
     } catch (err: any) {
       setToast({
@@ -1328,7 +1343,7 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
   };
 
   // Simpan Soal ke Bank Soal
-  const handleSaveQuestionsToBank = async (customQuestions?: any[]) => {
+  const handleSaveQuestionsToBank = async (customQuestions?: any[], skipToast: boolean = false) => {
     const targetList =
       customQuestions ||
       parsedResult?.questions ||
@@ -1436,14 +1451,19 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
         console.warn("Gagal simpan ke API server questions:", apiErr);
       }
 
-      if (!customQuestions) {
+      setHasSavedQuestions(true);
+
+      if (!skipToast) {
         setToast({
           type: "success",
-          title: "Soal Berhasil Disimpan!",
+          title: "Soal Berhasil Disimpan! 🎉",
           message: `${questionsToSave.length} butir soal pilihan ganda telah disimpan ke Bank Soal SKD (${qSubtest}) dan siap diakses di menu Kelola Soal.`,
           actionText: "Buka Bank Soal (/admin/soal) →",
           actionHref: "/admin/soal",
         });
+        try {
+          confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+        } catch {}
       }
     } catch (err: any) {
       setToast({
@@ -1468,13 +1488,16 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
         parsedResult.soal?.questions ||
         [];
 
-      // 1. Publikasikan Materi
-      await handlePublishMateri(targetMateri);
+      // 1. Publikasikan Materi (skip individual toast)
+      await handlePublishMateri(targetMateri, true);
 
-      // 2. Simpan Butir Soal ke Bank Soal
+      // 2. Simpan Butir Soal ke Bank Soal (skip individual toast)
       if (targetQuestions.length > 0) {
-        await handleSaveQuestionsToBank(targetQuestions);
+        await handleSaveQuestionsToBank(targetQuestions, true);
       }
+
+      setHasSavedQuestions(true);
+      setHasPublishedMateri(true);
 
       try {
         confetti({ particleCount: 100, spread: 80, origin: { y: 0.6 } });
@@ -2281,12 +2304,21 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                       type="button"
                       onClick={handlePublishBoth}
                       disabled={isPublishingBoth || isPublishing || isSavingQuestions}
-                      className="w-full md:w-auto px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-black text-xs sm:text-sm shadow-dock hover:shadow-lg active:scale-98 transition-all flex items-center justify-center gap-2 shrink-0 border border-emerald-400"
+                      className={`w-full md:w-auto px-5 py-3 rounded-xl text-white font-black text-xs sm:text-sm shadow-dock hover:shadow-lg active:scale-98 transition-all flex items-center justify-center gap-2 shrink-0 border ${
+                        hasPublishedMateri && hasSavedQuestions
+                          ? "bg-emerald-800 border-emerald-400 ring-2 ring-emerald-300"
+                          : "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 border-emerald-400"
+                      }`}
                     >
                       {isPublishingBoth ? (
                         <>
                           <div className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
                           <span>Menerbitkan Keduanya Sekaligus...</span>
+                        </>
+                      ) : hasPublishedMateri && hasSavedQuestions ? (
+                        <>
+                          <CheckCircle2 className="w-4 h-4 text-emerald-200" />
+                          <span>✓ Keduanya Berhasil Diterbitkan!</span>
                         </>
                       ) : (
                         <>
@@ -2408,12 +2440,21 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                         type="button"
                         onClick={() => handleSaveQuestionsToBank(rawQuestions)}
                         disabled={isSavingQuestions}
-                        className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition-all disabled:opacity-50 flex items-center gap-1.5 shrink-0"
+                        className={`px-4 py-2 rounded-xl text-white font-extrabold text-xs shadow-sm transition-all disabled:opacity-50 flex items-center gap-1.5 shrink-0 ${
+                          hasSavedQuestions
+                            ? "bg-emerald-800 ring-2 ring-emerald-300"
+                            : "bg-emerald-600 hover:bg-emerald-700"
+                        }`}
                       >
                         {isSavingQuestions ? (
                           <>
                             <div className="w-3.5 h-3.5 rounded-full border-2 border-white border-t-transparent animate-spin" />
-                            <span>Menyimpan...</span>
+                            <span>Menyimpan ke Database...</span>
+                          </>
+                        ) : hasSavedQuestions ? (
+                          <>
+                            <CheckCircle2 className="w-4 h-4 text-emerald-200" />
+                            <span>✓ Tersimpan ({rawQuestions.length} Soal)</span>
                           </>
                         ) : (
                           <>
@@ -2423,6 +2464,32 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                         )}
                       </button>
                     </div>
+
+                    {/* Banner Sukses Tersimpan */}
+                    {hasSavedQuestions && (
+                      <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-xs font-bold flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in-50 duration-200">
+                        <div className="flex items-center gap-2">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                          <span>
+                            {rawQuestions.length} Butir Soal Telah Berhasil Disimpan di Bank Soal! Siap dikerjakan peserta.
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <Link
+                            href="/admin/soal"
+                            className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors shadow-xs"
+                          >
+                            Kelola di Bank Soal →
+                          </Link>
+                          <Link
+                            href="/tryout"
+                            className="px-3 py-1.5 rounded-lg bg-white border border-emerald-300 text-emerald-900 hover:bg-emerald-100 text-xs font-bold transition-colors shadow-xs"
+                          >
+                            Uji Coba Tryout →
+                          </Link>
+                        </div>
+                      </div>
+                    )}
 
                     {/* 1. Filter Kategori Bab Utama (TWK, TIU, TKP, SKB) jika multi-bab */}
                     {availableBabs.length > 1 && (
@@ -2719,12 +2786,21 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                           type="button"
                           onClick={() => handleSaveQuestionsToBank(rawQuestions)}
                           disabled={isSavingQuestions}
-                          className="w-full sm:w-auto px-5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-all disabled:opacity-50 flex items-center justify-center gap-1.5"
+                          className={`w-full sm:w-auto px-5 py-2.5 rounded-full text-white font-bold text-xs shadow-sm transition-all disabled:opacity-50 flex items-center justify-center gap-1.5 ${
+                            hasSavedQuestions
+                              ? "bg-emerald-800 ring-2 ring-emerald-300"
+                              : "bg-emerald-600 hover:bg-emerald-700"
+                          }`}
                         >
                           {isSavingQuestions ? (
                             <>
                               <div className="w-3.5 h-3.5 rounded-full border-2 border-white border-t-transparent animate-spin" />
                               <span>Menyimpan ke Bank Soal...</span>
+                            </>
+                          ) : hasSavedQuestions ? (
+                            <>
+                              <CheckCircle2 className="w-4 h-4 text-emerald-200" />
+                              <span>✓ Tersimpan ({rawQuestions.length} Soal)</span>
                             </>
                           ) : (
                             <span>Simpan ke Bank Soal ({rawQuestions.length} Soal)</span>
@@ -2846,12 +2922,21 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                         type="button"
                         onClick={() => handlePublishMateri(materiData)}
                         disabled={isPublishing}
-                        className="w-full sm:w-auto px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-all disabled:opacity-50 flex items-center justify-center gap-1.5"
+                        className={`w-full sm:w-auto px-4 py-2.5 rounded-full text-white font-bold text-xs shadow-sm transition-all disabled:opacity-50 flex items-center justify-center gap-1.5 ${
+                          hasPublishedMateri
+                            ? "bg-emerald-800 ring-2 ring-emerald-300"
+                            : "bg-emerald-600 hover:bg-emerald-700"
+                        }`}
                       >
                         {isPublishing ? (
                           <>
                             <div className="w-3.5 h-3.5 rounded-full border-2 border-white border-t-transparent animate-spin" />
                             <span>Menerbitkan...</span>
+                          </>
+                        ) : hasPublishedMateri ? (
+                          <>
+                            <CheckCircle2 className="w-4 h-4 text-emerald-200" />
+                            <span>✓ Modul Berhasil Diterbitkan!</span>
                           </>
                         ) : (
                           <span>Terbitkan ke Modul Materi</span>
