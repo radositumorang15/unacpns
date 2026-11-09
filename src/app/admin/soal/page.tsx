@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { SubtestType } from "@/types/database";
 import raw110 from "@/data/package_110_questions.json";
+import { QuestionContentRenderer } from "@/components/ui/QuestionContentRenderer";
 
 export default function AdminSoalPage() {
   const [activeTab, setActiveTab] = useState<"daftar" | "input">("daftar");
@@ -367,9 +368,9 @@ export default function AdminSoalPage() {
                   </div>
 
                   {/* Body Soal */}
-                  <p className="text-xs sm:text-sm text-zinc-900 font-medium leading-relaxed mb-3">
-                    {q.pertanyaan}
-                  </p>
+                  <div className="text-xs sm:text-sm text-zinc-900 font-medium leading-relaxed mb-3">
+                    <QuestionContentRenderer content={q.pertanyaan || q.question} fontSize="sm" />
+                  </div>
 
                   {/* Expanded View */}
                   {isExpanded && (
@@ -408,7 +409,7 @@ export default function AdminSoalPage() {
                       {/* Pembahasan */}
                       <div className="p-3.5 rounded-lg bg-orange-50/80 border border-orange-200 text-xs text-orange-950 space-y-1">
                         <span className="font-extrabold block text-una-orange">💡 Pembahasan Resmi:</span>
-                        <p className="leading-relaxed">{q.pembahasan}</p>
+                        <QuestionContentRenderer content={q.pembahasan} fontSize="sm" />
                       </div>
                     </div>
                   )}

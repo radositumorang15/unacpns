@@ -49,6 +49,13 @@ import {
   getTiuToCpnsQuestions,
   TIU_TO_CPNS_STATS,
 } from "@/lib/parsers/tiuToCpnsDataset";
+import {
+  isAllNewSuksesCpnsBook,
+  getAllNewSuksesQuestions,
+  getAllNewSuksesMateri,
+  ALL_NEW_SUKSES_CPNS_STATS,
+} from "@/lib/parsers/allNewSuksesCpnsDataset";
+import { QuestionContentRenderer } from "@/components/ui/QuestionContentRenderer";
 
 export default function AdminImporPage() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -156,8 +163,11 @@ export default function AdminImporPage() {
     setClientExtractedText("");
     setErrorMsg(null);
 
-    // Auto-detect apakah Buku Master CPNS (Buku 1, Buku 2, atau Buku Materi BTW)
-    if (isPanduanCpnsBook(file.name)) {
+    // Auto-detect apakah Buku Master CPNS (Buku 1, Buku 2, Buku 3, Buku 4, atau Buku 5 All-New Sukses)
+    if (isAllNewSuksesCpnsBook(file.name)) {
+      setSubtest("ALL");
+      setClientExtractedText("ALL-NEW SUKSES CPNS 2024-2025 TIM GARUDA EDUKA (759 Halaman - 10 Paket CAT & Tes Figural)");
+    } else if (isPanduanCpnsBook(file.name)) {
       setSubtest("ALL");
       setClientExtractedText("PANDUAN LOLOS TES CPNS SISTEM CAT CENDEKIAPEDIA (208 Halaman - 692 Soal Lengkap)");
     } else if (isPastiBisaLolosBook(file.name)) {
@@ -388,12 +398,35 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
 
     try {
       let textToSend = clientExtractedText || rawText;
+      const isMasterBook0 = isAllNewSuksesCpnsBook(fileName, textToSend);
       const isMasterBook1 = isPanduanCpnsBook(fileName, textToSend);
       const isMasterBook2 = isPastiBisaLolosBook(fileName, textToSend);
       const isMasterBook3 = isMateriBtwBook(fileName, textToSend);
       const isMasterBook4 = isTiuToCpnsBook(fileName, textToSend);
 
-      // Prioritas 0: Jika berkas adalah Buku Panduan CPNS 208 Halaman
+      // Prioritas 0: Jika berkas adalah Buku 5: All-New Sukses CPNS 2024-2025 Tim Garuda Eduka (759 Halaman)
+      if (isMasterBook0) {
+        if (docType === "materi") {
+          setParsedResult(getAllNewSuksesMateri(subtest));
+        } else {
+          const filter = subtest && subtest !== "ALL" && subtest !== "SEMUA" ? subtest : "SEMUA";
+          const questions = getAllNewSuksesQuestions(filter);
+          setParsedResult({
+            type: "SOAL",
+            documentTitle: fileName || "4417.  All new sukses CPNS 2024-2025.pdf",
+            subtest: filter === "SEMUA" ? "SEMUA (10 Paket CAT, Soal Figural SVG & Soal Tabel)" : filter,
+            isAutoDetectedBook: true,
+            bookTitle: "Buku All-New Sukses CPNS 2024-2025 (Tim Garuda Eduka - 759 Halaman)",
+            stats: ALL_NEW_SUKSES_CPNS_STATS,
+            totalExtracted: questions.length,
+            questions,
+          });
+        }
+        setIsProcessing(false);
+        return;
+      }
+
+      // Prioritas 1: Jika berkas adalah Buku Panduan CPNS 208 Halaman
       if (isMasterBook1) {
         if (docType === "materi") {
           setParsedResult(getPanduanCpnsMateri());
@@ -544,9 +577,15 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
           rawResponseText.includes("<body")
         ) {
           if (docType === "materi") {
-            setParsedResult(getMateriBtwMateri(subtest));
+            setParsedResult(
+              isMasterBook0
+                ? getAllNewSuksesMateri(subtest)
+                : getMateriBtwMateri(subtest)
+            );
           } else {
-            const fallbackQuestions = isMasterBook4
+            const fallbackQuestions = isMasterBook0
+              ? getAllNewSuksesQuestions(subtest)
+              : isMasterBook4
               ? getTiuToCpnsQuestions(subtest)
               : isMasterBook2
               ? getPastiBisaLolosQuestions(subtest)
@@ -554,12 +593,22 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
             setParsedResult({
               type: "SOAL",
               documentTitle: fileName || "Naskah_Soal_CPNS.pdf",
-              subtest: subtest === "ALL" ? "SEMUA (Verbal, Numerik, Logika, TWK)" : subtest,
+              subtest: subtest === "ALL" ? "SEMUA (TWK, TIU, TKP, Figural & Tabel)" : subtest,
               isAutoDetectedBook: true,
-              bookTitle: isMasterBook4
+              bookTitle: isMasterBook0
+                ? "Buku All-New Sukses CPNS 2024-2025 (Tim Garuda Eduka - 759 Halaman)"
+                : isMasterBook4
                 ? "Bank Soal Tes Intelegensia Umum (6 Bab - 180 Butir Terverifikasi BKN)"
-                : "Koleksi Bank Soal CPNS Terverifikasi BKN (Mode Cepat)",
-              stats: isMasterBook4 ? TIU_TO_CPNS_STATS : PASTI_BISA_LOLOS_STATS,
+                : isMasterBook2
+                ? "Buku Pasti Bisa Lolos Tes CPNS & Pegawai BUMN (Penerbit Cmedia)"
+                : "Buku Panduan Lolos Tes CPNS Sistem CAT (Edisi BIP Gramedia)",
+              stats: isMasterBook0
+                ? ALL_NEW_SUKSES_CPNS_STATS
+                : isMasterBook4
+                ? TIU_TO_CPNS_STATS
+                : isMasterBook2
+                ? PASTI_BISA_LOLOS_STATS
+                : PANDUAN_CPNS_STATS,
               totalExtracted: fallbackQuestions.length,
               questions: fallbackQuestions,
             });
@@ -1156,6 +1205,29 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
               )}
             </div>
 
+            {/* Indikator Deteksi Otomatis Buku 5: All-New Sukses CPNS 2024-2025 (Tim Garuda Eduka - 759 Halaman) */}
+            {isAllNewSuksesCpnsBook(fileName, clientExtractedText || rawText) && (
+              <div className="mt-3 p-3.5 bg-orange-50 border border-orange-300 rounded-xl flex items-center justify-between gap-3 text-left animate-in fade-in-50 duration-200">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-orange-200 text-orange-900 flex items-center justify-center shrink-0 font-bold">
+                    🏆
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-orange-950 flex items-center gap-1.5">
+                      <span>Buku All-New Sukses CPNS 2024-2025 (Tim Garuda Eduka) Terdeteksi!</span>
+                      <span className="px-1.5 py-0.5 rounded text-[10px] bg-una-orange text-white font-extrabold">10 Paket & Figural SVG</span>
+                    </div>
+                    <div className="text-[11px] text-orange-800 mt-0.5">
+                      759 Halaman Lengkap: 10 Paket CAT (1.100 Soal) · Bagian 7 Soal Figural (Venn, Matriks 3x3, Kubus ber-SVG) · Soal Tabel Data · Ringkasan Materi. Siap diekstrak instan.
+                    </div>
+                  </div>
+                </div>
+                <span className="px-2.5 py-1 rounded-full bg-una-orange text-white text-[10px] font-extrabold uppercase shrink-0">
+                  Auto-Detect Aktif
+                </span>
+              </div>
+            )}
+
             {/* Indikator Deteksi Otomatis Buku Master Panduan CPNS */}
             {isPanduanCpnsBook(fileName, clientExtractedText || rawText) && (
               <div className="mt-3 p-3.5 bg-emerald-50 border border-emerald-300 rounded-xl flex items-center justify-between gap-3 text-left animate-in fade-in-50 duration-200">
@@ -1260,7 +1332,9 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                 className="w-full h-10 px-3 rounded-lg border border-zinc-200 bg-zinc-50 text-xs font-bold text-zinc-800 focus:outline-none"
               >
                 <option value="ALL">
-                  {isPanduanCpnsBook(fileName)
+                  {isAllNewSuksesCpnsBook(fileName)
+                    ? "Semua 10 Paket CAT + Figural SVG + Tabel (1.100 Soal)"
+                    : isPanduanCpnsBook(fileName)
                     ? "Semua Subtes / Semua Bab (692 Soal)"
                     : isPastiBisaLolosBook(fileName)
                     ? "Semua Subtes / Semua Bab (Buku CPNS & BUMN)"
@@ -1268,6 +1342,22 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                     ? "Semua Subtes / 14 Bab Lengkap (TWK, TIU, TKP)"
                     : "Semua Subtes / Otomatis Seluruh Dokumen"}
                 </option>
+                {isAllNewSuksesCpnsBook(fileName) && (
+                  <>
+                    <option value="FIGURAL">🎨 Kemampuan Tes Figural (Soal Gambar Ber-SVG)</option>
+                    <option value="TABEL">📊 Soal Berbasis Tabel Data Kuantitatif</option>
+                    <option value="PAKET 1">📦 Soal Paket 1 (110 Soal CAT Lengkap)</option>
+                    <option value="PAKET 2">📦 Soal Paket 2 (110 Soal CAT Lengkap)</option>
+                    <option value="PAKET 3">📦 Soal Paket 3 (110 Soal CAT Lengkap)</option>
+                    <option value="PAKET 4">📦 Soal Paket 4 (110 Soal CAT Lengkap)</option>
+                    <option value="PAKET 5">📦 Soal Paket 5 (110 Soal CAT Lengkap)</option>
+                    <option value="PAKET 6">📦 Soal Paket 6 (110 Soal CAT Lengkap)</option>
+                    <option value="PAKET 7">📦 Soal Paket 7 (110 Soal CAT Lengkap)</option>
+                    <option value="PAKET 8">📦 Soal Paket 8 (110 Soal CAT Lengkap)</option>
+                    <option value="PAKET 9">📦 Soal Paket 9 (110 Soal CAT Lengkap)</option>
+                    <option value="PAKET 10">📦 Soal Paket 10 (110 Soal CAT Lengkap)</option>
+                  </>
+                )}
                 <option value="TWK">TWK (Tes Wawasan Kebangsaan)</option>
                 <option value="TIU">TIU (Tes Inteligensia Umum)</option>
                 <option value="TKP">TKP (Tes Karakteristik Pribadi)</option>
@@ -1652,7 +1742,9 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                                   Kunci: {q.key}
                                 </span>
                               </div>
-                              <p className="font-bold text-zinc-900 text-sm leading-relaxed whitespace-pre-line">{q.question}</p>
+                              <div className="font-bold text-zinc-900 text-sm leading-relaxed">
+                                <QuestionContentRenderer content={q.question} fontSize="base" />
+                              </div>
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-zinc-700">
                                 {q.options?.map((opt: any, optIdx: number) => {
                                   const isCorrect = opt.label === q.key;
@@ -1665,9 +1757,11 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                                           : "bg-white border-zinc-200"
                                       }`}
                                     >
-                                      <div className="flex items-start gap-1.5">
+                                      <div className="flex items-start gap-1.5 w-full">
                                         <span className="font-extrabold shrink-0">{opt.label}.</span>
-                                        <span className="leading-snug">{opt.text}</span>
+                                        <div className="leading-snug w-full">
+                                          <QuestionContentRenderer content={opt.text} fontSize="sm" />
+                                        </div>
                                       </div>
                                       {isTKP && opt.weight !== undefined && (
                                         <span
@@ -1685,7 +1779,8 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
                                 })}
                               </div>
                               <div className="p-2.5 rounded-lg bg-amber-50 text-amber-900 text-[11px] font-medium leading-relaxed">
-                                💡 <strong>Pembahasan:</strong> {q.explanation}
+                                <span className="font-bold block mb-1">💡 Pembahasan:</span>
+                                <QuestionContentRenderer content={q.explanation || q.pembahasan} fontSize="sm" />
                               </div>
                             </div>
                           );

@@ -842,8 +842,12 @@ export async function POST(req: Request) {
       }
 
       const prompt = `
-Peran: Anda adalah AI Parser Bank Soal SKD CPNS berstandar BKN dan KepmenPAN-RB 321/2024.
-Tugas: Pindai dan ekstrak SEMUA butir soal pilihan ganda yang ada dalam dokumen secara menyeluruh (ekstrak sebanyak mungkin butir soal yang ditemukan, jangan dibatasi hanya 10 butir), beserta opsi jawaban A-E, kunci jawaban, dan pembahasan mendalam:
+Peran: Anda adalah AI Parser Bank Soal SKD CPNS berstandar BKN dan KepmenPAN-RB 321/2024 yang memiliki kemampuan OCR, Vision, dan Geometric Drawing.
+Tugas: Pindai dan ekstrak SEMUA butir soal pilihan ganda yang ada dalam dokumen secara menyeluruh (ekstrak sebanyak mungkin butir soal yang ditemukan), beserta opsi jawaban A-E, kunci jawaban, dan pembahasan mendalam.
+
+Instruksi Khusus untuk Soal Gambar (Figural) dan Tabel:
+1. **SOAL GAMBAR / FIGURAL**: Jika soal memuat gambar geometris, diagram Venn hubungan kata, matriks 3x3, pola rotasi, analogi bentuk, atau jaring-jaring kubus, gambar ulang pola visual tersebut menggunakan tag inline SVG responsif (\`<svg viewBox="0 0 100 100" ...>...</svg>\`) langsung di dalam properti "question" atau "options", sehingga dapat dirender sebagai grafik vektor yang jelas.
+2. **SOAL TABEL / DATA**: Jika soal memuat tabel (data statistik, perbandingan P & Q, jadwal, silogisme posisi), format tabel tersebut menggunakan format Markdown Table (\`| Kolom 1 | Kolom 2 | ... |\`) yang rapi di dalam "question", jangan digabung menjadi teks polos.
 
 Subtes Target: ${finalSubtest}
 Nama File: ${fileName}
@@ -858,17 +862,17 @@ Format Output WAJIB JSON:
     {
       "number": 1,
       "subtest": "${finalSubtest}",
-      "topic": "Topik spesifik soal (contoh: Sinonim, Deret Angka, Silogisme, dll)",
-      "question": "Teks lengkap pertanyaan soal...",
+      "topic": "Topik spesifik soal (contoh: Figural Diagram Venn, Analisis Data Tabel, Deret, Silogisme, dll)",
+      "question": "Teks lengkap pertanyaan soal (termasuk Markdown table atau inline SVG jika soal gambar)...",
       "options": [
-        {"label": "A", "text": "Teks opsi A", "weight": 0},
+        {"label": "A", "text": "Teks opsi A (bisa memuat SVG jika opsi bergambar)", "weight": 0},
         {"label": "B", "text": "Teks opsi B", "weight": 5},
         {"label": "C", "text": "Teks opsi C", "weight": 0},
         {"label": "D", "text": "Teks opsi D", "weight": 0},
         {"label": "E", "text": "Teks opsi E", "weight": 0}
       ],
       "key": "B",
-      "explanation": "Pembahasan lengkap dan trik eliminasi cepat 10 detik"
+      "explanation": "Pembahasan lengkap, analisis pola visual/tabel, dan trik eliminasi cepat 10 detik"
     }
   ]
 }

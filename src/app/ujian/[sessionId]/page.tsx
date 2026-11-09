@@ -19,6 +19,7 @@ import {
 import { useExamStore } from "@/store/useExamStore";
 import { formatSecondsToMMSS } from "@/lib/utils";
 import { SubtestType } from "@/types/database";
+import { QuestionContentRenderer } from "@/components/ui/QuestionContentRenderer";
 
 export default function ExamPage({
   params,
@@ -317,13 +318,12 @@ export default function ExamPage({
               )}
             </div>
 
-            {/* Soal Markdown Body */}
-            <div
-              className={`text-ink leading-relaxed font-body whitespace-pre-line mb-6 ${
-                fontSize === "sm" ? "text-sm" : fontSize === "lg" ? "text-lg" : "text-base"
-              }`}
-            >
-              {currentQ.body_md}
+            {/* Soal Markdown & SVG Body */}
+            <div className="mb-6">
+              <QuestionContentRenderer
+                content={currentQ.body_md}
+                fontSize={fontSize}
+              />
             </div>
 
             {/* Opsi Jawaban A - E (Besar & Penuh Klik) */}
@@ -349,13 +349,14 @@ export default function ExamPage({
                     >
                       {opt.label}
                     </span>
-                    <span
-                      className={`pt-0.5 leading-relaxed ${
-                        fontSize === "sm" ? "text-xs" : fontSize === "lg" ? "text-base" : "text-sm"
-                      } ${isSelected ? "text-ink font-semibold" : "text-ink/85"}`}
+                    <div
+                      className={`pt-0.5 leading-relaxed w-full ${isSelected ? "text-ink font-semibold" : "text-ink/85"}`}
                     >
-                      {opt.body_md}
-                    </span>
+                      <QuestionContentRenderer
+                        content={opt.body_md}
+                        fontSize={fontSize === "sm" ? "sm" : fontSize === "lg" ? "base" : "sm"}
+                      />
+                    </div>
                   </button>
                 );
               })}

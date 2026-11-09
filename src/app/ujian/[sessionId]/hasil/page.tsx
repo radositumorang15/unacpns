@@ -28,6 +28,7 @@ import {
   PolarRadiusAxis,
   ResponsiveContainer,
 } from "recharts";
+import { QuestionContentRenderer } from "@/components/ui/QuestionContentRenderer";
 import { useExamStore } from "@/store/useExamStore";
 import rawManifest from "@/data/packages/packages_manifest.json";
 
@@ -669,8 +670,8 @@ export default function HasilUjianPage({
                     </div>
 
                     {/* Question Body */}
-                    <div className="text-sm sm:text-base font-medium text-ink leading-relaxed mb-5 whitespace-pre-line">
-                      {item.body_md}
+                    <div className="mb-5">
+                      <QuestionContentRenderer content={item.body_md} fontSize="base" />
                     </div>
 
                     {/* Options A-E */}
@@ -729,11 +730,13 @@ export default function HasilUjianPage({
                             key={opt.label}
                             className={`p-3 rounded-xl border flex items-start justify-between gap-3 text-xs sm:text-sm ${cardStyle}`}
                           >
-                            <div className="flex items-start gap-2.5 flex-1">
+                            <div className="flex items-start gap-2.5 flex-1 w-full">
                               <span className="w-6 h-6 rounded-lg bg-surface border border-subtle flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
                                 {opt.label}
                               </span>
-                              <span className="leading-relaxed">{opt.body_md}</span>
+                              <div className="leading-relaxed w-full">
+                                <QuestionContentRenderer content={opt.body_md} fontSize="sm" />
+                              </div>
                             </div>
                             {badge && <div className="shrink-0 mt-0.5">{badge}</div>}
                           </div>
@@ -766,9 +769,9 @@ export default function HasilUjianPage({
                       </div>
 
                       {/* Penjelasan Lengkap */}
-                      <p className="text-xs sm:text-sm text-ink leading-relaxed whitespace-pre-line">
-                        {item.explanation_md}
-                      </p>
+                      <div className="text-xs sm:text-sm text-ink leading-relaxed">
+                        <QuestionContentRenderer content={item.explanation_md} fontSize="sm" />
+                      </div>
 
                       {/* Trik Cepat / Shortcut */}
                       {item.shortcut_md && (
