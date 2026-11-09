@@ -3,8 +3,11 @@
 import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
-import { Loader2, AlertCircle } from "lucide-react";
+import Link from "next/link";
+import { Loader2, AlertCircle, ArrowRight } from "lucide-react";
 import { useUserStore } from "@/store/useUserStore";
+
+export const dynamic = "force-dynamic";
 
 function StartExamContent() {
   const router = useRouter();
@@ -12,9 +15,19 @@ function StartExamContent() {
   const packageId = searchParams.get("pkg") || "11111111-1111-1111-1111-111111111111";
   const { profile } = useUserStore();
   const [error, setError] = useState<string | null>(null);
+  const [fallbackUrl, setFallbackUrl] = useState<string>(`/ujian/demo-session-${packageId}-${Date.now()}`);
 
   useEffect(() => {
     let isMounted = true;
+    const targetFallback = `/ujian/demo-session-${packageId}-${Date.now()}`;
+    setFallbackUrl(targetFallback);
+
+    // Timeout pengaman darurat jika API/jaringan tersendat > 2.5 detik
+    const emergencyTimer = setTimeout(() => {
+      if (isMounted) {
+        window.location.href = targetFallback;
+      }
+    }, 2500);
 
     async function initSession() {
       try {
@@ -26,13 +39,13 @@ function StartExamContent() {
           body: JSON.stringify({ packageId, formation }),
         });
 
-        const data = await res.json();
+        const data = await res.json().catch(() => null);
 
-        if (!res.ok || !data.session_id) {
-          // Fallback to local session
-          const fallbackSessionId = "demo-session-" + Date.now();
+        clearTimeout(emergencyTimer);
+
+        if (!res.ok || !data?.session_id) {
           if (isMounted) {
-            router.replace(`/ujian/${fallbackSessionId}`);
+            router.replace(targetFallback);
           }
           return;
         }
@@ -41,10 +54,9 @@ function StartExamContent() {
           router.replace(`/ujian/${data.session_id}`);
         }
       } catch (err: any) {
-        // Fallback to local session on network error
-        const fallbackSessionId = "demo-session-" + Date.now();
+        clearTimeout(emergencyTimer);
         if (isMounted) {
-          router.replace(`/ujian/${fallbackSessionId}`);
+          router.replace(targetFallback);
         }
       }
     }
@@ -53,29 +65,47 @@ function StartExamContent() {
 
     return () => {
       isMounted = false;
+      clearTimeout(emergencyTimer);
     };
   }, [packageId, profile, router]);
 
   return (
     <div className="min-h-screen bg-canvas flex flex-col items-center justify-center p-4">
-      <div className="max-w-md w-full bg-surface rounded-hero p-8 border border-subtle shadow-soft text-center space-y-4">
-        <div className="relative w-36 h-36 mx-auto animate-3d-float">
+      <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-zinc-200 shadow-xl text-center space-y-5">
+        <div className="relative w-32 h-32 mx-auto">
           <Image
             src="/assets/3d/banner-cat-toga.webp"
             alt="Memulai Ujian"
             fill
+            sizes="128px"
+            priority
             className="object-contain"
           />
         </div>
 
-        <div className="flex items-center justify-center gap-2 text-una-orange font-bold text-sm">
-          <Loader2 className="w-5 h-5 animate-spin" />
-          <span>Menyiapkan Lembar Soal CAT BKN...</span>
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-center gap-2 text-una-orange font-extrabold text-base">
+            <Loader2 className="w-5 h-5 animate-spin" />
+            <span>Menyiapkan Lembar Soal CAT BKN...</span>
+          </div>
+          <p className="text-xs text-zinc-500 leading-relaxed">
+            Sistem sedang memuat paket soal resmi 110 butir dan menginisialisasi timer ujian. Mohon tunggu sejenak.
+          </p>
         </div>
 
-        <p className="text-xs text-muted leading-relaxed">
-          Sistem sedang memuat paket soal resmi 110 soal dan menginisialisasi timer server. Mohon tunggu sejenak.
-        </p>
+        {/* Tombol manual jika browser menahan auto-redirect */}
+        <div className="pt-2 border-t border-zinc-100">
+          <Link
+            href={fallbackUrl}
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-una-orange hover:bg-una-orange-hover text-white font-bold text-xs shadow-md transition-all active:scale-95"
+          >
+            <span>Masuk ke Lembar Ujian Langsung</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+          <div className="text-[11px] text-zinc-400 mt-2">
+            Otomatis beralih dalam beberapa detik...
+          </div>
+        </div>
 
         {error && (
           <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl flex items-center gap-2">

@@ -57,18 +57,63 @@ export default function ExamPage({
       try {
         setLoading(true);
         const res = await fetch(`/api/exam/payload?sessionId=${sessionId}`);
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
 
-        if (data.questions && data.questions.length > 0) {
+        let questionsToUse = data.questions || [];
+
+        // Jika sesi adalah custom/PDF, utamakan soal autentik yang tersimpan di IndexedDB browser
+        if (sessionId.includes("custom")) {
+          try {
+            const { get: idbGet } = await import("idb-keyval");
+            const idbQuestions = await idbGet("unacpns_custom_questions");
+            if (Array.isArray(idbQuestions) && idbQuestions.length > 0) {
+              questionsToUse = idbQuestions.map((q: any, idx: number) => {
+                const qNum = q.number || idx + 1;
+                const qId = q.id || `custom-q-${qNum}`;
+                const sub = (q.kategori || q.subtest || "TIU").toUpperCase();
+                const topic = q.subkategori || q.topic || "Kustom PDF";
+                const body = q.pertanyaan || q.question || "";
+                let opts = [];
+                if (Array.isArray(q.options)) {
+                  opts = q.options.map((opt: any, oIdx: number) => ({
+                    id: `o-${qNum}-${opt.label || oIdx}`,
+                    label: opt.label || String.fromCharCode(65 + oIdx),
+                    body_md: opt.text || opt.body_md || "",
+                  }));
+                } else {
+                  opts = [
+                    { id: `o-${qNum}-A`, label: "A", body_md: q.opsi_a || "Pilihan A" },
+                    { id: `o-${qNum}-B`, label: "B", body_md: q.opsi_b || "Pilihan B" },
+                    { id: `o-${qNum}-C`, label: "C", body_md: q.opsi_c || "Pilihan C" },
+                    { id: `o-${qNum}-D`, label: "D", body_md: q.opsi_d || "Pilihan D" },
+                    { id: `o-${qNum}-E`, label: "E", body_md: q.opsi_e || "Pilihan E" },
+                  ];
+                }
+                return {
+                  id: qId,
+                  number: qNum,
+                  subtest: sub,
+                  topic_name: topic,
+                  body_md: body,
+                  options: opts,
+                };
+              });
+            }
+          } catch (e) {
+            console.warn("Gagal memuat soal dari IndexedDB:", e);
+          }
+        }
+
+        if (questionsToUse && questionsToUse.length > 0) {
           await initExam({
-            sessionId: data.session_id,
+            sessionId: data.session_id || sessionId,
             formation: data.formation || "UMUM",
-            expiresAt: data.expires_at,
-            questions: data.questions,
+            expiresAt: data.expires_at || new Date(Date.now() + 100 * 60 * 1000).toISOString(),
+            questions: questionsToUse,
           });
 
           // Hitung sisa detik dari expires_at
-          const expireTime = new Date(data.expires_at).getTime();
+          const expireTime = new Date(data.expires_at || Date.now() + 100 * 60 * 1000).getTime();
           const now = Date.now();
           const diff = Math.max(0, Math.floor((expireTime - now) / 1000));
           setSecondsRemaining(diff > 0 ? diff : 100 * 60);

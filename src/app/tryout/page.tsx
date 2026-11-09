@@ -364,7 +364,7 @@ export default function TryoutHubPage() {
                     </div>
 
                     <Link
-                      href={`/ujian/start?pkg=${pkg.id}`}
+                      href={pkg.id.startsWith("custom-") ? `/ujian/demo-session-${pkg.id}-${Date.now()}` : `/ujian/start?pkg=${pkg.id}`}
                       className="w-full sm:w-auto px-5 py-2.5 rounded-full font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-glow shrink-0 bg-una-orange hover:bg-una-orange-hover text-white active:scale-95"
                     >
                       <span>Mulai Tryout</span>

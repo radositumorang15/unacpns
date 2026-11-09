@@ -5,6 +5,22 @@ export async function POST(req: Request) {
   try {
     const { packageId = "11111111-1111-1111-1111-111111111111", formation = "UMUM" } = await req.json();
 
+    // Cek apakah packageId adalah UUID valid v4 (36 karakter hex)
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(packageId);
+
+    // Untuk paket kustom lokal/PDF (misal: custom-package-pdf), langsung buat sesi terisolasi tanpa memanggil RPC DB
+    if (!isUuid || packageId.startsWith("custom-")) {
+      const mockSessionId = `demo-session-${packageId}-${Date.now()}`;
+      const expiresAt = new Date(Date.now() + 100 * 60 * 1000).toISOString();
+      return NextResponse.json({
+        session_id: mockSessionId,
+        package_id: packageId,
+        expires_at: expiresAt,
+        status: "ONGOING",
+        is_demo: false,
+      });
+    }
+
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
