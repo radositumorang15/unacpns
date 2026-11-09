@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
+import katex from "katex";
 
 interface QuestionContentRendererProps {
   content?: string | null;
@@ -11,10 +12,10 @@ interface QuestionContentRendererProps {
 /**
  * QuestionContentRenderer
  * Komponen cerdas untuk merender konten soal SKD CPNS yang kaya format:
- * 1. Markdown Table (| Header 1 | Header 2 | ...) -> Tabel responsif modern
- * 2. Inline SVG Grafik / Figural (<svg>...</svg>) -> Gambar vektor geometri interaktif
- * 3. Gambar tersemat (![alt](url) atau <img src=...>)
- * 4. Teks berformat bold, italic, list, dan rumus
+ * 1. KaTeX Rumus Matematika Komprehensif ($...$, $$...$$, \(...\), \[...\], dan raw LaTeX)
+ * 2. Markdown Table (| Header 1 | Header 2 | ...) -> Tabel responsif modern dengan dukungan formula
+ * 3. Inline SVG Grafik / Figural (<svg>...</svg>) -> Gambar vektor geometri interaktif
+ * 4. Teks berformat bold, italic, code, list, dan pembahasan berstruktur
  */
 export function QuestionContentRenderer({
   content = "",
@@ -116,11 +117,163 @@ export function QuestionContentRenderer({
   );
 }
 
-// Render Markdown Table menjadi HTML Table dengan Tailwind Styling
+// Sanitasi dan normalkan ekspresi matematika sebelum dioper ke KaTeX
+function cleanLatexExpression(math: string): string {
+  let cleaned = math.trim();
+  // Normalkan persen (%) biasa atau \% menjadi \% agar KaTeX tidak menganggapnya komentar baris LaTeX
+  cleaned = cleaned.replace(/(\\)?%/g, () => "\\%");
+  return cleaned;
+}
+
+// Render KaTeX HTML secara aman tanpa throw exception
+function renderKatexHtml(math: string, displayMode: boolean): string {
+  try {
+    return katex.renderToString(cleanLatexExpression(math), {
+      displayMode,
+      throwOnError: false,
+      strict: false,
+    });
+  } catch {
+    return `<span class="katex-fallback">${escapeHtml(math)}</span>`;
+  }
+}
+
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+// Deteksi apakah string mengandung perintah LaTeX tanpa tanda pembatas $
+function isRawLatex(str: string): boolean {
+  const trimmed = str.trim();
+  if (
+    trimmed.startsWith("$") ||
+    trimmed.startsWith("\\(") ||
+    trimmed.startsWith("\\[") ||
+    trimmed.startsWith("$$")
+  ) {
+    return false;
+  }
+  return /\\(frac|sqrt|times|cdot|div|pm|mp|le|ge|ne|approx|sim|infty|sum|prod|int|alpha|beta|gamma|theta|pi|partial|iff|implies|to|left|right|text|vec|overline|underline|mathbf|mathrm|quad)\b/.test(
+    trimmed
+  );
+}
+
+const MATH_AND_MARKDOWN_REGEX =
+  /(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\$(?:\\\$|[^\$\n])+?\$|\\\([\s\S]*?\\\)|\*\*.*?\*\*|\*.*?\*|`.*?`)/g;
+
+// Render teks dengan formula matematika KaTeX (display & inline), bold, italic, code
+export function renderFormattedText(text: string): React.ReactNode {
+  if (!text) return null;
+
+  // Cek apakah seluruh teks adalah raw LaTeX tanpa delimiter (misal di tabel: \frac{2009}{...})
+  if (isRawLatex(text)) {
+    return (
+      <span
+        className="inline-block align-middle px-0.5"
+        dangerouslySetInnerHTML={{ __html: renderKatexHtml(text, false) }}
+      />
+    );
+  }
+
+  const parts = text.split(MATH_AND_MARKDOWN_REGEX);
+
+  return parts.map((part, idx) => {
+    if (!part) return null;
+
+    // 1. Display Math: $$ ... $$ atau \[ ... \]
+    if (
+      (part.startsWith("$$") && part.endsWith("$$") && part.length >= 4) ||
+      (part.startsWith("\\[") && part.endsWith("\\]") && part.length >= 4)
+    ) {
+      const raw = part.startsWith("$$") ? part.slice(2, -2) : part.slice(2, -2);
+      return (
+        <span
+          key={`dm-${idx}`}
+          className="block my-2 py-1 px-3 overflow-x-auto text-center rounded-xl bg-canvas/40"
+          dangerouslySetInnerHTML={{ __html: renderKatexHtml(raw, true) }}
+        />
+      );
+    }
+
+    // 2. Inline Math: $ ... $ atau \( ... \)
+    if (
+      (part.startsWith("$") && part.endsWith("$") && part.length >= 2) ||
+      (part.startsWith("\\(") && part.endsWith("\\)") && part.length >= 4)
+    ) {
+      const raw = part.startsWith("$") ? part.slice(1, -1) : part.slice(2, -2);
+      return (
+        <span
+          key={`im-${idx}`}
+          className="inline-block align-middle px-0.5 font-normal"
+          dangerouslySetInnerHTML={{ __html: renderKatexHtml(raw, false) }}
+        />
+      );
+    }
+
+    // 3. Bold: **text**
+    if (part.startsWith("**") && part.endsWith("**") && part.length >= 4) {
+      return (
+        <strong key={`b-${idx}`} className="font-extrabold text-ink">
+          {renderFormattedText(part.slice(2, -2))}
+        </strong>
+      );
+    }
+
+    // 4. Italic: *text*
+    if (
+      part.startsWith("*") &&
+      part.endsWith("*") &&
+      !part.startsWith("**") &&
+      part.length >= 2
+    ) {
+      return (
+        <em key={`i-${idx}`} className="italic">
+          {renderFormattedText(part.slice(1, -1))}
+        </em>
+      );
+    }
+
+    // 5. Inline Code: `code`
+    if (part.startsWith("`") && part.endsWith("`") && part.length >= 2) {
+      return (
+        <code
+          key={`c-${idx}`}
+          className="px-1.5 py-0.5 rounded bg-canvas font-mono text-[11px] text-una-orange border border-subtle"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+
+    // 6. Cek jika part mengandung raw LaTeX
+    if (isRawLatex(part)) {
+      return (
+        <span
+          key={`rl-${idx}`}
+          className="inline-block align-middle px-0.5"
+          dangerouslySetInnerHTML={{ __html: renderKatexHtml(part, false) }}
+        />
+      );
+    }
+
+    return part;
+  });
+}
+
+// Render Markdown Table menjadi HTML Table dengan Tailwind Styling dan KaTeX Math support
 function renderMarkdownTable(lines: string[], key: string) {
   const filtered = lines.filter((l) => l.trim().length > 0);
   if (filtered.length < 2) {
-    return <pre key={key} className="whitespace-pre-line">{lines.join("\n")}</pre>;
+    return (
+      <pre key={key} className="whitespace-pre-line">
+        {lines.join("\n")}
+      </pre>
+    );
   }
 
   const parseRow = (line: string) =>
@@ -130,7 +283,8 @@ function renderMarkdownTable(lines: string[], key: string) {
       .map((cell) => cell.trim());
 
   const headerCells = parseRow(filtered[0]);
-  const isSeparator = (line: string) => /^\|[\s-:]+\|$/.test(line.replace(/\|[\s-:]+/g, "|-"));
+  const isSeparator = (line: string) =>
+    /^\|[\s-:]+\|$/.test(line.replace(/\|[\s-:]+/g, "|-"));
 
   const dataStartIdx = isSeparator(filtered[1]) ? 2 : 1;
   const bodyRows = filtered.slice(dataStartIdx).map(parseRow);
@@ -144,8 +298,11 @@ function renderMarkdownTable(lines: string[], key: string) {
         <thead className="bg-canvas/90 text-ink font-extrabold uppercase tracking-wider text-[11px]">
           <tr>
             {headerCells.map((h, idx) => (
-              <th key={idx} className="px-4 py-3 border-r border-subtle/50 last:border-r-0">
-                {h}
+              <th
+                key={idx}
+                className="px-4 py-3 border-r border-subtle/50 last:border-r-0 text-center"
+              >
+                {renderFormattedText(h)}
               </th>
             ))}
           </tr>
@@ -154,14 +311,18 @@ function renderMarkdownTable(lines: string[], key: string) {
           {bodyRows.map((row, rIdx) => (
             <tr
               key={rIdx}
-              className={rIdx % 2 === 0 ? "bg-surface hover:bg-canvas/40" : "bg-canvas/20 hover:bg-canvas/40"}
+              className={
+                rIdx % 2 === 0
+                  ? "bg-surface hover:bg-canvas/40"
+                  : "bg-canvas/20 hover:bg-canvas/40"
+              }
             >
               {row.map((cell, cIdx) => (
                 <td
                   key={cIdx}
-                  className="px-4 py-2.5 text-ink/90 font-medium border-r border-subtle/40 last:border-r-0 whitespace-nowrap sm:whitespace-normal"
+                  className="px-4 py-3 text-ink/90 font-medium border-r border-subtle/40 last:border-r-0 text-center whitespace-normal"
                 >
-                  {cell}
+                  {renderFormattedText(cell)}
                 </td>
               ))}
             </tr>
@@ -179,37 +340,3 @@ function sanitizeSvg(svgStr: string): string {
     .replace(/on\w+="[^"]*"/gi, "")
     .replace(/javascript:/gi, "");
 }
-
-// Render teks dengan bold, italic, code
-function renderFormattedText(text: string): React.ReactNode {
-  // Cek apakah ada markdown bold **text** atau *text*
-  const parts = text.split(/(\*\*.*?\*\*|\*.*?\*|`.*?`)/g);
-  return parts.map((part, idx) => {
-    if (part.startsWith("**") && part.endsWith("**")) {
-      return (
-        <strong key={idx} className="font-extrabold text-ink">
-          {part.slice(2, -2)}
-        </strong>
-      );
-    }
-    if (part.startsWith("*") && part.endsWith("*") && !part.startsWith("**")) {
-      return (
-        <em key={idx} className="italic">
-          {part.slice(1, -1)}
-        </em>
-      );
-    }
-    if (part.startsWith("`") && part.endsWith("`")) {
-      return (
-        <code
-          key={idx}
-          className="px-1.5 py-0.5 rounded bg-canvas font-mono text-[11px] text-una-orange border border-subtle"
-        >
-          {part.slice(1, -1)}
-        </code>
-      );
-    }
-    return part;
-  });
-}
-

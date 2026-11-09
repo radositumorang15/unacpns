@@ -21,6 +21,7 @@ import {
 import { CURRICULUM_MODULES, LEGACY_MODULES } from "@/data/curriculumData";
 import { VisualRenderer } from "@/components/materi/VisualRenderer";
 import { InteractiveBlockHost } from "@/components/materi/interactive/InteractiveBlockHost";
+import { QuestionContentRenderer } from "@/components/ui/QuestionContentRenderer";
 import { CurriculumModule } from "@/types/curriculum";
 import { get as idbGet } from "idb-keyval";
 
@@ -218,9 +219,9 @@ export default function BelajarSubtopicPage({
               <span>Langkah 1: Tebak Dulu (Pancing Rasa Ingin Tahu)</span>
             </div>
 
-            <h3 className="text-base sm:text-lg font-extrabold text-ink leading-relaxed">
-              {subtopic.pancing_question.stem}
-            </h3>
+            <div className="text-base sm:text-lg font-extrabold text-ink leading-relaxed">
+              <QuestionContentRenderer content={subtopic.pancing_question.stem} fontSize="lg" />
+            </div>
 
             {/* Render Visual Figural jika ada */}
             {subtopic.pancing_question.visual && (
@@ -251,9 +252,9 @@ export default function BelajarSubtopicPage({
                         : "border-subtle bg-surface hover:border-una-orange/50 hover:bg-peach/20 text-ink shadow-soft"
                     }`}
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 flex-1">
                       <span
-                        className={`w-7 h-7 rounded-full flex items-center justify-center font-mono font-bold text-xs ${
+                        className={`w-7 h-7 rounded-full flex items-center justify-center font-mono font-bold text-xs shrink-0 ${
                           isSelected
                             ? "bg-una-orange text-white"
                             : "bg-subtle text-ink"
@@ -261,7 +262,9 @@ export default function BelajarSubtopicPage({
                       >
                         {opt.key}
                       </span>
-                      <span>{opt.text}</span>
+                      <div className="leading-snug flex-1">
+                        <QuestionContentRenderer content={opt.text} fontSize="sm" />
+                      </div>
                     </div>
                     {pancingSubmitted && isCorrect && (
                       <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
@@ -277,7 +280,9 @@ export default function BelajarSubtopicPage({
                 <span className="font-extrabold text-una-orange flex items-center gap-1.5">
                   <Lightbulb className="w-4 h-4" /> Kunci Pembahasan Singkat:
                 </span>
-                <p className="leading-relaxed">{subtopic.pancing_question.teaser_explanation}</p>
+                <div className="leading-relaxed">
+                  <QuestionContentRenderer content={subtopic.pancing_question.teaser_explanation} fontSize="sm" />
+                </div>
               </div>
             )}
           </div>
@@ -347,9 +352,9 @@ export default function BelajarSubtopicPage({
 
             {subtopic.quiz_questions[quizIdx] && (
               <div className="space-y-4">
-                <h3 className="text-sm sm:text-base font-extrabold text-ink leading-relaxed">
-                  {subtopic.quiz_questions[quizIdx].stem}
-                </h3>
+                <div className="text-sm sm:text-base font-extrabold text-ink leading-relaxed">
+                  <QuestionContentRenderer content={subtopic.quiz_questions[quizIdx].stem} fontSize="base" />
+                </div>
 
                 {subtopic.quiz_questions[quizIdx].visual && (
                   <VisualRenderer
@@ -378,11 +383,13 @@ export default function BelajarSubtopicPage({
                             : "border-subtle bg-surface hover:border-una-orange/40 text-ink shadow-soft"
                         }`}
                       >
-                        <div className="flex items-center gap-3">
-                          <span className="w-6 h-6 rounded-full bg-subtle flex items-center justify-center font-mono font-bold text-xs text-ink">
+                        <div className="flex items-center gap-3 flex-1">
+                          <span className="w-6 h-6 rounded-full bg-subtle flex items-center justify-center font-mono font-bold text-xs text-ink shrink-0">
                             {opt.key}
                           </span>
-                          <span>{opt.text}</span>
+                          <div className="leading-snug flex-1">
+                            <QuestionContentRenderer content={opt.text} fontSize="sm" />
+                          </div>
                         </div>
                         {quizSubmitted && isCorrect && (
                           <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -395,9 +402,9 @@ export default function BelajarSubtopicPage({
                 {quizSubmitted && (
                   <div className="p-4 rounded-xl bg-peach/40 border border-subtle text-xs sm:text-sm space-y-1.5 animate-in slide-in-from-bottom-2">
                     <span className="font-extrabold text-ink block">Pembahasan Lengkap:</span>
-                    <p className="text-muted leading-relaxed">
-                      {subtopic.quiz_questions[quizIdx].explanation}
-                    </p>
+                    <div className="text-muted leading-relaxed">
+                      <QuestionContentRenderer content={subtopic.quiz_questions[quizIdx].explanation} fontSize="sm" />
+                    </div>
                     {subtopic.quiz_questions[quizIdx].shortcut && (
                       <p className="text-una-orange font-bold text-xs pt-1">
                         ⚡ {subtopic.quiz_questions[quizIdx].shortcut}

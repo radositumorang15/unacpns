@@ -603,9 +603,9 @@ export default function AdminSoalPage() {
                 </div>
 
                 <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 mb-4">
-                  <p className="text-sm font-medium text-zinc-900 leading-relaxed mb-4 whitespace-pre-line">
-                    {bodyMd}
-                  </p>
+                  <div className="text-sm font-medium text-zinc-900 leading-relaxed mb-4">
+                    <QuestionContentRenderer content={bodyMd} fontSize="base" />
+                  </div>
                   <div className="space-y-2">
                     {options.map((opt) => (
                       <div
@@ -615,7 +615,9 @@ export default function AdminSoalPage() {
                         <span className="w-6 h-6 rounded-lg bg-zinc-100 border border-zinc-200 flex items-center justify-center font-bold text-xs shrink-0">
                           {opt.label}
                         </span>
-                        <span className="leading-relaxed flex-1">{opt.text}</span>
+                        <div className="leading-relaxed flex-1">
+                          <QuestionContentRenderer content={opt.text} fontSize="sm" />
+                        </div>
                         {opt.weight > 0 && (
                           <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0">
                             +{opt.weight}
@@ -628,7 +630,7 @@ export default function AdminSoalPage() {
 
                 <div className="p-4 rounded-xl bg-amber-50/80 border border-amber-200 text-xs text-amber-950">
                   <span className="font-bold block mb-1 text-amber-900">Pembahasan & Dasar Hukum:</span>
-                  <p className="leading-relaxed">{explanation}</p>
+                  <QuestionContentRenderer content={explanation} fontSize="sm" />
                 </div>
               </div>
             </div>
