@@ -69,6 +69,7 @@ import {
 } from "@/lib/parsers/wangsitCpnsDataset";
 import confetti from "canvas-confetti";
 import { QuestionContentRenderer } from "@/components/ui/QuestionContentRenderer";
+import { set as idbSet, get as idbGet } from "idb-keyval";
 
 function normalizeSubtestCode(raw: string = ""): "TWK" | "TIU" | "TKP" {
   const upper = (raw || "").toUpperCase();
@@ -1109,10 +1110,16 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
       let existingCount = 0;
       let existingModules: any[] = [];
       try {
-        const raw = localStorage.getItem("unacpns_custom_modules");
-        if (raw) {
-          existingModules = JSON.parse(raw);
+        const idbMods = await idbGet("unacpns_custom_modules");
+        if (Array.isArray(idbMods)) {
+          existingModules = idbMods;
           existingCount = existingModules.length;
+        } else {
+          const raw = localStorage.getItem("unacpns_custom_modules");
+          if (raw) {
+            existingModules = JSON.parse(raw);
+            existingCount = existingModules.length;
+          }
         }
       } catch {}
 
@@ -1277,9 +1284,20 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
         subtopics,
       };
 
-      // 1. Simpan ke LocalStorage agar seketika muncul di /materi
+      // 1. Simpan ke IndexedDB (Kapasitas Gigabytes, anti-quota)
       const updatedLocal = [fullModule, ...existingModules.filter((m: any) => m.title !== title)];
-      localStorage.setItem("unacpns_custom_modules", JSON.stringify(updatedLocal));
+      try {
+        await idbSet("unacpns_custom_modules", updatedLocal);
+      } catch (idbErr) {
+        console.warn("Gagal simpan materi ke IndexedDB:", idbErr);
+      }
+
+      // 2. Simpan ke LocalStorage dengan proteksi QuotaExceededError
+      try {
+        localStorage.setItem("unacpns_custom_modules", JSON.stringify(updatedLocal));
+      } catch (lsErr) {
+        console.warn("LocalStorage modules quota exceeded, data tersimpan aman di IndexedDB & Server:", lsErr);
+      }
 
       // 2. Simpan ke API Server agar permanen
       await fetch("/api/admin/materi/publish", {
@@ -1375,13 +1393,37 @@ Pembahasan: Benteng Stelsel adalah sistem pertahanan benteng yang saling terhubu
         };
       });
 
-      // 1. Simpan ke LocalStorage dengan deduplikasi ID
-      const raw = localStorage.getItem("unacpns_custom_questions");
-      const existing = raw ? JSON.parse(raw) : [];
+      // 1. Simpan ke IndexedDB dengan kapasitas Gigabytes (100% aman dari batasan 5MB LocalStorage)
+      let existing: any[] = [];
+      try {
+        const idbExisting = await idbGet("unacpns_custom_questions");
+        if (Array.isArray(idbExisting)) {
+          existing = idbExisting;
+        } else {
+          const raw = localStorage.getItem("unacpns_custom_questions");
+          if (raw) existing = JSON.parse(raw);
+        }
+      } catch {}
+
       const existingIds = new Set(existing.map((x: any) => x.id));
       const filteredNew = questionsToSave.filter((x: any) => !existingIds.has(x.id));
       const updated = [...filteredNew, ...existing];
-      localStorage.setItem("unacpns_custom_questions", JSON.stringify(updated));
+
+      try {
+        await idbSet("unacpns_custom_questions", updated);
+      } catch (idbErr) {
+        console.warn("Gagal simpan ke IndexedDB:", idbErr);
+      }
+
+      // 2. Simpan ke LocalStorage dengan proteksi QuotaExceededError
+      try {
+        localStorage.setItem("unacpns_custom_questions", JSON.stringify(updated));
+      } catch (quotaErr) {
+        console.warn("LocalStorage penuh (melebihi 5MB), data lengkap tersimpan di IndexedDB. Menyimpan 100 soal teratas ke LocalStorage:", quotaErr);
+        try {
+          localStorage.setItem("unacpns_custom_questions", JSON.stringify(updated.slice(0, 100)));
+        } catch {}
+      }
 
       // 2. Simpan permanen ke API Server
       try {

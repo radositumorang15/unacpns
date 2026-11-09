@@ -22,6 +22,7 @@ import { CURRICULUM_MODULES, LEGACY_MODULES } from "@/data/curriculumData";
 import { VisualRenderer } from "@/components/materi/VisualRenderer";
 import { InteractiveBlockHost } from "@/components/materi/interactive/InteractiveBlockHost";
 import { CurriculumModule } from "@/types/curriculum";
+import { get as idbGet } from "idb-keyval";
 
 type PpmuriStep = "pancing" | "pelajari" | "mainkan" | "uji" | "refleksi" | "selesai";
 
@@ -37,10 +38,23 @@ export default function BelajarSubtopicPage({
   const [customModules, setCustomModules] = useState<CurriculumModule[]>([]);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem("unacpns_custom_modules");
-      if (raw) setCustomModules(JSON.parse(raw));
-    } catch {}
+    idbGet("unacpns_custom_modules")
+      .then((idbMods) => {
+        if (Array.isArray(idbMods) && idbMods.length > 0) {
+          setCustomModules(idbMods);
+        } else {
+          try {
+            const raw = localStorage.getItem("unacpns_custom_modules");
+            if (raw) setCustomModules(JSON.parse(raw));
+          } catch {}
+        }
+      })
+      .catch(() => {
+        try {
+          const raw = localStorage.getItem("unacpns_custom_modules");
+          if (raw) setCustomModules(JSON.parse(raw));
+        } catch {}
+      });
 
     fetch("/api/admin/materi/publish")
       .then((res) => res.json())

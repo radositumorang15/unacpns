@@ -23,6 +23,7 @@ import {
   X,
   Play,
 } from "lucide-react";
+import { get as idbGet } from "idb-keyval";
 import {
   CURRICULUM_MODULES,
   LEGACY_MODULES,
@@ -57,22 +58,50 @@ export default function MateriPage() {
 
   // Sinkronkan modul hasil impor AI dari LocalStorage dan Server API
   useEffect(() => {
-    // 1. Ambil dari LocalStorage untuk instant loading
-    try {
-      const raw = localStorage.getItem("unacpns_custom_modules");
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          const normalized = parsed.map((m: any) => ({
+    // 1. Ambil dari IndexedDB & LocalStorage untuk instant loading
+    idbGet("unacpns_custom_modules")
+      .then((idbMods) => {
+        if (Array.isArray(idbMods) && idbMods.length > 0) {
+          const normalized = idbMods.map((m: any) => ({
             ...m,
             subtest: normalizeSub(m.subtest),
           }));
           setCustomModules(normalized);
+        } else {
+          try {
+            const raw = localStorage.getItem("unacpns_custom_modules");
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (Array.isArray(parsed) && parsed.length > 0) {
+                const normalized = parsed.map((m: any) => ({
+                  ...m,
+                  subtest: normalizeSub(m.subtest),
+                }));
+                setCustomModules(normalized);
+              }
+            }
+          } catch (e) {
+            console.warn("Gagal membaca custom_modules dari local:", e);
+          }
         }
-      }
-    } catch (e) {
-      console.warn("Gagal membaca custom_modules dari local:", e);
-    }
+      })
+      .catch(() => {
+        try {
+          const raw = localStorage.getItem("unacpns_custom_modules");
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              const normalized = parsed.map((m: any) => ({
+                ...m,
+                subtest: normalizeSub(m.subtest),
+              }));
+              setCustomModules(normalized);
+            }
+          }
+        } catch (e) {
+          console.warn("Gagal membaca custom_modules dari local:", e);
+        }
+      });
 
     // 2. Sinkronkan dengan database server /api/admin/materi/publish
     fetch("/api/admin/materi/publish")

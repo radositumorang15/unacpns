@@ -23,6 +23,7 @@ import { FloatingBottomDock } from "@/components/nav/FloatingBottomDock";
 import { DesktopSidebar } from "@/components/nav/DesktopSidebar";
 import { DesktopRightPanel } from "@/components/nav/DesktopRightPanel";
 import { createClient } from "@/lib/supabase/client";
+import { get as idbGet } from "idb-keyval";
 import { useUserStore } from "@/store/useUserStore";
 import rawManifest from "@/data/packages/packages_manifest.json";
 
@@ -105,23 +106,31 @@ export default function TryoutHubPage() {
 
         let allPackages = [...basePackages, customPkg1, customPkg2, customPkg3];
 
-        // 3. Cek apakah ada soal kustom tambahan dari LocalStorage
+        // 3. Cek apakah ada soal kustom tambahan dari IndexedDB / LocalStorage
         try {
-          const rawCustom = localStorage.getItem("unacpns_custom_questions");
-          if (rawCustom) {
-            const parsedCustom = JSON.parse(rawCustom);
-            if (Array.isArray(parsedCustom) && parsedCustom.length > 0) {
-              const extraPkg: TryoutPackage = {
-                id: "custom-package-pdf",
-                title: `Tryout Bank Soal Kustom Unggahan Anda (${parsedCustom.length} Soal)`,
-                description: `Koleksi ${parsedCustom.length} butir butir soal pilihan ganda yang baru saja Anda impor dan simpan dari dokumen PDF di menu Admin Impor.`,
-                is_premium: false,
-                status: "published",
-                total_questions: parsedCustom.length,
-                duration_minutes: parsedCustom.length <= 35 ? 35 : 100,
-              };
-              allPackages.push(extraPkg);
+          let customQuestionsList: any[] = [];
+          const idbCustom = await idbGet("unacpns_custom_questions");
+          if (Array.isArray(idbCustom) && idbCustom.length > 0) {
+            customQuestionsList = idbCustom;
+          } else {
+            const rawCustom = localStorage.getItem("unacpns_custom_questions");
+            if (rawCustom) {
+              const parsed = JSON.parse(rawCustom);
+              if (Array.isArray(parsed)) customQuestionsList = parsed;
             }
+          }
+
+          if (customQuestionsList.length > 0) {
+            const extraPkg: TryoutPackage = {
+              id: "custom-package-pdf",
+              title: `Tryout Bank Soal Kustom Unggahan Anda (${customQuestionsList.length} Soal)`,
+              description: `Koleksi ${customQuestionsList.length} butir butir soal pilihan ganda yang baru saja Anda impor dan simpan dari dokumen PDF di menu Admin Impor.`,
+              is_premium: false,
+              status: "published",
+              total_questions: customQuestionsList.length,
+              duration_minutes: customQuestionsList.length <= 35 ? 35 : 100,
+            };
+            allPackages.push(extraPkg);
           }
         } catch {}
 

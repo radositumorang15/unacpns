@@ -18,6 +18,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { SubtestType } from "@/types/database";
+import { get as idbGet } from "idb-keyval";
 import raw110 from "@/data/package_110_questions.json";
 import { QuestionContentRenderer } from "@/components/ui/QuestionContentRenderer";
 
@@ -28,20 +29,40 @@ export default function AdminSoalPage() {
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [customQuestions, setCustomQuestions] = useState<any[]>([]);
 
-  // Sinkronkan soal kustom dari LocalStorage dan API Server
+  // Sinkronkan soal kustom dari IndexedDB, LocalStorage, dan API Server
   useEffect(() => {
-    // 1. Ambil dari LocalStorage untuk pemuatan instan
-    try {
-      const raw = localStorage.getItem("unacpns_custom_questions");
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setCustomQuestions(parsed);
+    // 1. Ambil dari IndexedDB (Kapasitas penuh ratusan/ribuan soal) & LocalStorage untuk pemuatan instan
+    idbGet("unacpns_custom_questions")
+      .then((idbQuestions) => {
+        if (Array.isArray(idbQuestions) && idbQuestions.length > 0) {
+          setCustomQuestions(idbQuestions);
+        } else {
+          try {
+            const raw = localStorage.getItem("unacpns_custom_questions");
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (Array.isArray(parsed) && parsed.length > 0) {
+                setCustomQuestions(parsed);
+              }
+            }
+          } catch (e) {
+            console.warn("Gagal membaca unacpns_custom_questions dari local:", e);
+          }
         }
-      }
-    } catch (e) {
-      console.warn("Gagal membaca unacpns_custom_questions dari local:", e);
-    }
+      })
+      .catch(() => {
+        try {
+          const raw = localStorage.getItem("unacpns_custom_questions");
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              setCustomQuestions(parsed);
+            }
+          }
+        } catch (e) {
+          console.warn("Gagal membaca unacpns_custom_questions dari local:", e);
+        }
+      });
 
     // 2. Sinkronkan dengan API Server custom questions
     fetch("/api/admin/questions/custom")
