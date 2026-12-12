@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
 
-const FALLBACK_GEMINI_KEY = "REDACTED_GEMINI_API_KEY";
-
 function getClient() {
-  const apiKey = process.env.GEMINI_API_KEY || FALLBACK_GEMINI_KEY;
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey || apiKey.length < 15) {
+    throw new Error("GEMINI_API_KEY environment variable is not configured");
+  }
   return new GoogleGenAI({ apiKey });
 }
 

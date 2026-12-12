@@ -51,10 +51,8 @@ import {
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-const FALLBACK_GEMINI_KEY = "REDACTED_GEMINI_API_KEY";
-
 function getClient() {
-  const apiKey = process.env.GEMINI_API_KEY || FALLBACK_GEMINI_KEY;
+  const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey || apiKey.length < 15) {
     return null;
   }

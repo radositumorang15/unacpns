@@ -8,7 +8,7 @@
   NODE_VERSION = "20"
   NEXT_PUBLIC_SUPABASE_URL = "https://vphjjtnngnafggcclnng.supabase.co"
   NEXT_PUBLIC_SUPABASE_ANON_KEY = "sb_publishable_OUJjp4txZ9fLwBvVLwunSA_D57ImsqB"
-  GEMINI_API_KEY = "REDACTED_GEMINI_API_KEY"
+  # Set GEMINI_API_KEY in Netlify Dashboard -> Site configuration -> Environment variables
   GEMINI_MODEL_FAST = "gemini-3.1-flash-lite"
   GEMINI_MODEL_PRO = "gemini-3.1-flash-lite"
 
