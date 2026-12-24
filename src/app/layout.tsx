@@ -4,6 +4,7 @@ import "katex/dist/katex.min.css";
 import "./globals.css";
 import { UnaBotFloatingCopilot } from "@/components/ai/UnaBotFloatingCopilot";
 import { PwaRegistrar } from "@/components/ui/PwaRegistrar";
+import { RouteProgressBar } from "@/components/ui/RouteProgressBar";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -44,6 +45,7 @@ export default function RootLayout({
       className={`${plusJakarta.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen bg-canvas text-ink font-body antialiased selection:bg-una-orange-soft selection:text-una-orange">
+        <RouteProgressBar />
         {children}
         <UnaBotFloatingCopilot />
         <PwaRegistrar />

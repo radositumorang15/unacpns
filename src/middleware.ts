@@ -28,12 +28,46 @@ export async function middleware(request: NextRequest) {
     const pathname = request.nextUrl.pathname;
     const isLogoutParam = request.nextUrl.searchParams.get("logout") === "true";
 
-    // Jika ada parameter ?logout=true pada /login, bersihkan cookie dan jangan redirect ke /dashboard
     if (pathname === "/login" && isLogoutParam) {
       response.cookies.set("unacpns_guest", "", { path: "/", maxAge: 0 });
       return response;
     }
 
+    const isPublicRoute =
+      pathname === "/" ||
+      pathname.startsWith("/login") ||
+      pathname.startsWith("/register") ||
+      pathname.startsWith("/welcome") ||
+      pathname.startsWith("/admin/login") ||
+      pathname.startsWith("/auth/callback") ||
+      pathname.startsWith("/api") ||
+      pathname.startsWith("/assets") ||
+      pathname.includes(".");
+
+    const isAdminRoute =
+      pathname.startsWith("/admin") && !pathname.startsWith("/admin/login");
+    const isGuest = request.cookies.get("unacpns_guest")?.value === "true";
+    const hasAuthCookie = request.cookies
+      .getAll()
+      .some((c) => c.name.includes("auth-token") && Boolean(c.value));
+
+    // FAST PATH: perpindahan antar halaman peserta/publik tidak perlu roundtrip jaringan
+    // ke Supabase setiap kali klik menu, sehingga transisi route terasa instan!
+    if (!isAdminRoute) {
+      if (isPublicRoute && !hasAuthCookie) {
+        return response;
+      }
+      if (!isPublicRoute && (hasAuthCookie || isGuest)) {
+        return response;
+      }
+      if (!isPublicRoute && !hasAuthCookie && !isGuest) {
+        const url = request.nextUrl.clone();
+        url.pathname = "/login";
+        return NextResponse.redirect(url);
+      }
+    }
+
+    // STRICT PATH: hanya untuk /admin/* atau halaman auth ketika cookie token ada
     const supabaseUrl =
       process.env.NEXT_PUBLIC_SUPABASE_URL ||
       "https://vphjjtnngnafggcclnng.supabase.co";
@@ -60,7 +94,6 @@ export async function middleware(request: NextRequest) {
       },
     });
 
-    // Timeout 3.5 detik agar Edge Function tidak pernah hang/crash saat Supabase unreachable
     let user: any = null;
     try {
       const authRes = await withTimeout(
@@ -73,27 +106,13 @@ export async function middleware(request: NextRequest) {
       user = null;
     }
 
-    // Rute publik yang bebas diakses tanpa login
-    const isPublicRoute =
-      pathname === "/" ||
-      pathname.startsWith("/login") ||
-      pathname.startsWith("/register") ||
-      pathname.startsWith("/welcome") ||
-      pathname.startsWith("/admin/login") ||
-      pathname.startsWith("/auth/callback") ||
-      pathname.startsWith("/api") ||
-      pathname.startsWith("/assets") ||
-      pathname.includes(".");
-
-    // 1. Perlindungan Panel Admin (wajib login + role admin/editor/reviewer)
-    if (pathname.startsWith("/admin") && !pathname.startsWith("/admin/login")) {
+    if (isAdminRoute) {
       if (!user) {
         const url = request.nextUrl.clone();
         url.pathname = "/admin/login";
         return NextResponse.redirect(url);
       }
 
-      // Cek role dari JWT app_metadata terlebih dahulu, fallback ke tabel profiles
       const jwtRole = user?.app_metadata?.role || user?.user_metadata?.role;
       let isStaff = typeof jwtRole === "string" && STAFF_ROLES.has(jwtRole);
 
@@ -123,17 +142,6 @@ export async function middleware(request: NextRequest) {
       }
     }
 
-    // 2. Jika belum login dan mengakses halaman yang dilindungi, arahkan ke /login
-    if (!user && !isPublicRoute) {
-      const isGuest = request.cookies.get("unacpns_guest")?.value === "true";
-      if (!isGuest) {
-        const url = request.nextUrl.clone();
-        url.pathname = "/login";
-        return NextResponse.redirect(url);
-      }
-    }
-
-    // 3. Jika sudah login dan membuka /login atau /register biasa, arahkan ke /dashboard
     if (user && (pathname === "/login" || pathname === "/register" || pathname === "/welcome")) {
       const url = request.nextUrl.clone();
       url.pathname = "/dashboard";
