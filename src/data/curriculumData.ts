@@ -200,9 +200,9 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
     id: "M04",
     module_code: "M04",
     subtest: "TWK",
-    title: "Pilar Negara: Pancasila, UUD 1945 & NKRI",
-    official_syllabus_ref: "TWK - Pilar Negara",
-    tags: ["pancasila", "uud 1945", "ma-gar dpr-aa"],
+    title: "Empat Konsensus Kebangsaan: Pancasila, UUD 1945, NKRI & Bhinneka",
+    official_syllabus_ref: "TWK - Empat Konsensus Kebangsaan (KepmenPAN-RB 674/2026)",
+    tags: ["empat konsensus", "pancasila", "uud 1945", "nkri", "bhinneka tunggal ika"],
     estimated_minutes: 50,
     is_free: true,
     question_count: 336,
@@ -321,9 +321,9 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
     id: "M06",
     module_code: "M06",
     subtest: "TIU",
-    title: "Kemampuan Verbal: Analogi & Kalimat Setara",
-    official_syllabus_ref: "TIU - Kemampuan Verbal (Analogi)",
-    tags: ["analogi", "kalimat setara"],
+    title: "Kemampuan Verbal: Penalaran Induktif (Kisi-kisi 2026)",
+    official_syllabus_ref: "TIU - Kemampuan Verbal (Penalaran Induktif · KepmenPAN-RB 674/2026)",
+    tags: ["penalaran induktif", "kisi-kisi 2026", "verbal"],
     estimated_minutes: 40,
     is_free: true,
     question_count: 391,
@@ -331,8 +331,8 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
       {
         sub_id: "M06-6C",
         module_id: "M06",
-        title: "Metode Slot 4 Elemen: Analogi Kalimat Setara",
-        badge: "pola_terbaru",
+        title: "[Pola Lama] Metode Slot 4 Elemen: Analogi Kalimat Setara",
+        badge: "materi_lama",
         summary:
           "FR terbaru menguji analogi berbentuk kalimat: [Subjek] + [Alat] + [Fungsi] + [Objek/Tempat]. Cari opsi yang keempat slotnya sejajar.",
         key_points: [
@@ -701,18 +701,18 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
     id: "M14",
     module_code: "M14",
     subtest: "TIU",
-    title: "Figural: Ketidaksamaan (Odd One Out)",
-    official_syllabus_ref: "TIU - Kemampuan Figural (Ketidaksamaan)",
-    tags: ["figural ketidaksamaan", "odd one out"],
-    estimated_minutes: 30,
+    title: "Figural: Penalaran Matriks 3×3 (Modul Resmi 2026)",
+    official_syllabus_ref: "TIU - Kemampuan Figural (Penalaran Matriks · KepmenPAN-RB 674/2026)",
+    tags: ["penalaran matriks", "matrix 3x3", "kisi-kisi 2026"],
+    estimated_minutes: 35,
     is_free: true,
-    question_count: 50,
+    question_count: 65,
     subtopics: [
       {
         sub_id: "M14-14A",
         module_id: "M14",
-        title: "Ketidaksamaan Jumlah Sisi & Arah Putar Cermin",
-        badge: "fondasi",
+        title: "[Pola Lama] Ketidaksamaan Jumlah Sisi & Arah Putar Cermin",
+        badge: "materi_lama",
         summary:
           "Dari 5 gambar yang disajikan, 4 gambar memiliki aturan konsisten yang sama (hanya dirotasi), dan 1 gambar menyimpang (dicerminkan atau berbeda jumlah sisi).",
         key_points: [
@@ -753,9 +753,9 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
     id: "M15",
     module_code: "M15",
     subtest: "TIU",
-    title: "Figural: Serial & Matrix 3x3 (Pola 9 Kotak Baru)",
-    official_syllabus_ref: "TIU - Kemampuan Figural (Serial)",
-    tags: ["figural serial", "matrix 3x3", "fr terkini"],
+    title: "Figural: Serial & Spasial (Jaring-Jaring Kubus)",
+    official_syllabus_ref: "TIU - Kemampuan Figural (Serial · KepmenPAN-RB 674/2026)",
+    tags: ["figural serial", "jaring-jaring kubus", "fr terkini"],
     estimated_minutes: 40,
     is_free: true,
     question_count: 75,
@@ -1592,16 +1592,17 @@ export const MNEMONIC_CHEATSHEET = [
   },
 ];
 
-// Sisipkan sub-bab pengayaan FR 2024–2026 ke modul resmi terkait
+// Sisipkan sub-bab pengayaan FR 2024–2026 ke modul resmi terkait (sub-bab baru 2026 ditaruh di atas pola lama)
 CURRICULUM_MODULES.forEach((mod) => {
   const extra = FR_2026_SUBTOPICS[mod.id];
   if (extra && extra.length > 0) {
     const existingIds = new Set(mod.subtopics.map((s) => s.sub_id));
-    extra.forEach((sub) => {
-      if (!existingIds.has(sub.sub_id)) {
-        mod.subtopics.push(sub);
-      }
-    });
+    const toAdd = extra.filter((sub) => !existingIds.has(sub.sub_id));
+    if (mod.id === "M06" || mod.id === "M14") {
+      mod.subtopics.unshift(...toAdd);
+    } else {
+      mod.subtopics.push(...toAdd);
+    }
   }
 });
 
