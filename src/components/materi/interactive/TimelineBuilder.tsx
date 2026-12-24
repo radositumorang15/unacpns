@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { CheckCircle2, RotateCcw, Sparkles, HelpCircle } from "lucide-react";
 
 interface TimelineItem {
@@ -21,10 +21,12 @@ export function TimelineBuilder({
   title = "Susun Garis Waktu Diplomasi Perjuangan Kemerdekaan",
   onComplete,
 }: TimelineBuilderProps) {
-  // Acak urutan awal
-  const [currentOrder, setCurrentOrder] = useState<TimelineItem[]>(() => {
-    return [...items].sort(() => Math.random() - 0.5);
-  });
+  // Inisialisasi deterministik (hindari SSR hydration mismatch), lalu acak di client
+  const [currentOrder, setCurrentOrder] = useState<TimelineItem[]>(() => [...items]);
+
+  useEffect(() => {
+    setCurrentOrder([...items].sort(() => Math.random() - 0.5));
+  }, [items]);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);

@@ -50,11 +50,40 @@ export default function RencanaBelajarPage() {
   const [tiuCurrent, setTiuCurrent] = useState<number>(135);
   const [tkpCurrent, setTkpCurrent] = useState<number>(182);
   const [targetScore, setTargetScore] = useState<number>(profile?.target_score || 450);
-  const [selectedDay, setSelectedDay] = useState(() => {
-    const dayNames = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
-    return dayNames[new Date().getDay()] || "Sen";
-  });
+  const [selectedDay, setSelectedDay] = useState("Sen");
+  const [days, setDays] = useState([
+    { label: "Sen", date: "Hari 1", isToday: false },
+    { label: "Sel", date: "Hari 2", isToday: false },
+    { label: "Rab", date: "Hari 3", isToday: false },
+    { label: "Kam", date: "Hari 4", isToday: false },
+    { label: "Jum", date: "Hari 5", isToday: false },
+    { label: "Sab", date: "Hari 6", isToday: false },
+    { label: "Min", date: "Hari 7", isToday: false },
+  ]);
   const [expandedPhase, setExpandedPhase] = useState<number>(2);
+
+  useEffect(() => {
+    const today = new Date();
+    const dayNames = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+    setSelectedDay(dayNames[today.getDay()] || "Sen");
+
+    const dayOfWeek = today.getDay();
+    const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+    const monday = new Date(today);
+    monday.setDate(today.getDate() + diffToMonday);
+    const labels = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
+    setDays(
+      labels.map((label, i) => {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        return {
+          label,
+          date: d.toLocaleDateString("id-ID", { day: "numeric", month: "short" }),
+          isToday: d.toDateString() === today.toDateString(),
+        };
+      })
+    );
+  }, []);
 
   useEffect(() => {
     if (profile?.target_score) setTargetScore(profile.target_score);
@@ -156,26 +185,6 @@ export default function RencanaBelajarPage() {
       return updated;
     });
   };
-
-  // Strip 7 hari dinamis minggu berjalan
-  const days = useMemo(() => {
-    const today = new Date();
-    const dayOfWeek = today.getDay(); // 0=Min, 1=Sen...
-    const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-    const monday = new Date(today);
-    monday.setDate(today.getDate() + diffToMonday);
-    const labels = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
-    return labels.map((label, i) => {
-      const d = new Date(monday);
-      d.setDate(monday.getDate() + i);
-      const isToday = d.toDateString() === today.toDateString();
-      return {
-        label,
-        date: d.toLocaleDateString("id-ID", { day: "numeric", month: "short" }),
-        isToday,
-      };
-    });
-  }, []);
 
   // 4-Phase Roadmap Data sesuai PRD Section 7.4
   const roadmapPhases: PhaseData[] = [

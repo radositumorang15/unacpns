@@ -8,7 +8,7 @@ import { CurriculumSubtopic } from "@/types/curriculum";
 export const FR_2026_SUBTOPICS: Record<string, CurriculumSubtopic[]> = {
   M02: [
     {
-      sub_id: "M02-2A",
+      sub_id: "M02-2B",
       module_id: "M02",
       title: "UU ASN No. 20 Tahun 2023 & Transformasi Manajemen ASN",
       badge: "pola_terbaru",

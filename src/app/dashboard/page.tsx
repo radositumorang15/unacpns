@@ -34,7 +34,7 @@ const DEFAULT_RECOMMENDATIONS: RecommendationItem[] = [
     bg: "bg-tiu",
     border: "border-[#BBDEFB]",
     tagColor: "text-[#0D47A1] bg-white/70",
-    href: "/materi/belajar/M09/M09-1A",
+    href: "/materi/belajar/M09/M09-9A",
   },
   {
     id: "rec-2",
@@ -45,7 +45,7 @@ const DEFAULT_RECOMMENDATIONS: RecommendationItem[] = [
     bg: "bg-twk",
     border: "border-[#C8E6C9]",
     tagColor: "text-[#1B5E20] bg-white/70",
-    href: "/materi/belajar/M02/M02-1A",
+    href: "/materi/belajar/M04/M04-4B",
   },
   {
     id: "rec-3",
@@ -56,7 +56,7 @@ const DEFAULT_RECOMMENDATIONS: RecommendationItem[] = [
     bg: "bg-tkp",
     border: "border-[#E1BEE7]",
     tagColor: "text-[#4A148C] bg-white/70",
-    href: "/materi/belajar/M16/M16-1A",
+    href: "/materi/belajar/M16/M16-16A",
   },
 ];
 

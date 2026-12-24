@@ -220,7 +220,7 @@ export default function LibraryPage() {
         border: "border-[#BBDEFB]",
         chipText: "text-[#0D47A1]",
         icon3d: "/assets/3d/icon-3d-tiu.webp",
-        link: "/materi/belajar/M09/M09-1A",
+        link: "/materi/belajar/M09/M09-9A",
       },
       {
         id: "demo-2",
@@ -248,7 +248,7 @@ export default function LibraryPage() {
         border: "border-[#E1BEE7]",
         chipText: "text-[#4A148C]",
         icon3d: "/assets/3d/icon-3d-tkp.webp",
-        link: "/materi/belajar/M16/M16-1A",
+        link: "/materi/belajar/M16/M16-16A",
       },
     ];
 

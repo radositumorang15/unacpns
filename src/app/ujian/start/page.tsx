@@ -18,9 +18,7 @@ function StartExamContent() {
   const [error] = useState<string | null>(null);
   const formation = profile?.target_formation || "UMUM";
   const subtestSuffix = subtestParam ? `?subtest=${encodeURIComponent(subtestParam)}` : "";
-  const [fallbackUrl, setFallbackUrl] = useState<string>(
-    `/ujian/demo-session-${packageId}-${formation}-${Date.now()}${subtestSuffix}`
-  );
+  const [fallbackUrl, setFallbackUrl] = useState<string>("/tryout");
 
   useEffect(() => {
     let isMounted = true;
