@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, Inter, JetBrains_Mono } from "next/font/google";
 import "katex/dist/katex.min.css";
 import "./globals.css";
 import { UnaBotFloatingCopilot } from "@/components/ai/UnaBotFloatingCopilot";
+import { PwaRegistrar } from "@/components/ui/PwaRegistrar";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -29,6 +30,7 @@ export const metadata: Metadata = {
   title: "UnaCPNS — Platform Belajar & Tryout CAT CPNS Berbasis AI",
   description:
     "Simulasi CAT SKD CPNS 110 soal akurat sesuai KepmenPAN-RB 321/2024, AI Tutor UnaBot, dan materi belajar komprehensif.",
+  manifest: "/manifest.json",
 };
 
 export default function RootLayout({
@@ -44,6 +46,7 @@ export default function RootLayout({
       <body className="min-h-screen bg-canvas text-ink font-body antialiased selection:bg-una-orange-soft selection:text-una-orange">
         {children}
         <UnaBotFloatingCopilot />
+        <PwaRegistrar />
       </body>
     </html>
   );

@@ -1,38 +1,51 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { requireStaff } from "@/lib/auth/adminGuard";
+
+const VALID_ROLES = new Set(["user", "editor", "reviewer", "admin"]);
 
 export async function POST(req: Request) {
   try {
-    const { userId } = await req.json();
+    // Hanya admin yang sudah terverifikasi yang boleh mengubah role pengguna lain
+    const auth = await requireStaff(["admin"]);
+    if (!auth.authorized) return auth.response;
 
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const { userId, role } = await req.json();
+    const targetRole = String(role || "").toLowerCase();
 
-    if (!user || user.id !== userId) {
+    if (!userId || !VALID_ROLES.has(targetRole)) {
       return NextResponse.json(
-        { error: "Tidak memiliki otorisasi untuk mengubah hak akses akun ini." },
-        { status: 401 }
+        { error: "Parameter userId dan role (user/editor/reviewer/admin) wajib valid." },
+        { status: 400 }
       );
     }
 
-    // Update role di tabel profiles menjadi admin
-    const { error } = await supabase
+    const { error } = await auth.supabase
       .from("profiles")
-      .update({ role: "admin" })
-      .eq("id", user.id);
+      .update({ role: targetRole })
+      .eq("id", userId);
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    return NextResponse.json({ success: true, role: "admin" });
+    // Catat ke audit_logs jika tabel tersedia
+    try {
+      await auth.supabase.from("audit_logs").insert({
+        actor_id: auth.userId,
+        action: "update_role",
+        entity: "profiles",
+        entity_id: String(userId),
+        diff: { new_role: targetRole },
+      });
+    } catch {
+      // Abaikan jika audit_logs belum dimigrasi
+    }
+
+    return NextResponse.json({ success: true, userId, role: targetRole });
   } catch (err: any) {
     return NextResponse.json(
-      { error: err.message || "Gagal memperbarui peran admin." },
+      { error: err.message || "Gagal memperbarui peran pengguna." },
       { status: 500 }
     );
   }
 }
-

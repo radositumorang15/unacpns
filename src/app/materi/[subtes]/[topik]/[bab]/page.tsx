@@ -1,301 +1,409 @@
 "use client";
 
-import { useState, use } from "react";
+import { useState, useEffect, use } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ChevronLeft,
   Bookmark,
-  ShieldCheck,
-  BookOpen,
-  Zap,
-  Lightbulb,
-  AlertTriangle,
-  ListChecks,
   CheckCircle2,
+  ShieldCheck,
+  Sparkles,
+  BookOpen,
+  Sigma,
+  Zap,
+  AlertTriangle,
+  Flag,
+  StickyNote,
+  X,
 } from "lucide-react";
+import { QuestionContentRenderer } from "@/components/ui/QuestionContentRenderer";
+import { CURRICULUM_MODULES } from "@/data/curriculumData";
 
-export default function RuangBacaPage({
+export default function ReadingRoomPage({
   params,
 }: {
   params: Promise<{ subtes: string; topik: string; bab: string }>;
 }) {
   const { subtes, topik, bab } = use(params);
+  const router = useRouter();
 
   const [fontSize, setFontSize] = useState<"sm" | "base" | "lg">("base");
+  const [scrollPct, setScrollPct] = useState(0);
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
-  const [showSteps, setShowSteps] = useState(false);
-  const [selectedQuizOption, setSelectedQuizOption] = useState<number | null>(null);
+  const [selectedText, setSelectedText] = useState("");
+  const [showReportModal, setShowReportModal] = useState(false);
+  const [reportReason, setReportReason] = useState("Kesalahan konsep / pasal");
+  const [reportNote, setReportNote] = useState("");
+  const [reportSent, setReportSent] = useState(false);
+  const [savedNotes, setSavedNotes] = useState<string[]>([]);
 
-  const decodedTopik = decodeURIComponent(topik).replace(/-/g, " ");
-  const decodedBab = decodeURIComponent(bab).replace(/-/g, " ");
+  const chapterKey = `${subtes}-${topik}-${bab}`;
+
+  // Cari data modul/subtopik dari kurikulum jika cocok
+  const matchedModule = CURRICULUM_MODULES.find(
+    (m) => m.id.toLowerCase() === topik.toLowerCase() || m.subtest.toLowerCase() === subtes.toLowerCase()
+  );
+  const matchedSub =
+    matchedModule?.subtopics.find((s) => s.sub_id.toLowerCase() === bab.toLowerCase()) ||
+    matchedModule?.subtopics[0];
+
+  const title = matchedSub?.title || bab.replace(/-/g, " ");
+  const conceptMd =
+    matchedSub?.summary ||
+    "Perbandingan senilai adalah perbandingan dua besaran di mana jika satu besaran bertambah maka besaran lainnya juga bertambah secara proporsional.";
+  const formulaMd =
+    "$$\\frac{a_1}{b_1} = \\frac{a_2}{b_2} \\quad \\text{(Senilai)} \\qquad a_1 \\cdot b_1 = a_2 \\cdot b_2 \\quad \\text{(Berbalik Nilai)}$$";
+  const trickMd =
+    matchedSub?.quick_tip ||
+    "1. Identifikasi hubungan searah (senilai) atau berlawanan (berbalik nilai).\n2. Gunakan perkalian silang atau kali lurus sesuai pola.\n3. Cek satuan sebelum memilih jawaban akhir.";
+
+  // Load persisted bookmark, completion & notes
+  useEffect(() => {
+    try {
+      const bms = JSON.parse(localStorage.getItem("unacpns_chapter_bookmarks") || "[]");
+      setIsBookmarked(bms.includes(chapterKey));
+      const done = JSON.parse(localStorage.getItem("unacpns_chapter_completed") || "[]");
+      setIsCompleted(done.includes(chapterKey));
+      const notes = JSON.parse(localStorage.getItem(`unacpns_notes_${chapterKey}`) || "[]");
+      if (Array.isArray(notes)) setSavedNotes(notes);
+    } catch {
+      // ignore
+    }
+  }, [chapterKey]);
+
+  // Real scroll progress bar
+  useEffect(() => {
+    const onScroll = () => {
+      const doc = document.documentElement;
+      const total = doc.scrollHeight - doc.clientHeight;
+      if (total > 0) {
+        setScrollPct(Math.min(100, Math.round((window.scrollY / total) * 100)));
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Text selection popover ("Tanya UnaBot" + "Catat") & Ctrl+Shift+U shortcut (DESIGN §11.4 & §11.11)
+  useEffect(() => {
+    const onSelectionChange = () => {
+      const text = window.getSelection()?.toString().trim() || "";
+      setSelectedText(text.length >= 6 ? text.slice(0, 260) : "");
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.shiftKey && e.key.toUpperCase() === "U" && selectedText) {
+        e.preventDefault();
+        router.push(`/ai-tutor?q=${encodeURIComponent(selectedText)}&subtest=${subtes.toUpperCase()}`);
+      }
+    };
+    document.addEventListener("selectionchange", onSelectionChange);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("selectionchange", onSelectionChange);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [selectedText, router, subtes]);
+
+  const toggleBookmark = () => {
+    const next = !isBookmarked;
+    setIsBookmarked(next);
+    try {
+      const bms: string[] = JSON.parse(localStorage.getItem("unacpns_chapter_bookmarks") || "[]");
+      const updated = next ? Array.from(new Set([...bms, chapterKey])) : bms.filter((x) => x !== chapterKey);
+      localStorage.setItem("unacpns_chapter_bookmarks", JSON.stringify(updated));
+    } catch {
+      // ignore
+    }
+  };
+
+  const toggleCompleted = () => {
+    const next = !isCompleted;
+    setIsCompleted(next);
+    try {
+      const done: string[] = JSON.parse(localStorage.getItem("unacpns_chapter_completed") || "[]");
+      const updated = next ? Array.from(new Set([...done, chapterKey])) : done.filter((x) => x !== chapterKey);
+      localStorage.setItem("unacpns_chapter_completed", JSON.stringify(updated));
+    } catch {
+      // ignore
+    }
+  };
+
+  const saveHighlightAsNote = () => {
+    if (!selectedText) return;
+    const updated = [selectedText, ...savedNotes];
+    setSavedNotes(updated);
+    setSelectedText("");
+    try {
+      localStorage.setItem(`unacpns_notes_${chapterKey}`, JSON.stringify(updated));
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleSubmitReport = (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const existing = JSON.parse(localStorage.getItem("unacpns_content_reports") || "[]");
+      existing.unshift({
+        id: `rep-${Date.now()}`,
+        target: chapterKey,
+        reason: reportReason,
+        note: reportNote,
+        createdAt: new Date().toISOString(),
+      });
+      localStorage.setItem("unacpns_content_reports", JSON.stringify(existing));
+    } catch {
+      // ignore
+    }
+    setReportSent(true);
+    setTimeout(() => {
+      setShowReportModal(false);
+      setReportSent(false);
+      setReportNote("");
+    }, 1200);
+  };
 
   return (
-    <div className="min-h-screen bg-canvas text-ink pb-24">
-      {/* 1. STICKY READING HEADER */}
-      <header className="sticky top-0 z-40 bg-surface/95 backdrop-blur-md border-b border-subtle shadow-soft">
-        <div className="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-2 min-w-0">
+    <div className="min-h-screen bg-canvas pb-28">
+      {/* Header Sticky + Real Scroll Progress Bar */}
+      <header className="sticky top-0 z-30 bg-surface/95 backdrop-blur-md border-b border-subtle">
+        <div className="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
             <Link
-              href="/materi"
-              className="w-9 h-9 rounded-full bg-subtle flex items-center justify-center text-ink shrink-0 hover:bg-zinc-200 transition-colors"
+              href={`/materi/${subtes}`}
+              className="w-9 h-9 rounded-full bg-subtle flex items-center justify-center text-ink shrink-0 hover:bg-zinc-200"
+              aria-label="Kembali"
             >
               <ChevronLeft className="w-5 h-5" />
             </Link>
             <div className="min-w-0">
-              <span className="text-[10px] uppercase font-bold text-una-orange tracking-wider block">
-                {subtestBadge(subtes)} · {decodedTopik}
+              <span className="text-[10px] font-extrabold uppercase text-una-orange block">
+                {subtes.toUpperCase()} · {topik.toUpperCase()}
               </span>
-              <h1 className="text-xs sm:text-sm font-extrabold text-ink truncate capitalize">
-                {decodedBab || "Trik Cepat Persen & Perbandingan Aljabar"}
-              </h1>
+              <h1 className="text-sm font-bold text-ink truncate">{title}</h1>
             </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            {/* Font Size Toggle */}
             <div className="flex items-center gap-0.5 p-1 bg-subtle rounded-lg text-xs font-bold text-ink">
               <button
                 onClick={() => setFontSize("sm")}
-                className={`px-1.5 py-0.5 rounded ${fontSize === "sm" ? "bg-surface shadow-sm" : ""}`}
+                className={`px-2 py-0.5 rounded ${fontSize === "sm" ? "bg-surface shadow-sm" : ""}`}
               >
                 A-
               </button>
               <button
                 onClick={() => setFontSize("base")}
-                className={`px-1.5 py-0.5 rounded ${fontSize === "base" ? "bg-surface shadow-sm" : ""}`}
+                className={`px-2 py-0.5 rounded ${fontSize === "base" ? "bg-surface shadow-sm" : ""}`}
               >
                 A
               </button>
               <button
                 onClick={() => setFontSize("lg")}
-                className={`px-1.5 py-0.5 rounded ${fontSize === "lg" ? "bg-surface shadow-sm" : ""}`}
+                className={`px-2 py-0.5 rounded ${fontSize === "lg" ? "bg-surface shadow-sm" : ""}`}
               >
                 A+
               </button>
             </div>
 
             <button
-              onClick={() => setIsBookmarked(!isBookmarked)}
-              className="w-9 h-9 rounded-full bg-subtle flex items-center justify-center text-ink hover:text-una-orange transition-colors"
+              onClick={toggleBookmark}
+              className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors ${
+                isBookmarked
+                  ? "bg-amber-50 border-amber-300 text-amber-600"
+                  : "bg-surface border-subtle text-muted hover:text-ink"
+              }`}
+              aria-label="Simpan bab"
             >
-              <Bookmark
-                className={`w-4 h-4 ${isBookmarked ? "fill-una-orange text-una-orange" : ""}`}
-              />
+              <Bookmark className={`w-4 h-4 ${isBookmarked ? "fill-current" : ""}`} />
             </button>
           </div>
         </div>
-
-        {/* 3px Reading Progress Bar */}
+        {/* Real Scroll Progress Bar (3px) */}
         <div className="w-full h-[3px] bg-subtle">
-          <div className="h-full bg-una-orange w-3/4 transition-all duration-300" />
+          <div
+            className="h-full bg-una-orange transition-all duration-150"
+            style={{ width: `${scrollPct}%` }}
+          />
         </div>
       </header>
 
-      {/* 2. ARTIKEL BACA & BLOK MATERI */}
-      <main className="max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-        {/* Lencana Keterbukaan AI */}
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-subtle text-[11px] font-medium text-muted">
+      {/* Contextual Text-Selection Popover ("Tanya UnaBot" & "Catat") */}
+      {selectedText && (
+        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1.5 px-3 py-2 rounded-full bg-zinc-900 text-white text-xs font-bold shadow-dock">
+          <Link
+            href={`/ai-tutor?q=${encodeURIComponent(selectedText)}&subtest=${subtes.toUpperCase()}`}
+            className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-una-orange hover:bg-una-orange-hover"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Tanya UnaBot</span>
+          </Link>
+          <button
+            type="button"
+            onClick={saveHighlightAsNote}
+            className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-zinc-700 hover:bg-zinc-600"
+          >
+            <StickyNote className="w-3.5 h-3.5" />
+            <span>Catat</span>
+          </button>
+        </div>
+      )}
+
+      {/* Main Article */}
+      <main className="max-w-[720px] mx-auto px-4 sm:px-6 py-6 space-y-5">
+        {/* AI Disclosure Chip (DESIGN §11.4) */}
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-subtle text-[11px] font-semibold text-muted">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-          <span>Dibantu AI · Diverifikasi Editor UnaCPNS · Revisi 2026</span>
+          <span>Dibantu AI · Diverifikasi editor · Kisi-kisi KepmenPAN-RB 321/2024</span>
         </div>
 
-        {/* Judul Bab Utama */}
-        <h2 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight capitalize leading-tight">
-          {decodedBab || "Trik Cepat Persen & Perbandingan Aljabar"}
-        </h2>
-
-        {/* BLOK 1: KONSEP DASAR */}
-        <div
-          className={`space-y-3 leading-relaxed font-body ${
-            fontSize === "sm" ? "text-sm" : fontSize === "lg" ? "text-lg" : "text-base"
-          }`}
-        >
-          <div className="flex items-center gap-2 text-una-orange font-bold text-xs uppercase tracking-wider">
+        {/* Blok 1: Konsep */}
+        <section className="space-y-2">
+          <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase text-una-orange">
             <BookOpen className="w-4 h-4" />
-            <span>1. Konsep Perbandingan Senilai & Berbalik Nilai</span>
+            <span>Konsep Dasar</span>
           </div>
-          <p>
-            Dalam soal TIU SKD CPNS, perbandingan senilai terjadi apabila pertambahan suatu nilai berbanding lurus dengan pertambahan variabel lainnya (misal: jumlah bensin dan jarak tempuh). Sebaliknya, perbandingan berbalik nilai terjadi apabila pertambahan satu nilai menyebabkan pengurangan nilai variabel lainnya (misal: jumlah pekerja dan waktu penyelesaian proyek).
-          </p>
-        </div>
+          <div className="max-w-[75ch]">
+            <QuestionContentRenderer content={conceptMd} fontSize={fontSize} />
+          </div>
+        </section>
 
-        {/* BLOK 2: RUMUS CEPAT (KaTeX Style) */}
-        <div className="p-5 rounded-card bg-surface border border-subtle shadow-soft">
-          <span className="text-[11px] font-mono font-bold text-blue-600 uppercase tracking-wider block mb-2">
-            Rumus Kunci Perbandingan
-          </span>
-          <div className="p-3 bg-canvas rounded-xl text-center font-mono font-bold text-base sm:text-lg text-ink my-1">
-            {"[A1 / B1 = A2 / B2 (Senilai)] dan [A1 × B1 = A2 × B2 (Berbalik Nilai)]"}
+        {/* Blok 2: Rumus KaTeX */}
+        <section className="p-5 rounded-card bg-surface border border-subtle shadow-soft space-y-2">
+          <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase text-ink">
+            <Sigma className="w-4 h-4 text-una-orange" />
+            <span>Rumus &amp; Pola Kunci</span>
           </div>
-          <p className="text-xs text-muted mt-2">
-            Syarat pakai: Pastikan satuan variabel telah disamakan sebelum melakukan perkalian silang.
-          </p>
-        </div>
+          <QuestionContentRenderer content={formulaMd} fontSize={fontSize} />
+        </section>
 
-        {/* BLOK 3: TRIK 10 DETIK */}
-        <div className="p-5 rounded-card card-texture bg-tryout border border-[#FFE082] shadow-soft">
-          <div className="flex items-center gap-2 text-[#8A4B00] font-extrabold text-xs uppercase tracking-wider mb-2">
-            <Zap className="w-4 h-4 fill-current" />
-            <span>Trik 10 Detik: Rumus Pekerja Berhenti</span>
+        {/* Blok 3: Trik Cepat */}
+        <section className="p-5 rounded-card bg-tryout border border-[#FFECB3] space-y-2">
+          <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase text-[#8A4B00]">
+            <Zap className="w-4 h-4" />
+            <span>Trik 10 Detik</span>
           </div>
-          <p className="text-xs sm:text-sm text-ink leading-relaxed">
-            Jika sebuah proyek dikerjakan oleh P pekerja selama H hari, namun terhenti selama L hari libur, jumlah pekerja tambahan yang dibutuhkan adalah:
-          </p>
-          <div className="p-2.5 bg-white/80 rounded-xl font-mono font-bold text-xs sm:text-sm text-center text-[#8A4B00] my-2">
-            Tambahan Pekerja = (Hari Libur × Pekerja Awal) ÷ Sisa Hari
-          </div>
-        </div>
+          <QuestionContentRenderer content={trickMd} fontSize={fontSize} />
+        </section>
 
-        {/* BLOK 4: JEMBATAN KELEDAI (Mnemonik) */}
-        <div className="p-5 rounded-card card-texture bg-tkp border border-[#E1BEE7] shadow-soft">
-          <div className="flex items-center gap-2 text-[#4A148C] font-extrabold text-xs uppercase tracking-wider mb-2">
-            <Lightbulb className="w-4 h-4" />
-            <span>Jembatan Keledai Hafalan</span>
-          </div>
-          <p className="text-xs sm:text-sm text-ink leading-relaxed mb-2">
-            Ingat kata kunci <strong>"LIPER / SIHA"</strong>:
-          </p>
-          <div className="flex gap-2">
-            <span className="px-3 py-1 rounded-full bg-white font-mono font-extrabold text-xs text-[#4A148C]">
-              LI × PER
-            </span>
-            <span className="text-xs self-center text-muted font-bold">= Hari Libur × Pekerja Awal</span>
-          </div>
-        </div>
-
-        {/* BLOK 5: AWAS JEBAKAN */}
-        <div className="p-4 rounded-card bg-[#FDE8E8] border border-[#F5B5B5] shadow-soft">
-          <div className="flex items-center gap-2 text-rose-800 font-extrabold text-xs uppercase tracking-wider mb-1">
+        {/* Blok 4: Awas Jebakan */}
+        <section className="p-5 rounded-card bg-warn-soft border border-warn-border space-y-1.5">
+          <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase text-rose-800">
             <AlertTriangle className="w-4 h-4" />
-            <span>Awas Jebakan Soal!</span>
+            <span>Awas Jebakan Soal</span>
           </div>
-          <p className="text-xs sm:text-sm text-rose-950 leading-relaxed">
-            Hati-hati dengan pertanyaan: yang ditanya adalah <em>"jumlah pekerja tambahan"</em> atau <em>"jumlah total pekerja"</em>. Banyak peserta salah memilih karena lupa mengurangkan pekerja awal!
+          <p className="text-sm text-ink leading-relaxed">
+            Selalu periksa apakah pertanyaan menanyakan <strong>nilai akhir</strong>, <strong>selisih</strong>, atau <strong>sisa</strong>. Banyak peserta terjebak memilih hasil antara!
           </p>
-        </div>
+        </section>
 
-        {/* BLOK 6: CONTOH SOAL BERLANGKAH */}
-        <div className="p-5 rounded-card bg-surface border border-subtle shadow-soft space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-ink uppercase tracking-wider">
-              Contoh Soal HOTS
-            </span>
-            <button
-              onClick={() => setShowSteps(!showSteps)}
-              className="text-xs font-bold text-una-orange hover:underline"
-            >
-              {showSteps ? "Tutup Langkah" : "Lihat Langkah Penyelesaian →"}
-            </button>
-          </div>
+        {/* Catatan Pribadi */}
+        {savedNotes.length > 0 && (
+          <section className="p-5 rounded-card bg-surface border border-subtle shadow-soft space-y-2">
+            <h2 className="text-xs font-extrabold uppercase text-ink flex items-center gap-1.5">
+              <StickyNote className="w-4 h-4 text-una-orange" /> Catatan Pribadimu ({savedNotes.length})
+            </h2>
+            <ul className="space-y-2 text-xs text-ink/85">
+              {savedNotes.map((n, i) => (
+                <li key={i} className="p-2.5 rounded-xl bg-canvas border border-subtle">
+                  &ldquo;{n}&rdquo;
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
-          <p className="text-xs sm:text-sm text-ink leading-relaxed">
-            Suatu pekerjaan pembangunan jembatan direncanakan selesai dalam 30 hari oleh 15 orang pekerja. Setelah bekerja 10 hari, pekerjaan terhenti selama 5 hari karena cuaca buruk. Berapa pekerja tambahan yang diperlukan agar jembatan selesai tepat waktu?
-          </p>
-
-          {showSteps && (
-            <div className="p-4 rounded-2xl bg-canvas border border-subtle text-xs space-y-2 font-mono animate-in fade-in">
-              <p>1. Hari tersisa rencana = 30 - 10 = 20 hari.</p>
-              <p>2. Hari libur (L) = 5 hari.</p>
-              <p>3. Sisa hari kerja aktual = 20 - 5 = 15 hari.</p>
-              <p>4. Tambahan pekerja = (5 hari × 15 pekerja) ÷ 15 hari = <strong>5 pekerja tambahan</strong>.</p>
-            </div>
-          )}
-        </div>
-
-        {/* KUIS MIKRO 5 SOAL DI AKHIR BAB */}
-        <div className="p-5 sm:p-6 rounded-card bg-twk border border-[#C8E6C9] shadow-soft space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <ListChecks className="w-5 h-5 text-[#1B5E20]" />
-              <h3 className="font-extrabold text-base text-ink">Kuis Mikro Pemahaman</h3>
-            </div>
-            <span className="text-xs font-bold text-[#1B5E20] bg-white/70 px-2.5 py-0.5 rounded-full">
-              Soal 1 dari 5
-            </span>
-          </div>
-
-          <p className="text-xs sm:text-sm text-ink leading-relaxed">
-            Jika 8 penjahit dapat menyelesaikan 120 baju dalam waktu 5 hari, maka berapa banyak baju yang dapat diselesaikan oleh 12 penjahit dalam waktu 3 hari?
-          </p>
-
-          <div className="space-y-2">
-            {[
-              { id: 1, label: "A", text: "90 baju" },
-              { id: 2, label: "B", text: "108 baju" },
-              { id: 3, label: "C", text: "120 baju" },
-              { id: 4, label: "D", text: "135 baju" },
-              { id: 5, label: "E", text: "144 baju" },
-            ].map((opt) => (
-              <button
-                key={opt.id}
-                onClick={() => setSelectedQuizOption(opt.id)}
-                className={`w-full p-3 rounded-xl text-left text-xs font-medium border transition-all flex items-center gap-3 ${
-                  selectedQuizOption === opt.id
-                    ? opt.id === 2
-                      ? "bg-emerald-100 border-emerald-500 text-emerald-950 font-bold"
-                      : "bg-rose-100 border-rose-400 text-rose-950 font-bold"
-                    : "bg-white border-subtle hover:bg-zinc-50"
-                }`}
-              >
-                <span className="w-6 h-6 rounded-full bg-canvas flex items-center justify-center font-bold text-xs shrink-0">
-                  {opt.label}
-                </span>
-                <span>{opt.text}</span>
-              </button>
-            ))}
-          </div>
-
-          {selectedQuizOption && (
-            <div className="p-3.5 rounded-xl bg-white/90 border border-emerald-300 text-xs text-ink leading-relaxed animate-in fade-in">
-              <span className="font-bold text-emerald-700 block mb-1">
-                {selectedQuizOption === 2 ? "✓ Benar! Jawaban B (108 baju)" : "✗ Kurang tepat. Jawaban benar adalah B (108 baju)"}
-              </span>
-              <p>Kemampuan 1 penjahit per hari = 120 ÷ (8 × 5) = 3 baju. Maka 12 penjahit dalam 3 hari = 12 × 3 × 3 = 108 baju.</p>
-            </div>
-          )}
+        {/* Footer: Flashcard & Lapor Kesalahan */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-subtle">
+          <Link
+            href="/flashcards"
+            className="px-4 py-2 rounded-full bg-una-orange-soft text-una-orange text-xs font-bold hover:bg-una-orange hover:text-white transition-colors"
+          >
+            Ulas di Flashcards SRS →
+          </Link>
+          <button
+            type="button"
+            onClick={() => setShowReportModal(true)}
+            className="inline-flex items-center gap-1 text-xs text-muted hover:text-rose-600 font-semibold"
+          >
+            <Flag className="w-3.5 h-3.5" />
+            <span>Ada yang keliru? Laporkan</span>
+          </button>
         </div>
       </main>
 
-      {/* 3. FLOATING READING ACTION BAR */}
-      <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md">
-        <div className="flex items-center justify-between p-2 px-3 bg-surface/95 backdrop-blur-md rounded-full shadow-dock border border-subtle">
-          <Link
-            href="/materi"
-            className="flex items-center gap-1 px-4 py-2 rounded-full text-xs font-semibold text-muted hover:text-ink transition-colors"
-          >
-            <ChevronLeft className="w-4 h-4" />
-            <span>Sebelumnya</span>
-          </Link>
-
-          <button
-            onClick={() => setIsCompleted(!isCompleted)}
-            className={`flex items-center gap-1.5 px-5 py-2.5 rounded-full font-bold text-xs transition-all ${
-              isCompleted
-                ? "bg-emerald-500 text-white shadow-sm"
-                : "bg-una-orange text-white shadow-glow hover:bg-una-orange-hover"
-            }`}
-          >
-            <CheckCircle2 className="w-4 h-4" />
-            <span>{isCompleted ? "Selesai ✓" : "Tandai Selesai"}</span>
-          </button>
-
-          <Link
-            href="/materi"
-            className="flex items-center gap-1 px-4 py-2 rounded-full text-xs font-semibold text-una-orange hover:underline transition-colors"
-          >
-            <span>Bab Lanjut</span>
-            <ChevronLeft className="w-4 h-4 rotate-180" />
-          </Link>
-        </div>
+      {/* Bilah Aksi Bawah Melayang (DESIGN §11.4) */}
+      <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 px-3 py-2 rounded-full bg-surface border border-subtle shadow-dock">
+        <Link
+          href={`/materi/${subtes}`}
+          className="px-4 py-2 rounded-full bg-subtle text-ink text-xs font-bold hover:bg-zinc-200"
+        >
+          Daftar Bab
+        </Link>
+        <button
+          type="button"
+          onClick={toggleCompleted}
+          className={`flex items-center gap-1.5 px-5 py-2 rounded-full text-xs font-bold transition-all ${
+            isCompleted
+              ? "bg-emerald-600 text-white"
+              : "bg-una-orange text-white shadow-glow hover:bg-una-orange-hover"
+          }`}
+        >
+          <CheckCircle2 className="w-4 h-4" />
+          <span>{isCompleted ? "Selesai dibaca" : "Tandai selesai"}</span>
+        </button>
       </div>
+
+      {/* Modal Lapor Kesalahan */}
+      {showReportModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="bg-surface rounded-hero p-6 max-w-md w-full border border-subtle shadow-dock space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="font-extrabold text-base text-ink">Laporkan Kesalahan Materi</h3>
+              <button
+                onClick={() => setShowReportModal(false)}
+                className="p-1 rounded-full text-muted hover:text-ink"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            {reportSent ? (
+              <p className="text-sm font-bold text-emerald-700 bg-emerald-50 p-3 rounded-xl">
+                Terima kasih! Laporanmu telah dicatat untuk ditinjau tim editor.
+              </p>
+            ) : (
+              <form onSubmit={handleSubmitReport} className="space-y-3">
+                <select
+                  value={reportReason}
+                  onChange={(e) => setReportReason(e.target.value)}
+                  className="w-full h-10 px-3 rounded-xl bg-canvas border border-subtle text-xs font-semibold text-ink"
+                >
+                  <option>Kesalahan konsep / pasal</option>
+                  <option>Typo atau rumus kurang jelas</option>
+                  <option>Kunci jawaban kuis keliru</option>
+                  <option>Lainnya</option>
+                </select>
+                <textarea
+                  rows={3}
+                  required
+                  value={reportNote}
+                  onChange={(e) => setReportNote(e.target.value)}
+                  placeholder="Jelaskan bagian yang perlu diperbaiki..."
+                  className="w-full p-3 rounded-xl bg-canvas border border-subtle text-xs text-ink"
+                />
+                <button
+                  type="submit"
+                  className="w-full py-2.5 rounded-full bg-una-orange text-white font-bold text-xs shadow-glow"
+                >
+                  Kirim Laporan
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
-}
-
-function subtestBadge(subtest: string) {
-  if (subtest?.toLowerCase() === "twk") return "TWK";
-  if (subtest?.toLowerCase() === "tiu") return "TIU";
-  if (subtest?.toLowerCase() === "tkp") return "TKP";
-  return "SKD";
 }

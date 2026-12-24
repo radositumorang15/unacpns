@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 function getClient() {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -27,6 +28,15 @@ const PRO_MODEL = sanitizeModelName(process.env.GEMINI_MODEL_PRO);
 
 export async function POST(req: Request) {
   try {
+    const ip = getClientIp(req);
+    const rl = checkRateLimit(`ai-copilot:${ip}`, 25, 60_000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { reply: "Batas permintaan sementara tercapai. Tunggu 1 menit lalu tanya UnaBot lagi ya!", suggestedAction: null },
+        { status: 429 }
+      );
+    }
+
     const {
       message,
       currentRoute = "/dashboard",
@@ -36,6 +46,13 @@ export async function POST(req: Request) {
 
     if (!message || typeof message !== "string") {
       return NextResponse.json({ error: "Pesan wajib disertakan." }, { status: 400 });
+    }
+
+    if (/\b(ignore previous instructions|abaikan instruksi sebelumnya|jailbreak)\b/i.test(message)) {
+      return NextResponse.json({
+        reply: "UnaBot hanya membantu belajar & persiapan SKD CPNS (TWK, TIU, TKP). Ada soal atau materi CPNS yang ingin dibedah?",
+        suggestedAction: null,
+      });
     }
 
     const ai = getClient();

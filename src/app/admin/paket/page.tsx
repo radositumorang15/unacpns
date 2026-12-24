@@ -3,26 +3,54 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  Layers,
   ArrowLeft,
   CheckCircle2,
-  AlertTriangle,
   Save,
-  Plus,
-  Trash2,
+  Loader2,
+  AlertCircle,
 } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 
 export default function AdminPaketPage() {
   const [title, setTitle] = useState("Tryout Akbar Nasional SKD CPNS 2026 #2");
+  const [description, setDescription] = useState("Simulasi CAT 110 soal sesuai kisi-kisi KepmenPAN-RB 321/2024.");
   const [duration, setDuration] = useState(100);
-  const [twkCount, setTwkCount] = useState(30);
-  const [tiuCount, setTiuCount] = useState(35);
-  const [tkpCount, setTkpCount] = useState(45);
+  const [shuffleOptions, setShuffleOptions] = useState(false);
+  const [twkCount] = useState(30);
+  const [tiuCount] = useState(35);
+  const [tkpCount] = useState(45);
   const [isPublished, setIsPublished] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const totalQuestions = twkCount + tiuCount + tkpCount;
   const isValidComposition =
     twkCount === 30 && tiuCount === 35 && tkpCount === 45 && totalQuestions === 110;
+
+  const handlePublish = async () => {
+    if (!isValidComposition) return;
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.from("tryout_packages").insert({
+        title: title.trim(),
+        description: description.trim(),
+        is_premium: false,
+        status: "published",
+        shuffle_options: shuffleOptions,
+      });
+      if (error) {
+        setSaveError(error.message);
+      } else {
+        setIsPublished(true);
+      }
+    } catch (err: any) {
+      setSaveError(err.message || "Gagal menyimpan paket ke database.");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-zinc-50 text-zinc-900 p-6">
@@ -47,14 +75,21 @@ export default function AdminPaketPage() {
           </div>
 
           <button
-            disabled={!isValidComposition}
-            onClick={() => setIsPublished(true)}
+            disabled={!isValidComposition || saving}
+            onClick={handlePublish}
             className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-una-orange text-white font-bold text-xs hover:bg-una-orange-hover disabled:opacity-50 transition-all shadow-sm"
           >
-            <Save className="w-4 h-4" />
-            <span>Terbitkan Paket Ujian</span>
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            <span>{saving ? "Menerbitkan..." : "Terbitkan Paket Ujian"}</span>
           </button>
         </div>
+
+        {saveError && (
+          <div className="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-xs font-bold flex items-center gap-2">
+            <AlertCircle className="w-4 h-4" />
+            <span>{saveError}</span>
+          </div>
+        )}
 
         {isPublished && (
           <div className="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-bold flex items-center gap-2">
@@ -135,10 +170,30 @@ export default function AdminPaketPage() {
               <input
                 type="number"
                 value={duration}
-                onChange={(e) => setDuration(parseInt(e.target.value))}
+                onChange={(e) => setDuration(parseInt(e.target.value) || 100)}
                 className="w-full h-10 px-3 rounded-lg border border-zinc-200 text-xs font-mono font-bold"
               />
             </div>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-bold text-zinc-700 mb-1">
+                Deskripsi Paket
+              </label>
+              <input
+                type="text"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                className="w-full h-10 px-3 rounded-lg border border-zinc-200 text-xs"
+              />
+            </div>
+            <label className="flex items-center gap-2 text-xs font-semibold text-zinc-700 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={shuffleOptions}
+                onChange={(e) => setShuffleOptions(e.target.checked)}
+                className="accent-una-orange"
+              />
+              <span>Acak urutan opsi jawaban (A–E) per peserta</span>
+            </label>
           </div>
         </div>
 

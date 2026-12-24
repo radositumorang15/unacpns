@@ -2,32 +2,34 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Compass, Sparkles, BookMarked, User, Award } from "lucide-react";
+import { Home, Compass, Sparkles, BookMarked, User } from "lucide-react";
 
 export function FloatingBottomDock() {
   const pathname = usePathname();
 
-  // Jangan tampilkan dock di ruang ujian CAT
   if (pathname.startsWith("/ujian") || pathname === "/welcome" || pathname.startsWith("/admin")) {
     return null;
   }
 
+  // Sesuai DESIGN §4.1: Home, Materi/Eksplorasi, UnaBot FAB (tengah), Library, Profil
   const navItems = [
     { label: "Home", href: "/dashboard", icon: Home },
-    { label: "Tryout", href: "/tryout", icon: Award },
-    { label: "UnaBot", href: "/ai-tutor", icon: Sparkles, isCenter: true },
     { label: "Materi", href: "/materi", icon: Compass },
+    { label: "UnaBot", href: "/ai-tutor", icon: Sparkles, isCenter: true },
+    { label: "Koleksi", href: "/library", icon: BookMarked },
     { label: "Profil", href: "/profile", icon: User },
   ];
 
   return (
-    <nav 
+    <nav
       aria-label="Navigasi Utama"
-      className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md md:hidden"
+      className="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md md:hidden pb-[env(safe-area-inset-bottom)]"
     >
       <div className="relative flex items-center justify-around h-16 px-3 bg-surface/95 backdrop-blur-md rounded-full shadow-dock border border-subtle">
         {navItems.map((item) => {
-          const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href));
+          const isActive =
+            pathname === item.href ||
+            (item.href !== "/dashboard" && pathname.startsWith(item.href));
           const Icon = item.icon;
 
           if (item.isCenter) {
@@ -48,8 +50,8 @@ export function FloatingBottomDock() {
               key={item.href}
               href={item.href}
               className={`flex flex-col items-center justify-center w-11 h-11 rounded-full transition-colors duration-150 ${
-                isActive 
-                  ? "bg-una-orange-soft text-una-orange" 
+                isActive
+                  ? "bg-una-orange-soft text-una-orange"
                   : "text-muted hover:text-ink"
               }`}
               aria-label={item.label}
@@ -63,4 +65,3 @@ export function FloatingBottomDock() {
     </nav>
   );
 }
-

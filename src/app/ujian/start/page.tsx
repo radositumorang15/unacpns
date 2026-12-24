@@ -13,13 +13,18 @@ function StartExamContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const packageId = searchParams.get("pkg") || "11111111-1111-1111-1111-111111111111";
+  const subtestParam = searchParams.get("subtest");
   const { profile } = useUserStore();
-  const [error, setError] = useState<string | null>(null);
-  const [fallbackUrl, setFallbackUrl] = useState<string>(`/ujian/demo-session-${packageId}-${Date.now()}`);
+  const [error] = useState<string | null>(null);
+  const formation = profile?.target_formation || "UMUM";
+  const subtestSuffix = subtestParam ? `?subtest=${encodeURIComponent(subtestParam)}` : "";
+  const [fallbackUrl, setFallbackUrl] = useState<string>(
+    `/ujian/demo-session-${packageId}-${formation}-${Date.now()}${subtestSuffix}`
+  );
 
   useEffect(() => {
     let isMounted = true;
-    const targetFallback = `/ujian/demo-session-${packageId}-${Date.now()}`;
+    const targetFallback = `/ujian/demo-session-${packageId}-${formation}-${Date.now()}${subtestSuffix}`;
     setFallbackUrl(targetFallback);
 
     // Timeout pengaman darurat jika API/jaringan tersendat > 2.5 detik
@@ -51,7 +56,7 @@ function StartExamContent() {
         }
 
         if (isMounted) {
-          router.replace(`/ujian/${data.session_id}`);
+          router.replace(`/ujian/${data.session_id}${subtestSuffix}`);
         }
       } catch (err: any) {
         clearTimeout(emergencyTimer);

@@ -203,7 +203,64 @@ export function DesktopSidebar() {
 
   return (
     <>
-      {/* 1. Desktop Left Sidebar */}
+      {/* 1. Tablet Navigation Rail 80px (768-1023px sesuai DESIGN §4.2) */}
+      <aside className="hidden md:flex lg:hidden flex-col items-center justify-between w-20 min-h-screen py-5 px-2 bg-surface border-r border-subtle shrink-0 sticky top-0 h-screen">
+        <div className="flex flex-col items-center gap-3 w-full">
+          <Link
+            href="/dashboard"
+            className="w-10 h-10 rounded-xl bg-una-orange flex items-center justify-center text-white font-extrabold text-lg shadow-glow"
+            aria-label="UnaCPNS Dashboard"
+          >
+            U
+          </Link>
+
+          <Link
+            href="/ai-tutor"
+            className="w-12 h-12 rounded-full bg-una-orange text-white flex items-center justify-center shadow-glow hover:bg-una-orange-hover transition-all"
+            title="Tanya UnaBot AI"
+            aria-label="Tanya UnaBot AI"
+          >
+            <Sparkles className="w-5 h-5" />
+          </Link>
+
+          <nav className="flex flex-col items-center gap-1.5 w-full mt-1" aria-label="Navigasi Tablet">
+            {navLinks.slice(0, 6).map((link) => {
+              const isActive =
+                pathname === link.href ||
+                (link.href !== "/dashboard" && pathname.startsWith(link.href));
+              const Icon = link.icon;
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={`flex flex-col items-center justify-center w-full py-2 rounded-2xl transition-colors ${
+                    isActive
+                      ? "bg-una-orange-soft text-una-orange font-bold"
+                      : "text-muted hover:text-ink hover:bg-canvas"
+                  }`}
+                >
+                  <Icon className="w-5 h-5 stroke-[1.8]" />
+                  <span className="text-[10px] mt-0.5 truncate max-w-[64px]">
+                    {link.label.split(" ")[0]}
+                  </span>
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        <Link
+          href="/profile"
+          className="w-10 h-10 rounded-full bg-gradient-to-tr from-amber-400 to-orange-500 p-0.5 shadow-sm"
+          title={displayName}
+        >
+          <div className="w-full h-full rounded-full bg-white flex items-center justify-center font-bold text-xs text-una-orange">
+            {getInitials(displayName)}
+          </div>
+        </Link>
+      </aside>
+
+      {/* 2. Desktop Left Sidebar */}
       <aside className="hidden lg:flex flex-col justify-between w-64 min-h-screen p-6 bg-surface border-r border-subtle shrink-0 sticky top-0 h-screen">
         {renderContent(false)}
       </aside>

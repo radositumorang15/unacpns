@@ -1,0 +1,17 @@
+{
+  "name": "UnaCPNS — Platform Belajar & Tryout CAT CPNS",
+  "short_name": "UnaCPNS",
+  "description": "Simulasi CAT SKD CPNS 110 soal akurat sesuai KepmenPAN-RB 321/2024 dan AI Tutor UnaBot.",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#FAF8F5",
+  "theme_color": "#FF6B00",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/assets/3d/unabot-mascot.webp",
+      "sizes": "400x400",
+      "type": "image/webp"
+    }
+  ]
+}

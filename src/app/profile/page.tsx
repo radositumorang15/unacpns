@@ -40,6 +40,8 @@ export default function ProfilePage() {
   const [editFormation, setEditFormation] = useState<FormationType>("UMUM");
   const [editInstansi, setEditInstansi] = useState("");
   const [editTargetScore, setEditTargetScore] = useState(450);
+  const [editExamDate, setEditExamDate] = useState("");
+  const [notifEnabled, setNotifEnabled] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -54,6 +56,10 @@ export default function ProfilePage() {
       setEditFormation(profile.target_formation || "UMUM");
       setEditInstansi(profile.target_instansi || "Kementerian Keuangan (Kemenkeu)");
       setEditTargetScore(profile.target_score || 450);
+      setEditExamDate(profile.exam_date || "");
+    }
+    if (typeof window !== "undefined") {
+      setNotifEnabled(localStorage.getItem("unacpns_notif_enabled") !== "false");
     }
   }, [profile]);
 
@@ -79,6 +85,7 @@ export default function ProfilePage() {
       target_formation: editFormation,
       target_instansi: editInstansi,
       target_score: editTargetScore,
+      exam_date: editExamDate || undefined,
     });
 
     setSaving(false);
@@ -206,8 +213,16 @@ export default function ProfilePage() {
               {
                 icon: Bell,
                 title: "Notifikasi Belajar",
-                desc: "Pengingat latihan harian dan jadwal tryout akbar aktif otomatis",
-                onClick: () => {},
+                desc: notifEnabled
+                  ? "Aktif — pengingat latihan harian & jadwal tryout akbar menyala (klik untuk ubah)"
+                  : "Nonaktif — klik untuk mengaktifkan kembali pengingat harian",
+                onClick: () => {
+                  const next = !notifEnabled;
+                  setNotifEnabled(next);
+                  if (typeof window !== "undefined") {
+                    localStorage.setItem("unacpns_notif_enabled", String(next));
+                  }
+                },
               },
               {
                 icon: HelpCircle,
@@ -349,6 +364,16 @@ export default function ProfilePage() {
                   value={editTargetScore}
                   onChange={(e) => setEditTargetScore(Number(e.target.value))}
                   className="w-full accent-una-orange"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-ink mb-1">Perkiraan Tanggal Tes SKD</label>
+                <input
+                  type="date"
+                  value={editExamDate}
+                  onChange={(e) => setEditExamDate(e.target.value)}
+                  className="w-full h-10 px-3 rounded-xl bg-canvas border border-subtle text-xs sm:text-sm text-ink font-medium focus:outline-none focus:ring-2 focus:ring-una-orange/30"
                 />
               </div>
 

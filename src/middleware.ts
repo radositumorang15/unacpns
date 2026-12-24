@@ -1,6 +1,22 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+const STAFF_ROLES = new Set(["admin", "editor", "reviewer"]);
+
+async function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<T>((resolve) => {
+        timer = setTimeout(() => resolve(fallback), ms);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({
     request: {
@@ -25,35 +41,35 @@ export async function middleware(request: NextRequest) {
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
       "sb_publishable_OUJjp4txZ9fLwBvVLwunSA_D57ImsqB";
 
-    const supabase = createServerClient(
-      supabaseUrl,
-      supabaseAnonKey,
-      {
-        cookies: {
-          getAll() {
-            return request.cookies.getAll();
-          },
-          setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
-            cookiesToSet.forEach(({ name, value }) =>
-              request.cookies.set(name, value)
-            );
-            response = NextResponse.next({
-              request,
-            });
-            cookiesToSet.forEach(({ name, value, options }) =>
-              response.cookies.set(name, value, options)
-            );
-          },
+    const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
         },
-      }
-    );
+        setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
+          cookiesToSet.forEach(({ name, value }) =>
+            request.cookies.set(name, value)
+          );
+          response = NextResponse.next({
+            request,
+          });
+          cookiesToSet.forEach(({ name, value, options }) =>
+            response.cookies.set(name, value, options)
+          );
+        },
+      },
+    });
 
-    let user = null;
+    // Timeout 3.5 detik agar Edge Function tidak pernah hang/crash saat Supabase unreachable
+    let user: any = null;
     try {
-      const { data } = await supabase.auth.getUser();
-      user = data?.user || null;
-    } catch (e) {
-      // Supabase auth check failed (network/edge timeout), fallback to guest/unauthenticated
+      const authRes = await withTimeout(
+        supabase.auth.getUser(),
+        3500,
+        { data: { user: null }, error: new Error("Edge auth timeout") } as any
+      );
+      user = authRes?.data?.user || null;
+    } catch {
       user = null;
     }
 
@@ -69,11 +85,40 @@ export async function middleware(request: NextRequest) {
       pathname.startsWith("/assets") ||
       pathname.includes(".");
 
-    // 1. Perlindungan Panel Admin
+    // 1. Perlindungan Panel Admin (wajib login + role admin/editor/reviewer)
     if (pathname.startsWith("/admin") && !pathname.startsWith("/admin/login")) {
       if (!user) {
         const url = request.nextUrl.clone();
         url.pathname = "/admin/login";
+        return NextResponse.redirect(url);
+      }
+
+      // Cek role dari JWT app_metadata terlebih dahulu, fallback ke tabel profiles
+      const jwtRole = user?.app_metadata?.role || user?.user_metadata?.role;
+      let isStaff = typeof jwtRole === "string" && STAFF_ROLES.has(jwtRole);
+
+      if (!isStaff) {
+        try {
+          const profileRes = await withTimeout(
+            supabase
+              .from("profiles")
+              .select("role")
+              .eq("id", user.id)
+              .maybeSingle() as unknown as Promise<{ data: { role?: string } | null }>,
+            3000,
+            { data: null }
+          );
+          const dbRole = profileRes?.data?.role;
+          isStaff = typeof dbRole === "string" && STAFF_ROLES.has(dbRole);
+        } catch {
+          isStaff = false;
+        }
+      }
+
+      if (!isStaff) {
+        const url = request.nextUrl.clone();
+        url.pathname = "/admin/login";
+        url.searchParams.set("error", "forbidden");
         return NextResponse.redirect(url);
       }
     }

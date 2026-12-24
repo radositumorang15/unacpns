@@ -202,11 +202,44 @@ export default function AdminSoalPage() {
     );
   };
 
-  // Ubah Bobot TKP (1-5)
+  // Ubah Bobot TKP (1-5) + validasi unik
   const handleTkpWeightChange = (index: number, weight: number) => {
     setOptions((prev) =>
       prev.map((opt, i) => (i === index ? { ...opt, weight } : opt))
     );
+  };
+
+  const tkpWeightsValid = useMemo(() => {
+    if (subtest !== "TKP") return true;
+    const w = options.map((o) => o.weight).sort((a, b) => a - b);
+    return JSON.stringify(w) === JSON.stringify([1, 2, 3, 4, 5]);
+  }, [subtest, options]);
+
+  // Tempel Cepat (FR-AD4): pisahkan teks soal + opsi A-E otomatis dari clipboard
+  const handleQuickPaste = async () => {
+    try {
+      const clip = await navigator.clipboard.readText();
+      if (!clip.trim()) return;
+      const optRegex = /(?:^|\n)\s*([A-E])[.)]\s+([\s\S]*?)(?=(?:\n\s*[A-E][.)]\s+)|$)/gi;
+      const matches = Array.from(clip.matchAll(optRegex));
+      if (matches.length >= 2) {
+        const firstIdx = matches[0].index ?? 0;
+        const stem = clip.slice(0, firstIdx).trim();
+        if (stem) setBodyMd(stem);
+        const map = new Map<string, string>();
+        matches.forEach((m) => map.set(m[1].toUpperCase(), m[2].trim()));
+        setOptions((prev) =>
+          prev.map((o) => ({
+            ...o,
+            text: map.get(o.label) || o.text,
+          }))
+        );
+      } else {
+        setBodyMd(clip.trim());
+      }
+    } catch {
+      setSaveError("Gagal membaca clipboard. Pastikan izin clipboard browser aktif.");
+    }
   };
 
   const handleSave = async () => {
@@ -504,9 +537,18 @@ export default function AdminSoalPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-zinc-700 mb-1">
-                  Isi Teks Soal
-                </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-bold text-zinc-700">
+                    Isi Teks Soal
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleQuickPaste}
+                    className="text-[11px] font-bold text-una-orange hover:underline"
+                  >
+                    Tempel Cepat (Auto-Split A–E)
+                  </button>
+                </div>
                 <textarea
                   rows={4}
                   value={bodyMd}
@@ -565,6 +607,11 @@ export default function AdminSoalPage() {
                     </div>
                   ))}
                 </div>
+                {subtest === "TKP" && !tkpWeightsValid && (
+                  <p className="mt-2 text-[11px] font-bold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-lg">
+                    Bobot TKP wajib menggunakan nilai unik 5, 4, 3, 2, dan 1 (tidak boleh ganda).
+                  </p>
+                )}
               </div>
 
               {/* Pembahasan */}
@@ -582,8 +629,8 @@ export default function AdminSoalPage() {
 
               <button
                 onClick={handleSave}
-                disabled={saving}
-                className="w-full py-3 rounded-lg bg-una-orange hover:bg-una-orange-hover text-white font-bold text-xs shadow-sm transition-all flex items-center justify-center gap-2"
+                disabled={saving || !tkpWeightsValid}
+                className="w-full py-3 rounded-lg bg-una-orange hover:bg-una-orange-hover text-white font-bold text-xs shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 <Save className="w-4 h-4" />
                 <span>{saving ? "Menyimpan..." : "Simpan ke Bank Soal"}</span>

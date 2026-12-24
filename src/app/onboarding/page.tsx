@@ -42,6 +42,18 @@ export default function OnboardingPage() {
           })
           .eq("id", user.id);
       }
+
+      if (typeof window !== "undefined") {
+        localStorage.setItem(
+          "unacpns_profile",
+          JSON.stringify({
+            fullName: user?.user_metadata?.full_name || "Pejuang NIP",
+            formation,
+            instansi,
+            targetScore,
+          })
+        );
+      }
     } catch {
       // Continue even if offline
     } finally {
@@ -175,6 +187,19 @@ export default function OnboardingPage() {
                   )}
                 </button>
               ))}
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-ink mb-1">
+                Atau tulis Instansi &amp; Jabatan impianmu:
+              </label>
+              <input
+                type="text"
+                value={instansi}
+                onChange={(e) => setInstansi(e.target.value)}
+                placeholder="Contoh: Analis Kebijakan - Kemenkeu"
+                className="w-full h-11 px-4 rounded-xl bg-canvas border border-subtle text-xs sm:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-una-orange/30"
+              />
             </div>
 
             <div className="flex gap-2 pt-2">

@@ -16,8 +16,11 @@ import {
   Bookmark,
   CheckCircle2,
   Lightbulb,
+  Mic,
+  MicOff,
 } from "lucide-react";
 import { SubtestType } from "@/types/database";
+import { QuestionContentRenderer } from "@/components/ui/QuestionContentRenderer";
 
 function AiTutorContent() {
   const searchParams = useSearchParams();
@@ -28,6 +31,35 @@ function AiTutorContent() {
   const [result, setResult] = useState<any | null>(null);
   const [activeTab, setActiveTab] = useState<"konsep" | "cepat" | "tkp">("cepat");
   const [savedToast, setSavedToast] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+
+  const toggleVoiceInput = () => {
+    if (typeof window === "undefined") return;
+    const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRec) {
+      alert("Browser Anda belum mendukung Speech-to-Text. Gunakan Chrome/Edge versi terbaru.");
+      return;
+    }
+    if (isListening) {
+      setIsListening(false);
+      return;
+    }
+    const recognition = new SpeechRec();
+    recognition.lang = "id-ID";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    setIsListening(true);
+    recognition.onresult = (event: any) => {
+      const transcript = event.results?.[0]?.[0]?.transcript || "";
+      if (transcript) {
+        setQuestionText((prev) => (prev ? `${prev} ${transcript}` : transcript));
+      }
+      setIsListening(false);
+    };
+    recognition.onerror = () => setIsListening(false);
+    recognition.onend = () => setIsListening(false);
+    recognition.start();
+  };
 
   useEffect(() => {
     const qParam = searchParams.get("q");
@@ -214,11 +246,25 @@ function AiTutorContent() {
               </button>
             </div>
 
-            {/* Input Teks Soal */}
+            {/* Input Teks Soal + Tombol Suara */}
             <div>
-              <label className="block text-xs font-bold text-ink mb-1.5 uppercase tracking-wider">
-                Ketik Soal Anda
-              </label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-xs font-bold text-ink uppercase tracking-wider">
+                  Ketik atau Dikte Soal Anda
+                </label>
+                <button
+                  type="button"
+                  onClick={toggleVoiceInput}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-colors ${
+                    isListening
+                      ? "bg-rose-500 text-white"
+                      : "bg-subtle text-ink hover:bg-zinc-200"
+                  }`}
+                >
+                  {isListening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5 text-una-orange" />}
+                  <span>{isListening ? "Mendengarkan..." : "Dikte Suara"}</span>
+                </button>
+              </div>
               <textarea
                 rows={4}
                 value={questionText}
@@ -411,7 +457,7 @@ function AiTutorContent() {
                     <span className="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold mb-2">
                       CARA CEPAT & ELIMINASI
                     </span>
-                    <p className="whitespace-pre-line">{result.quickTrick}</p>
+                    <QuestionContentRenderer content={result.quickTrick} fontSize="sm" />
                   </div>
                 )}
 
@@ -420,7 +466,7 @@ function AiTutorContent() {
                     <span className="inline-block px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold mb-2">
                       PEMBAHASAN MENYELURUH
                     </span>
-                    <p className="whitespace-pre-line">{result.concept}</p>
+                    <QuestionContentRenderer content={result.concept || ""} fontSize="sm" />
 
                     {result.twkMnemonic && (
                       <div className="mt-3 p-3 rounded-xl bg-purple-50 border border-purple-200 text-xs text-purple-900">

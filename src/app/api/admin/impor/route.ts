@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
+import { requireStaff } from "@/lib/auth/adminGuard";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import {
   isBankSoalCpnsBook,
   getBankSoalCpnsQuestions,
@@ -709,6 +711,18 @@ function generateFallbackDual(fileName: string, subtest: string) {
 
 export async function POST(req: Request) {
   try {
+    const auth = await requireStaff(["admin", "editor", "reviewer"]);
+    if (!auth.authorized) return auth.response;
+
+    const ip = getClientIp(req);
+    const rl = checkRateLimit(`admin-impor:${auth.userId}:${ip}`, 15, 60_000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Terlalu banyak permintaan impor. Silakan tunggu sebentar." },
+        { status: 429 }
+      );
+    }
+
     const {
       documentType = "dual",
       fileBase64 = "",

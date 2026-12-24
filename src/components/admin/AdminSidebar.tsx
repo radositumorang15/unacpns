@@ -13,6 +13,15 @@ import {
   ShieldCheck,
   Menu,
   X,
+  BookOpen,
+  Sparkles,
+  Database,
+  Users,
+  Activity,
+  DollarSign,
+  Flag,
+  Settings,
+  ClipboardList,
 } from "lucide-react";
 import { useUserStore } from "@/store/useUserStore";
 import { LogoutDialog } from "@/components/ui/LogoutDialog";
@@ -37,6 +46,15 @@ export function AdminSidebar() {
     { label: "Bank Soal (Manual)", href: "/admin/soal", icon: FileText },
     { label: "Impor Soal PDF", href: "/admin/impor", icon: Upload },
     { label: "Penyusun Paket 110", href: "/admin/paket", icon: Layers },
+    { label: "Materi (CMS)", href: "/admin/materi", icon: BookOpen },
+    { label: "Generator Materi AI", href: "/admin/materi/generate", icon: Sparkles },
+    { label: "Sumber Pengetahuan", href: "/admin/sumber", icon: Database },
+    { label: "Pengguna & Peran", href: "/admin/pengguna", icon: Users },
+    { label: "Analitik Soal", href: "/admin/analitik", icon: Activity },
+    { label: "Biaya AI", href: "/admin/biaya-ai", icon: DollarSign },
+    { label: "Laporan Konten", href: "/admin/laporan", icon: Flag },
+    { label: "Pengaturan", href: "/admin/pengaturan", icon: Settings },
+    { label: "Audit Log", href: "/admin/audit", icon: ClipboardList },
   ];
 
   const adminName =

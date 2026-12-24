@@ -1,22 +1,43 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getExamPayloadQuestions } from "@/lib/packageQuestions";
+import { getFormationDurationMinutes, normalizeFormation } from "@/lib/scoring";
+
+function extractFormationFromSessionId(sessionId: string) {
+  for (const f of ["DISABILITAS", "CUMLAUDE", "PAPUA", "UMUM"] as const) {
+    if (sessionId.toUpperCase().includes(`-${f}-`)) return f;
+  }
+  return "UMUM" as const;
+}
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const sessionId = searchParams.get("sessionId");
+  const subtestParam = searchParams.get("subtest")?.toUpperCase();
 
   if (!sessionId) {
     return NextResponse.json({ error: "Session ID required" }, { status: 400 });
   }
 
-  // Jika demo session, kirimkan 110 soal lengkap sesuai paket yang dipilih
+  const formation = normalizeFormation(
+    searchParams.get("formation") || extractFormationFromSessionId(sessionId)
+  );
+  const durationMs = getFormationDurationMinutes(formation) * 60 * 1000;
+
+  const filterBySubtest = (qs: any[]) => {
+    if (subtestParam && ["TWK", "TIU", "TKP"].includes(subtestParam)) {
+      const filtered = qs.filter((q) => q.subtest === subtestParam);
+      if (filtered.length > 0) return filtered;
+    }
+    return qs;
+  };
+
   if (sessionId.startsWith("demo-session-")) {
-    const questions = getExamPayloadQuestions(sessionId);
+    const questions = filterBySubtest(getExamPayloadQuestions(sessionId));
     return NextResponse.json({
       session_id: sessionId,
-      formation: "UMUM",
-      expires_at: new Date(Date.now() + 100 * 60 * 1000).toISOString(),
+      formation,
+      expires_at: new Date(Date.now() + durationMs).toISOString(),
       server_now: new Date().toISOString(),
       status: "ONGOING",
       questions,
@@ -30,25 +51,27 @@ export async function GET(req: Request) {
     });
 
     if (error || !data || !data.questions || data.questions.length === 0) {
-      // Fallback ke 110 soal resmi berstandar BKN sesuai paket
-      const questions = getExamPayloadQuestions(sessionId);
+      const questions = filterBySubtest(getExamPayloadQuestions(sessionId));
       return NextResponse.json({
         session_id: sessionId,
-        formation: "UMUM",
-        expires_at: new Date(Date.now() + 100 * 60 * 1000).toISOString(),
+        formation,
+        expires_at: new Date(Date.now() + durationMs).toISOString(),
         server_now: new Date().toISOString(),
         status: "ONGOING",
         questions,
       });
     }
 
-    return NextResponse.json(data);
+    return NextResponse.json({
+      ...data,
+      server_now: data.server_now || new Date().toISOString(),
+    });
   } catch {
-    const questions = getExamPayloadQuestions(sessionId);
+    const questions = filterBySubtest(getExamPayloadQuestions(sessionId));
     return NextResponse.json({
       session_id: sessionId,
-      formation: "UMUM",
-      expires_at: new Date(Date.now() + 100 * 60 * 1000).toISOString(),
+      formation,
+      expires_at: new Date(Date.now() + durationMs).toISOString(),
       server_now: new Date().toISOString(),
       status: "ONGOING",
       questions,

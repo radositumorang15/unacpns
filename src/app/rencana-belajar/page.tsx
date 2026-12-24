@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import confetti from "canvas-confetti";
@@ -44,11 +44,37 @@ interface PhaseData {
 export default function RencanaBelajarPage() {
   const { profile } = useUserStore();
 
-  // State target skor & skor saat ini (Gap Calculator)
+  // State target skor & skor saat ini (Gap Calculator) — baca dari riwayat tryout & profil
   const [currentScore, setCurrentScore] = useState<number>(412);
+  const [twkCurrent, setTwkCurrent] = useState<number>(95);
+  const [tiuCurrent, setTiuCurrent] = useState<number>(135);
+  const [tkpCurrent, setTkpCurrent] = useState<number>(182);
   const [targetScore, setTargetScore] = useState<number>(profile?.target_score || 450);
-  const [selectedDay, setSelectedDay] = useState("Sen");
+  const [selectedDay, setSelectedDay] = useState(() => {
+    const dayNames = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+    return dayNames[new Date().getDay()] || "Sen";
+  });
   const [expandedPhase, setExpandedPhase] = useState<number>(2);
+
+  useEffect(() => {
+    if (profile?.target_score) setTargetScore(profile.target_score);
+    try {
+      const hist = JSON.parse(localStorage.getItem("unacpns_exam_history") || "[]");
+      if (Array.isArray(hist) && hist.length > 0) {
+        setCurrentScore(hist[0].totalScore ?? 412);
+        setTwkCurrent(hist[0].scoreTwk ?? 95);
+        setTiuCurrent(hist[0].scoreTiu ?? 135);
+        setTkpCurrent(hist[0].scoreTkp ?? 182);
+      }
+      const savedTasks = localStorage.getItem("unacpns_daily_tasks");
+      if (savedTasks) {
+        const parsed = JSON.parse(savedTasks);
+        if (Array.isArray(parsed) && parsed.length > 0) setTasks(parsed);
+      }
+    } catch {
+      // ignore
+    }
+  }, [profile?.target_score]);
 
   // Perhitungan Gap
   const scoreGap = Math.max(0, targetScore - currentScore);
@@ -57,11 +83,6 @@ export default function RencanaBelajarPage() {
   const twkTarget = Math.min(150, Math.round(targetScore * 0.25));
   const tiuTarget = Math.min(175, Math.round(targetScore * 0.35));
   const tkpTarget = Math.min(225, targetScore - twkTarget - tiuTarget);
-
-  // Estimasi Gap saat ini
-  const twkCurrent = 95;
-  const tiuCurrent = 135;
-  const tkpCurrent = 182;
 
   const twkGap = Math.max(0, twkTarget - twkCurrent);
   const tiuGap = Math.max(0, tiuTarget - tiuCurrent);
@@ -112,8 +133,8 @@ export default function RencanaBelajarPage() {
   ]);
 
   const toggleTask = (id: string) => {
-    setTasks((prev) =>
-      prev.map((t) => {
+    setTasks((prev) => {
+      const updated = prev.map((t) => {
         if (t.id === id) {
           const nextState = !t.completed;
           if (nextState) {
@@ -126,19 +147,35 @@ export default function RencanaBelajarPage() {
           return { ...t, completed: nextState };
         }
         return t;
-      })
-    );
+      });
+      try {
+        localStorage.setItem("unacpns_daily_tasks", JSON.stringify(updated));
+      } catch {
+        // ignore
+      }
+      return updated;
+    });
   };
 
-  const days = [
-    { label: "Sen", date: "9 Nov", isToday: true },
-    { label: "Sel", date: "10 Nov", isToday: false },
-    { label: "Rab", date: "11 Nov", isToday: false },
-    { label: "Kam", date: "12 Nov", isToday: false },
-    { label: "Jum", date: "13 Nov", isToday: false },
-    { label: "Sab", date: "14 Nov", isToday: false },
-    { label: "Min", date: "15 Nov", isToday: false },
-  ];
+  // Strip 7 hari dinamis minggu berjalan
+  const days = useMemo(() => {
+    const today = new Date();
+    const dayOfWeek = today.getDay(); // 0=Min, 1=Sen...
+    const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+    const monday = new Date(today);
+    monday.setDate(today.getDate() + diffToMonday);
+    const labels = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
+    return labels.map((label, i) => {
+      const d = new Date(monday);
+      d.setDate(monday.getDate() + i);
+      const isToday = d.toDateString() === today.toDateString();
+      return {
+        label,
+        date: d.toLocaleDateString("id-ID", { day: "numeric", month: "short" }),
+        isToday,
+      };
+    });
+  }, []);
 
   // 4-Phase Roadmap Data sesuai PRD Section 7.4
   const roadmapPhases: PhaseData[] = [

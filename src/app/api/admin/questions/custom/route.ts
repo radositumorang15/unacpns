@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
+import { requireStaff } from "@/lib/auth/adminGuard";
 
 const DATA_FILE = path.join(process.cwd(), "src", "data", "custom_questions.json");
 
@@ -42,6 +43,9 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
+    const auth = await requireStaff(["admin", "editor", "reviewer"]);
+    if (!auth.authorized) return auth.response;
+
     const body = await req.json();
     const newQuestions = Array.isArray(body) ? body : body.questions ? body.questions : [body];
 
@@ -132,6 +136,9 @@ export async function POST(req: Request) {
 
 export async function DELETE(req: Request) {
   try {
+    const auth = await requireStaff(["admin", "editor", "reviewer"]);
+    if (!auth.authorized) return auth.response;
+
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
 
