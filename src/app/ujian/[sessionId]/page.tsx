@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo, useRef, use } from "react";
+import { useEffect, useState, useMemo, useRef, use, memo, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import {
@@ -22,6 +22,41 @@ import {
 import { useExamStore } from "@/store/useExamStore";
 import { formatSecondsToMMSS } from "@/lib/utils";
 import { QuestionContentRenderer } from "@/components/ui/QuestionContentRenderer";
+
+const CatGridButton = memo(function CatGridButton({
+  number,
+  originalIdx,
+  isCurrent,
+  isAnswered,
+  isDoubt,
+  compact,
+  onSelect,
+}: {
+  number: number;
+  originalIdx: number;
+  isCurrent: boolean;
+  isAnswered: boolean;
+  isDoubt: boolean;
+  compact?: boolean;
+  onSelect: (idx: number) => void;
+}) {
+  return (
+    <button
+      onClick={() => onSelect(originalIdx)}
+      className={`${compact ? "h-11" : "h-10"} rounded-xl font-mono text-xs font-bold transition-all relative ${
+        isCurrent ? "ring-2 ring-una-orange ring-offset-2 z-10" : ""
+      } ${
+        isDoubt
+          ? "bg-amber-400 text-zinc-950 font-extrabold"
+          : isAnswered
+          ? "bg-emerald-500 text-white font-extrabold"
+          : "bg-subtle text-muted hover:bg-zinc-200"
+      }`}
+    >
+      {number}
+    </button>
+  );
+});
 
 export default function ExamPage({
   params,
@@ -629,26 +664,16 @@ export default function ExamPage({
             <div className="grid grid-cols-5 gap-2 mb-6">
               {filteredGridItems.map(({ q, originalIdx }) => {
                 const ans = answers[q.id];
-                const isCurrent = originalIdx === currentIndex;
-                const isAnswered = Boolean(ans?.selectedOptionId);
-                const isDoubt = Boolean(ans?.isDoubtful);
-
                 return (
-                  <button
+                  <CatGridButton
                     key={q.id}
-                    onClick={() => goToQuestion(originalIdx)}
-                    className={`h-10 rounded-xl font-mono text-xs font-bold transition-all relative ${
-                      isCurrent ? "ring-2 ring-una-orange ring-offset-2 z-10" : ""
-                    } ${
-                      isDoubt
-                        ? "bg-amber-400 text-zinc-950 font-extrabold"
-                        : isAnswered
-                        ? "bg-emerald-500 text-white font-extrabold"
-                        : "bg-subtle text-muted hover:bg-zinc-200"
-                    }`}
-                  >
-                    {q.number}
-                  </button>
+                    number={q.number}
+                    originalIdx={originalIdx}
+                    isCurrent={originalIdx === currentIndex}
+                    isAnswered={Boolean(ans?.selectedOptionId)}
+                    isDoubt={Boolean(ans?.isDoubtful)}
+                    onSelect={goToQuestion}
+                  />
                 );
               })}
             </div>

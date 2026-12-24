@@ -96,12 +96,12 @@ export default function TopikMateriPage({
                 <Zap className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-extrabold text-sm text-ink">Kuis Drill Topik {mod.subtest}</h3>
-                <p className="text-xs text-ink/75">Uji ketajamanmu khusus subtes {mod.subtest} sekarang.</p>
+                <h3 className="font-extrabold text-sm text-ink">Kuis Drill Topik {mod.subtest} (15 Soal · 12 Menit)</h3>
+                <p className="text-xs text-ink/75">Uji ketajamanmu khusus subtes {mod.subtest} dalam mode drill cepat.</p>
               </div>
             </div>
             <Link
-              href={`/ujian/start?pkg=11111111-1111-1111-1111-111111111111&subtest=${mod.subtest}`}
+              href={`/ujian/start?pkg=11111111-1111-1111-1111-111111111111&subtest=${mod.subtest}&mode=drill`}
               className="px-5 py-2.5 rounded-full bg-zinc-900 text-white text-xs font-bold hover:bg-zinc-800 shrink-0"
             >
               Latihan topik ini

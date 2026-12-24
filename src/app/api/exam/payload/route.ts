@@ -14,6 +14,7 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const sessionId = searchParams.get("sessionId");
   const subtestParam = searchParams.get("subtest")?.toUpperCase();
+  const modeParam = searchParams.get("mode")?.toLowerCase();
 
   if (!sessionId) {
     return NextResponse.json({ error: "Session ID required" }, { status: 400 });
@@ -22,21 +23,32 @@ export async function GET(req: Request) {
   const formation = normalizeFormation(
     searchParams.get("formation") || extractFormationFromSessionId(sessionId)
   );
-  const durationMs = getFormationDurationMinutes(formation) * 60 * 1000;
 
-  const filterBySubtest = (qs: any[]) => {
+  // Mode Drill (PRD FR-M3): 15 soal per subtes, durasi 12 menit
+  const isDrillMode =
+    modeParam === "drill" || Boolean(subtestParam && ["TWK", "TIU", "TKP"].includes(subtestParam));
+  const durationMs = isDrillMode
+    ? 12 * 60 * 1000
+    : getFormationDurationMinutes(formation) * 60 * 1000;
+
+  const filterQuestions = (qs: any[]) => {
     if (subtestParam && ["TWK", "TIU", "TKP"].includes(subtestParam)) {
       const filtered = qs.filter((q) => q.subtest === subtestParam);
-      if (filtered.length > 0) return filtered;
+      if (filtered.length > 0) {
+        return isDrillMode
+          ? filtered.slice(0, 15).map((q, idx) => ({ ...q, number: idx + 1 }))
+          : filtered;
+      }
     }
-    return qs;
+    return isDrillMode ? qs.slice(0, 15).map((q, idx) => ({ ...q, number: idx + 1 })) : qs;
   };
 
   if (sessionId.startsWith("demo-session-")) {
-    const questions = filterBySubtest(getExamPayloadQuestions(sessionId));
+    const questions = filterQuestions(getExamPayloadQuestions(sessionId));
     return NextResponse.json({
       session_id: sessionId,
       formation,
+      mode: isDrillMode ? "drill" : "full",
       expires_at: new Date(Date.now() + durationMs).toISOString(),
       server_now: new Date().toISOString(),
       status: "ONGOING",
@@ -51,10 +63,11 @@ export async function GET(req: Request) {
     });
 
     if (error || !data || !data.questions || data.questions.length === 0) {
-      const questions = filterBySubtest(getExamPayloadQuestions(sessionId));
+      const questions = filterQuestions(getExamPayloadQuestions(sessionId));
       return NextResponse.json({
         session_id: sessionId,
         formation,
+        mode: isDrillMode ? "drill" : "full",
         expires_at: new Date(Date.now() + durationMs).toISOString(),
         server_now: new Date().toISOString(),
         status: "ONGOING",
@@ -67,10 +80,11 @@ export async function GET(req: Request) {
       server_now: data.server_now || new Date().toISOString(),
     });
   } catch {
-    const questions = filterBySubtest(getExamPayloadQuestions(sessionId));
+    const questions = filterQuestions(getExamPayloadQuestions(sessionId));
     return NextResponse.json({
       session_id: sessionId,
       formation,
+      mode: isDrillMode ? "drill" : "full",
       expires_at: new Date(Date.now() + durationMs).toISOString(),
       server_now: new Date().toISOString(),
       status: "ONGOING",

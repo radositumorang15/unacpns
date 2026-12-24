@@ -1,4 +1,5 @@
 import { CurriculumModule, OldVsNewComparison } from "@/types/curriculum";
+import { FR_2026_SUBTOPICS } from "@/data/fr2026Subtopics";
 
 export const CURRICULUM_MODULES: CurriculumModule[] = [
   // ================= TWK =================
@@ -1590,4 +1591,17 @@ export const MNEMONIC_CHEATSHEET = [
     explanation: "Jika nilai total kumulatif peserta kembar di batas 3x formasi, penentu kelulusan diurutkan dari skor TKP, lalu TIU, lalu TWK.",
   },
 ];
+
+// Sisipkan sub-bab pengayaan FR 2024–2026 ke modul resmi terkait
+CURRICULUM_MODULES.forEach((mod) => {
+  const extra = FR_2026_SUBTOPICS[mod.id];
+  if (extra && extra.length > 0) {
+    const existingIds = new Set(mod.subtopics.map((s) => s.sub_id));
+    extra.forEach((sub) => {
+      if (!existingIds.has(sub.sub_id)) {
+        mod.subtopics.push(sub);
+      }
+    });
+  }
+});
 

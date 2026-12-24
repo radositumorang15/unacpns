@@ -3,7 +3,6 @@
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import confetti from "canvas-confetti";
 import {
   Sparkles,
   X,
@@ -207,11 +206,15 @@ export function UnaBotFloatingCopilot() {
           localStorage.setItem("unacpns_custom_plan", JSON.stringify(action.payload));
         }
 
-        confetti({
-          particleCount: 80,
-          spread: 60,
-          origin: { y: 0.6 },
-        });
+        import("canvas-confetti")
+          .then((m) =>
+            m.default({
+              particleCount: 80,
+              spread: 60,
+              origin: { y: 0.6 },
+            })
+          )
+          .catch(() => {});
 
         setActionSuccess("Berhasil disimpan ke database Supabase! Target diperbarui.");
 

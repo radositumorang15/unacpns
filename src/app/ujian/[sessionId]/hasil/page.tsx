@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo, use } from "react";
 import Link from "next/link";
-import confetti from "canvas-confetti";
+import dynamic from "next/dynamic";
 import {
   CheckCircle2,
   XCircle,
@@ -18,19 +18,16 @@ import {
   Printer,
   Clock,
 } from "lucide-react";
-import {
-  Radar,
-  RadarChart,
-  PolarGrid,
-  PolarAngleAxis,
-  PolarRadiusAxis,
-  ResponsiveContainer,
-} from "recharts";
 import { QuestionContentRenderer } from "@/components/ui/QuestionContentRenderer";
 import { useExamStore } from "@/store/useExamStore";
 import { useUserStore } from "@/store/useUserStore";
 import { getPassingGradeRule, normalizeFormation } from "@/lib/scoring";
 import rawManifest from "@/data/packages/packages_manifest.json";
+
+const TopicRadarChart = dynamic(() => import("@/components/cards/TopicRadarChart"), {
+  ssr: false,
+  loading: () => <div className="w-full h-full rounded-2xl bg-subtle animate-pulse" />,
+});
 
 interface OptionItem {
   label: string;
@@ -169,11 +166,15 @@ export default function HasilUjianPage({
         }
 
         if (result.is_passed) {
-          confetti({
-            particleCount: 100,
-            spread: 70,
-            origin: { y: 0.6 },
-          });
+          import("canvas-confetti")
+            .then((m) =>
+              m.default({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 },
+              })
+            )
+            .catch(() => {});
         }
       } catch (err) {
         console.error("Gagal memuat hasil:", err);
@@ -592,20 +593,7 @@ export default function HasilUjianPage({
               </div>
 
               <div className="w-full h-72 sm:h-80">
-                <ResponsiveContainer width="100%" height="100%">
-                  <RadarChart cx="50%" cy="50%" outerRadius="75%" data={radarData}>
-                    <PolarGrid stroke="#E2E8F0" />
-                    <PolarAngleAxis dataKey="subject" tick={{ fill: "#475569", fontSize: 11 }} />
-                    <PolarRadiusAxis angle={30} domain={[0, 100]} stroke="#CBD5E1" />
-                    <Radar
-                      name="Akurasi"
-                      dataKey="A"
-                      stroke="#FF6B00"
-                      fill="#FF6B00"
-                      fillOpacity={0.25}
-                    />
-                  </RadarChart>
-                </ResponsiveContainer>
+                <TopicRadarChart data={radarData} />
               </div>
 
               {/* Rekomendasi 3 Topik Terlemah (Dinamis dari hasil sesi ini) */}

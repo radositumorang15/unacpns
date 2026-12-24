@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Inter, JetBrains_Mono } from "next/font/google";
-import "katex/dist/katex.min.css";
 import "./globals.css";
 import { UnaBotFloatingCopilot } from "@/components/ai/UnaBotFloatingCopilot";
 import { PwaRegistrar } from "@/components/ui/PwaRegistrar";
