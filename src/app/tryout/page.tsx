@@ -220,7 +220,7 @@ export default function TryoutHubPage() {
               </h1>
             </div>
             <p className="text-xs sm:text-sm text-muted mt-1">
-              Sistem CAT 110 soal resmi berstandar BKN dengan aturan passing grade KepmenPAN-RB 321/2024. Tersedia 10 Paket Akbar Resmi BKN + Koleksi Paket Bank Soal Naskah PDF Terimpor ({packages.length} Paket Aktif).
+              Sistem CAT 110 soal (simulasi latihan tidak resmi) mengacu aturan passing grade KepmenPAN-RB No. 674 Tahun 2026. Tersedia 10 Paket Akbar + Koleksi Paket Bank Soal Naskah PDF Terimpor ({packages.length} Paket Aktif).
             </p>
           </div>
 

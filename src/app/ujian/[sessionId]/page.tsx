@@ -43,7 +43,8 @@ const CatGridButton = memo(function CatGridButton({
   return (
     <button
       onClick={() => onSelect(originalIdx)}
-      className={`${compact ? "h-11" : "h-10"} rounded-xl font-mono text-xs font-bold transition-all relative ${
+      aria-label={`Soal nomor ${number}, ${isDoubt ? "ragu-ragu" : isAnswered ? "sudah dijawab" : "belum dijawab"}`}
+      className={`${compact ? "h-11" : "h-10"} rounded-xl font-mono text-xs font-bold transition-all relative flex items-center justify-center ${
         isCurrent ? "ring-2 ring-una-orange ring-offset-2 z-10" : ""
       } ${
         isDoubt
@@ -53,7 +54,11 @@ const CatGridButton = memo(function CatGridButton({
           : "bg-subtle text-muted hover:bg-zinc-200"
       }`}
     >
-      {number}
+      <span>{number}</span>
+      {/* Penanda non-warna untuk aksesibilitas (UNACPNS_SPEC §4) */}
+      <span className="absolute top-0.5 right-1 text-[8px] leading-none opacity-90" aria-hidden="true">
+        {isDoubt ? "?" : isAnswered ? "✓" : "○"}
+      </span>
     </button>
   );
 });
@@ -83,8 +88,11 @@ export default function ExamPage({
     prevQuestion,
     setFontSize,
     tickSubtestTime,
+    tickQuestionTime,
     syncAnswersToServer,
   } = useExamStore();
+
+  const isUntimed = searchParams.get("untimed") === "true";
 
   const [loading, setLoading] = useState(true);
   const [secondsRemaining, setSecondsRemaining] = useState<number>(100 * 60);
@@ -110,13 +118,48 @@ export default function ExamPage({
       try {
         setLoading(true);
         const subtestQuery = searchParams.get("subtest");
+        const modeQuery = searchParams.get("mode");
         const query = new URLSearchParams({ sessionId });
         if (subtestQuery) query.set("subtest", subtestQuery);
+        if (modeQuery) query.set("mode", modeQuery);
 
-        const res = await fetch(`/api/exam/payload?${query.toString()}`);
-        const data = await res.json().catch(() => ({}));
+        let data: any = {};
+        let questionsToUse: any[] = [];
 
-        let questionsToUse = data.questions || [];
+        // Mode Ulang Soal yang Salah (P1)
+        if (sessionId.startsWith("retry-wrong-") && typeof window !== "undefined") {
+          try {
+            const wrongRaw = JSON.parse(localStorage.getItem("unacpns_wrong_questions") || "[]");
+            if (Array.isArray(wrongRaw) && wrongRaw.length > 0) {
+              questionsToUse = wrongRaw.map((w: any, idx: number) => ({
+                id: w.id || `wrong-${idx + 1}`,
+                number: idx + 1,
+                subtest: w.subtest || "TIU",
+                topic_name: w.topic_name || w.subtest || "Ulang Salah",
+                body_md: w.body_md,
+                options: (w.options || []).map((o: any) => ({
+                  id: `o-${idx + 1}-${o.label.toLowerCase()}`,
+                  label: o.label,
+                  body_md: o.body_md,
+                })),
+              }));
+              data = {
+                session_id: sessionId,
+                formation: "UMUM",
+                expires_at: new Date(Date.now() + Math.max(10, questionsToUse.length) * 60 * 1000).toISOString(),
+                server_now: new Date().toISOString(),
+              };
+            }
+          } catch {
+            // fallback to normal payload
+          }
+        }
+
+        if (questionsToUse.length === 0) {
+          const res = await fetch(`/api/exam/payload?${query.toString()}`);
+          data = await res.json().catch(() => ({}));
+          questionsToUse = data.questions || [];
+        }
 
         if (sessionId.includes("custom")) {
           try {
@@ -225,15 +268,21 @@ export default function ExamPage({
     if (loading || submittedRef.current) return;
 
     const timer = setInterval(() => {
+      // Track waktu per subtes & per soal (detik_dipakai)
+      const st = useExamStore.getState();
+      const activeQ = st.questions[st.currentIndex];
+      if (activeQ) {
+        tickQuestionTime(activeQ.id);
+        if (activeQ.subtest === "TWK" || activeQ.subtest === "TIU" || activeQ.subtest === "TKP") {
+          tickSubtestTime(activeQ.subtest);
+        }
+      }
+
+      if (isUntimed) return;
+
       const syncedNow = Date.now() + serverOffsetMsRef.current;
       const diff = Math.max(0, Math.floor((expiresAtMsRef.current - syncedNow) / 1000));
       setSecondsRemaining(diff);
-
-      // Track waktu per subtes
-      const activeQ = useExamStore.getState().questions[useExamStore.getState().currentIndex];
-      if (activeQ && (activeQ.subtest === "TWK" || activeQ.subtest === "TIU" || activeQ.subtest === "TKP")) {
-        tickSubtestTime(activeQ.subtest);
-      }
 
       // Pengumuman screen reader pada 15, 5, dan 1 menit tersisa (DESIGN §8.3)
       for (const mark of [15 * 60, 5 * 60, 60]) {
@@ -252,7 +301,7 @@ export default function ExamPage({
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [loading, tickSubtestTime]);
+  }, [loading, isUntimed, tickSubtestTime, tickQuestionTime]);
 
   // Keyboard Shortcuts (A-E, N/ArrowRight, P/ArrowLeft, R) — FR-T5
   useEffect(() => {
@@ -335,9 +384,21 @@ export default function ExamPage({
         }),
       });
       const data = await res.json();
-      if (typeof window !== "undefined" && data?.total_score !== undefined) {
+      const enriched = {
+        ...data,
+        question_times: latestState.questionTimes,
+      };
+      if (typeof window !== "undefined" && enriched?.total_score !== undefined) {
         try {
-          localStorage.setItem(`unacpns_result_${sessionId}`, JSON.stringify(data));
+          localStorage.setItem(`unacpns_result_${sessionId}`, JSON.stringify(enriched));
+          // Catat streak harian saat menyelesaikan latihan/ujian
+          const todayKey = new Date().toISOString().slice(0, 10);
+          const streakRaw = JSON.parse(localStorage.getItem("unacpns_streak") || '{"count":0,"lastDate":""}');
+          if (streakRaw.lastDate !== todayKey) {
+            const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+            const nextCount = streakRaw.lastDate === yesterday ? (streakRaw.count || 0) + 1 : 1;
+            localStorage.setItem("unacpns_streak", JSON.stringify({ count: nextCount, lastDate: todayKey }));
+          }
         } catch {
           // ignore storage quota error
         }
@@ -431,7 +492,10 @@ export default function ExamPage({
           </div>
           <div>
             <h1 className="text-xs sm:text-sm font-bold text-ink leading-tight line-clamp-1">
-              Simulasi CAT SKD CPNS · {formation}
+              Simulasi CAT SKD · {formation}{" "}
+              <span className="text-[10px] font-normal text-muted hidden md:inline">
+                (Latihan Tidak Resmi · KepmenPAN-RB 674/2026)
+              </span>
             </h1>
             <div className="flex items-center gap-2 text-[11px] text-muted">
               <span>Terjawab {stats.answered}/{stats.total}</span>
@@ -514,7 +578,9 @@ export default function ExamPage({
           {/* Timer Display (tanpa berkedip per DESIGN §8.3) */}
           <div
             className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full font-mono tabular-nums font-bold text-sm tracking-wide ${
-              isTimeCritical
+              isUntimed
+                ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                : isTimeCritical
                 ? "bg-rose-600 text-white"
                 : isTimeWarning
                 ? "bg-una-orange text-white"
@@ -522,7 +588,7 @@ export default function ExamPage({
             }`}
           >
             <Clock className="w-4 h-4" />
-            <span>{formatSecondsToMMSS(secondsRemaining)}</span>
+            <span>{isUntimed ? "Tanpa Timer" : formatSecondsToMMSS(secondsRemaining)}</span>
           </div>
         </div>
       </header>
@@ -707,21 +773,46 @@ export default function ExamPage({
           <span>Sebelumnya</span>
         </button>
 
-        <button
-          onClick={() => toggleDoubtful(currentQ.id)}
-          className={`flex items-center gap-2 px-4 py-2 rounded-full font-bold text-xs sm:text-sm transition-all ${
-            currentAnswer?.isDoubtful
-              ? "bg-amber-500 text-white shadow-sm"
-              : "bg-amber-100 text-amber-800 hover:bg-amber-200"
-          }`}
-        >
-          <HelpCircle className="w-4 h-4" />
-          <span>{currentAnswer?.isDoubtful ? "Batal Ragu" : "Ragu-ragu (R)"}</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => toggleDoubtful(currentQ.id)}
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full font-bold text-xs sm:text-sm transition-all ${
+              currentAnswer?.isDoubtful
+                ? "bg-amber-500 text-white shadow-sm"
+                : "bg-amber-100 text-amber-800 hover:bg-amber-200"
+            }`}
+          >
+            <HelpCircle className="w-4 h-4" />
+            <span className="hidden sm:inline">{currentAnswer?.isDoubtful ? "Batal Ragu" : "Ragu-ragu (R)"}</span>
+          </button>
+
+          {/* Tombol Lewatkan (UNACPNS_SPEC §4): lompat ke soal berikutnya / soal kosong pertama */}
+          <button
+            type="button"
+            onClick={() => {
+              if (currentIndex < questions.length - 1) {
+                nextQuestion();
+              } else {
+                const firstEmpty = questions.findIndex((q) => !answers[q.id]?.selectedOptionId);
+                if (firstEmpty !== -1) goToQuestion(firstEmpty);
+              }
+            }}
+            className="px-3.5 py-2 rounded-full bg-subtle hover:bg-zinc-200 text-ink font-semibold text-xs sm:text-sm transition-colors"
+          >
+            Lewatkan
+          </button>
+        </div>
 
         {currentIndex === questions.length - 1 ? (
           <button
-            onClick={() => setShowSubmitModal(true)}
+            onClick={() => {
+              const firstEmpty = questions.findIndex((q) => !answers[q.id]?.selectedOptionId);
+              if (firstEmpty !== -1 && !answers[currentQ.id]?.selectedOptionId) {
+                goToQuestion(firstEmpty);
+              } else {
+                setShowSubmitModal(true);
+              }
+            }}
             className="flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-zinc-900 text-white font-bold text-xs sm:text-sm hover:bg-zinc-800 shadow-glow transition-all"
           >
             <CheckCircle2 className="w-4 h-4 text-emerald-400" />
@@ -732,7 +823,7 @@ export default function ExamPage({
             onClick={nextQuestion}
             className="flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-una-orange text-white font-bold text-xs sm:text-sm shadow-glow hover:bg-una-orange-hover active:scale-95 transition-all"
           >
-            <span>Simpan & Lanjut</span>
+            <span>Simpan &amp; Lanjut</span>
             <ChevronRight className="w-4 h-4" />
           </button>
         )}

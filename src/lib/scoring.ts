@@ -10,7 +10,7 @@ export interface PassingGradeRule {
   durationMinutes: number;
 }
 
-// Acuan default KepmenPAN-RB 321/2024 (fallback bila DB passing_grade_rules tidak tersedia)
+// Acuan resmi KepmenPAN-RB No. 674 Tahun 2026 (fallback bila DB passing_grade_rules tidak tersedia)
 export const PASSING_GRADE_RULES: Record<FormationType, PassingGradeRule> = {
   UMUM: {
     formation: "UMUM",

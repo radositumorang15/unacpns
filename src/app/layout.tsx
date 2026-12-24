@@ -30,7 +30,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "UnaCPNS — Platform Belajar & Tryout CAT CPNS Berbasis AI",
   description:
-    "Simulasi CAT SKD CPNS 110 soal akurat sesuai KepmenPAN-RB 321/2024, AI Tutor UnaBot, dan materi belajar komprehensif.",
+    "Simulasi latihan CAT SKD CPNS 2026 (tidak resmi) 110 soal mengacu KepmenPAN-RB 674/2026, AI Tutor UnaBot, dan materi belajar interaktif.",
   manifest: "/manifest.json",
 };
 

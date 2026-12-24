@@ -33,6 +33,27 @@ export default function LeaderboardPage() {
   );
   const [rankings, setRankings] = useState<RankingEntry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [optIn, setOptIn] = useState(true);
+  const [alias, setAlias] = useState("");
+
+  useEffect(() => {
+    try {
+      const pref = JSON.parse(localStorage.getItem("unacpns_leaderboard_pref") || "{}");
+      if (typeof pref.optIn === "boolean") setOptIn(pref.optIn);
+      if (typeof pref.alias === "string") setAlias(pref.alias);
+    } catch {}
+  }, []);
+
+  const savePref = (nextOptIn: boolean, nextAlias: string) => {
+    setOptIn(nextOptIn);
+    setAlias(nextAlias);
+    try {
+      localStorage.setItem(
+        "unacpns_leaderboard_pref",
+        JSON.stringify({ optIn: nextOptIn, alias: nextAlias })
+      );
+    } catch {}
+  };
 
   useEffect(() => {
     async function loadLeaderboard() {
@@ -151,6 +172,26 @@ export default function LeaderboardPage() {
             onChange={(v) => setScope(v)}
           />
 
+          {/* Pengaturan Privasi Leaderboard: Opsional Ikut + Nama Samaran (UNACPNS_SPEC §3 P2) */}
+          <div className="p-4 rounded-card bg-surface border border-subtle shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <label className="flex items-center gap-2.5 text-xs font-bold text-ink cursor-pointer">
+              <input
+                type="checkbox"
+                checked={optIn}
+                onChange={(e) => savePref(e.target.checked, alias)}
+                className="w-4 h-4 accent-una-orange"
+              />
+              <span>Tampilkan skor saya di Papan Peringkat</span>
+            </label>
+            <input
+              type="text"
+              value={alias}
+              onChange={(e) => savePref(optIn, e.target.value)}
+              placeholder="Nama samaran opsional (mis. PejuangNIP26)"
+              className="h-9 px-3 rounded-xl bg-canvas border border-subtle text-xs text-ink sm:w-64 focus:outline-none focus:ring-2 focus:ring-una-orange/30"
+            />
+          </div>
+
           {scope === "paket" && (
             <div>
               <label className="block text-xs font-bold text-ink mb-1.5">
@@ -265,7 +306,9 @@ export default function LeaderboardPage() {
               <div>
                 <span className="text-xs text-white/70 block">Peringkat Anda saat ini</span>
                 <span className="font-bold text-sm">
-                  {profile?.full_name || "Pejuang NIP"} ({profile?.target_formation || "UMUM"})
+                  {optIn
+                    ? `${alias.trim() || profile?.full_name || "Pejuang NIP"} (${profile?.target_formation || "UMUM"})`
+                    : "Mode Privat (Disembunyikan dari Peringkat)"}
                 </span>
               </div>
             </div>

@@ -17,6 +17,7 @@ import {
   X,
   Printer,
   Clock,
+  RotateCcw,
 } from "lucide-react";
 import { QuestionContentRenderer } from "@/components/ui/QuestionContentRenderer";
 import { useExamStore } from "@/store/useExamStore";
@@ -61,6 +62,7 @@ interface HasilData {
   total_score: number;
   is_passed: boolean;
   subtest_times?: { TWK: number; TIU: number; TKP: number };
+  question_times?: Record<string, number>;
   items?: QuestionReviewItem[];
 }
 
@@ -415,7 +417,7 @@ export default function HasilUjianPage({
               </div>
 
               <p className="text-xs font-semibold text-muted uppercase tracking-widest mb-1">
-                Total Skor Akhir (KepmenPAN-RB 321/2024)
+                Total Skor Akhir (Simulasi Latihan Tidak Resmi · KepmenPAN-RB 674/2026)
               </p>
               <div className="flex items-baseline justify-center gap-2 mb-3">
                 <span className="text-5xl sm:text-6xl font-extrabold font-mono tabular-nums text-ink tracking-tight">
@@ -426,9 +428,31 @@ export default function HasilUjianPage({
 
               <p className="text-xs sm:text-sm text-ink/80 max-w-md mx-auto leading-relaxed">
                 {data.is_passed
-                  ? "Luar biasa! Skor Anda telah melampaui seluruh ambang batas SKD formasi. Pelajari pembahasan soal untuk mengunci pemahaman 100%!"
-                  : "Tetap semangat! Fokuskan latihan pada subtes atau topik yang masih di bawah ambang batas minimum."}
+                  ? "Luar biasa! Skor Anda melampaui ambang batas SKD formasi. Catatan: lulus ambang batas belum otomatis lanjut SKB (pemeringkatan maks. 3× jumlah formasi)."
+                  : "Tetap semangat! Fokuskan latihan pada subtes atau ulangi langsung soal-soal yang masih salah di bawah ini."}
               </p>
+
+              {/* Tombol Ulang Soal yang Salah (P1 Retensi) */}
+              {data.items && data.items.some((it) => !it.is_correct) && (
+                <div className="mt-4 print:hidden">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const wrongList = (data.items || []).filter((it) => !it.is_correct);
+                      try {
+                        localStorage.setItem("unacpns_wrong_questions", JSON.stringify(wrongList));
+                      } catch {}
+                      window.location.href = "/ujian/start?mode=retry-wrong";
+                    }}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-bold shadow-soft transition-all"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5 text-una-orange" />
+                    <span>
+                      Ulang {data.items.filter((it) => !it.is_correct).length} Soal yang Salah
+                    </span>
+                  </button>
+                </div>
+              )}
 
               {/* Waktu per subtes (FR-R1) */}
               {data.subtest_times && (

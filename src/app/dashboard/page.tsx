@@ -8,7 +8,7 @@ import { DesktopSidebar } from "@/components/nav/DesktopSidebar";
 import { DesktopRightPanel } from "@/components/nav/DesktopRightPanel";
 import { AiBuddyBanner } from "@/components/cards/AiBuddyBanner";
 import { HeroCatCard } from "@/components/cards/HeroCatCard";
-import { ArrowRight, ChevronRight, Clock, Calendar, TrendingUp } from "lucide-react";
+import { ArrowRight, ChevronRight, Clock, Calendar, TrendingUp, Flame, Gamepad2, ExternalLink } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useUserStore } from "@/store/useUserStore";
 
@@ -66,6 +66,7 @@ export default function DashboardPage() {
   const [remainingMinutes, setRemainingMinutes] = useState<number | undefined>(undefined);
   const [recommendations, setRecommendations] = useState<RecommendationItem[]>(DEFAULT_RECOMMENDATIONS);
   const [lastScore, setLastScore] = useState<number | null>(null);
+  const [streakDays, setStreakDays] = useState<number>(0);
 
   const daysRemaining = (() => {
     if (profile?.exam_date) {
@@ -106,8 +107,11 @@ export default function DashboardPage() {
 
     checkActiveSession();
 
-    // 2. Hitung rekomendasi dari 3 tryout terakhir (FR-D4)
+    // 2. Baca streak harian & rekomendasi dari 3 tryout terakhir (FR-D4)
     try {
+      const streakRaw = JSON.parse(localStorage.getItem("unacpns_streak") || '{"count":0}');
+      if (streakRaw?.count > 0) setStreakDays(streakRaw.count);
+
       const raw = localStorage.getItem("unacpns_exam_history");
       if (raw) {
         const hist = JSON.parse(raw);
@@ -180,6 +184,27 @@ export default function DashboardPage() {
         <TopBar />
 
         <main className="max-w-4xl w-full mx-auto px-4 sm:px-6 py-4 space-y-6">
+          {/* Disclaimer Latihan Tidak Resmi + Streak Harian (UNACPNS_SPEC §1 & §3 P1) */}
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-surface border border-subtle shadow-soft text-xs">
+            <div className="flex items-center gap-2 text-muted">
+              <span className="font-bold text-ink">Latihan Tidak Resmi</span>
+              <span>·</span>
+              <a
+                href="https://sscasn.bkn.go.id/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-una-orange font-semibold hover:underline"
+              >
+                <span>Portal Resmi SSCASN</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-una-orange-soft text-una-orange font-extrabold text-[11px]">
+              <Flame className="w-3.5 h-3.5 fill-current" />
+              <span>{streakDays > 0 ? `${streakDays} Hari Streak` : "Mulai Streak Hari Ini!"}</span>
+            </div>
+          </div>
+
           {/* Compact Countdown & Score Strip untuk Mobile/Tablet (FR-D3) */}
           <section className="grid grid-cols-2 gap-3 xl:hidden" aria-label="Ringkasan Target">
             <div className="p-3.5 rounded-2xl bg-surface border border-subtle shadow-soft flex items-center gap-3">
@@ -230,6 +255,29 @@ export default function DashboardPage() {
               activeSessionId={activeSessionId}
               remainingMinutes={remainingMinutes}
             />
+          </section>
+
+          {/* Banner Cepat Mode Seru (Terpisah dari Simulasi CAT Polos) */}
+          <section aria-label="Mode Seru">
+            <Link
+              href="/mode-seru"
+              className="flex items-center justify-between gap-4 p-4 sm:p-5 rounded-card bg-tryout border border-[#FFECB3] shadow-soft hover:-translate-y-0.5 transition-all group"
+            >
+              <div className="flex items-center gap-3.5">
+                <div className="w-11 h-11 rounded-2xl bg-una-orange text-white flex items-center justify-center shadow-glow shrink-0">
+                  <Gamepad2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#8A4B00]">
+                    Mode Seru · Belajar Anti-Bosan
+                  </span>
+                  <h4 className="font-extrabold text-sm sm:text-base text-ink group-hover:text-una-orange transition-colors">
+                    Kartu Geser TWK, Sprint Hitung 60 Detik, Cerita Kantor &amp; Boss Fight
+                  </h4>
+                </div>
+              </div>
+              <ArrowRight className="w-5 h-5 text-ink group-hover:text-una-orange shrink-0" />
+            </Link>
           </section>
 
           {/* Section 3: "Dibuat Untukmu" */}

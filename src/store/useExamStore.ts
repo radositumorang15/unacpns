@@ -21,6 +21,7 @@ interface ExamStore {
   isSubmitting: boolean;
   fontSize: "sm" | "base" | "lg";
   subtestTimes: { TWK: number; TIU: number; TKP: number };
+  questionTimes: Record<string, number>;
 
   // Actions
   initExam: (payload: {
@@ -39,6 +40,7 @@ interface ExamStore {
   prevQuestion: () => void;
   setFontSize: (size: "sm" | "base" | "lg") => void;
   tickSubtestTime: (subtest: "TWK" | "TIU" | "TKP") => void;
+  tickQuestionTime: (questionId: string) => void;
   syncAnswersToServer: () => Promise<void>;
   setIsSubmitting: (status: boolean) => void;
   resetExam: () => void;
@@ -61,6 +63,7 @@ export const useExamStore = create<ExamStore>((set, get) => ({
   isSubmitting: false,
   fontSize: "base",
   subtestTimes: { TWK: 0, TIU: 0, TKP: 0 },
+  questionTimes: {},
 
   initExam: async ({
     sessionId,
@@ -90,6 +93,7 @@ export const useExamStore = create<ExamStore>((set, get) => ({
       dirtyIds: [],
       syncStatus: "saved",
       subtestTimes: cachedTimes,
+      questionTimes: {},
     });
   },
 
@@ -191,6 +195,15 @@ export const useExamStore = create<ExamStore>((set, get) => ({
     }
   },
 
+  tickQuestionTime: (questionId) => {
+    const state = get();
+    const next = {
+      ...state.questionTimes,
+      [questionId]: (state.questionTimes[questionId] || 0) + 1,
+    };
+    set({ questionTimes: next });
+  },
+
   setIsSubmitting: (status) => set({ isSubmitting: status }),
 
   syncAnswersToServer: async () => {
@@ -278,6 +291,7 @@ export const useExamStore = create<ExamStore>((set, get) => ({
       syncStatus: "saved",
       isSubmitting: false,
       subtestTimes: { TWK: 0, TIU: 0, TKP: 0 },
+      questionTimes: {},
     });
   },
 }));
