@@ -106,7 +106,7 @@ export default function AdminDashboardPage() {
     }
 
     loadRealMetrics();
-  }, [fetchUser, supabase]);
+  }, [fetchUser]);
 
   const handleSeedDatabase = async () => {
     setSeeding(true);

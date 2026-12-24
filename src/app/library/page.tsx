@@ -193,7 +193,7 @@ export default function LibraryPage() {
     }
 
     loadRealData();
-  }, [user, supabase]);
+  }, [user?.id]);
 
   // Bersihkan Riwayat Tryout
   const handleClearHistory = () => {

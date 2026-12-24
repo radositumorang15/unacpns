@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 
 export default function GlobalError({
@@ -13,6 +12,22 @@ export default function GlobalError({
 }) {
   useEffect(() => {
     console.error("UnaCPNS Global Error:", error);
+
+    // Auto-recover 1x jika terjadi ChunkLoadError (misal saat tab lama bertemu deploy baru)
+    const msg = error?.message || "";
+    const isChunkError =
+      error?.name === "ChunkLoadError" ||
+      msg.includes("Loading chunk") ||
+      msg.includes("Failed to load chunk") ||
+      msg.includes("dynamically imported module");
+
+    if (isChunkError && typeof window !== "undefined") {
+      const reloaded = sessionStorage.getItem("unacpns_chunk_reloaded");
+      if (!reloaded) {
+        sessionStorage.setItem("unacpns_chunk_reloaded", "1");
+        window.location.reload();
+      }
+    }
   }, [error]);
 
   return (
@@ -35,7 +50,13 @@ export default function GlobalError({
           <div className="flex flex-col gap-2 pt-2">
             <button
               type="button"
-              onClick={() => reset()}
+              onClick={() => {
+                if (typeof window !== "undefined") {
+                  window.location.reload();
+                } else {
+                  reset();
+                }
+              }}
               className="w-full py-2.5 px-4 rounded-xl bg-zinc-900 hover:bg-black text-white text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-95"
             >
               <RefreshCw className="w-3.5 h-3.5" />
@@ -54,4 +75,3 @@ export default function GlobalError({
     </html>
   );
 }
-
