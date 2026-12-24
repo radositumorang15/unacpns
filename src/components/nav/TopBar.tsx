@@ -5,11 +5,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutGrid, Bell, Settings, CheckCircle2, Sparkles, X } from "lucide-react";
 import { useNavStore } from "@/store/useNavStore";
+import { useIsInsideAppShell } from "@/components/nav/AppShell";
 
-export function TopBar() {
+export function TopBar({ fromShell = false }: { fromShell?: boolean }) {
   const pathname = usePathname();
+  const insideShell = useIsInsideAppShell();
   const { toggleMobileSidebar } = useNavStore();
   const [showNotif, setShowNotif] = useState(false);
+
+  if (insideShell && !fromShell) {
+    return null;
+  }
 
   if (pathname.startsWith("/ujian") || pathname === "/welcome" || pathname.startsWith("/admin")) {
     return null;

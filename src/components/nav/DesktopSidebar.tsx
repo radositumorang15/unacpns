@@ -20,21 +20,29 @@ import {
 import { useUserStore } from "@/store/useUserStore";
 import { useNavStore } from "@/store/useNavStore";
 import { LogoutDialog } from "@/components/ui/LogoutDialog";
+import { useIsInsideAppShell } from "@/components/nav/AppShell";
 
-export function DesktopSidebar() {
+export function DesktopSidebar({ fromShell = false }: { fromShell?: boolean }) {
   const pathname = usePathname();
+  const insideShell = useIsInsideAppShell();
   const { profile, user, fetchUser } = useUserStore();
   const { isMobileSidebarOpen, closeMobileSidebar } = useNavStore();
   const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false);
 
   useEffect(() => {
-    fetchUser();
-  }, [fetchUser]);
+    if (!insideShell || fromShell) {
+      fetchUser();
+    }
+  }, [fetchUser, insideShell, fromShell]);
 
   // Tutup drawer mobile secara otomatis saat berpindah rute
   useEffect(() => {
     closeMobileSidebar();
   }, [pathname, closeMobileSidebar]);
+
+  if (insideShell && !fromShell) {
+    return null;
+  }
 
   if (
     pathname.startsWith("/ujian") ||

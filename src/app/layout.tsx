@@ -5,6 +5,7 @@ import "./globals.css";
 import { UnaBotFloatingCopilot } from "@/components/ai/UnaBotFloatingCopilot";
 import { PwaRegistrar } from "@/components/ui/PwaRegistrar";
 import { RouteProgressBar } from "@/components/ui/RouteProgressBar";
+import { AppShell } from "@/components/nav/AppShell";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -46,7 +47,7 @@ export default function RootLayout({
     >
       <body className="min-h-screen bg-canvas text-ink font-body antialiased selection:bg-una-orange-soft selection:text-una-orange">
         <RouteProgressBar />
-        {children}
+        <AppShell>{children}</AppShell>
         <UnaBotFloatingCopilot />
         <PwaRegistrar />
       </body>

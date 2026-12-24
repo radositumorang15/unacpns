@@ -3,9 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, Compass, Sparkles, BookMarked, User } from "lucide-react";
+import { useIsInsideAppShell } from "@/components/nav/AppShell";
 
-export function FloatingBottomDock() {
+export function FloatingBottomDock({ fromShell = false }: { fromShell?: boolean }) {
   const pathname = usePathname();
+  const insideShell = useIsInsideAppShell();
+
+  if (insideShell && !fromShell) {
+    return null;
+  }
 
   if (pathname.startsWith("/ujian") || pathname === "/welcome" || pathname.startsWith("/admin")) {
     return null;

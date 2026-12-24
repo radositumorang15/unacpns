@@ -4,16 +4,16 @@ import { usePathname } from "next/navigation";
 
 /**
  * Transisi halaman GPU-accelerated ramah perangkat (DESIGN §8.1 & §12):
- * - 180ms fade + subtle 6px translateY (compositor-only, zero reflow)
- * - Nonaktif sepenuhnya di ruang ujian CAT (/ujian/*)
+ * - Hanya konten halaman (di dalam persistent AppShell) yang beranimasi
+ * - Nonaktif di ruang ujian CAT (/ujian/*) dan di /admin/* (admin punya template sendiri di dalam AdminLayout)
  * - Otomatis menjadi fade 100ms tanpa gerak saat prefers-reduced-motion: reduce
  */
 export default function Template({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isExam = pathname.startsWith("/ujian");
+  const skipAnimation = pathname.startsWith("/ujian") || pathname.startsWith("/admin");
 
   return (
-    <div className={isExam ? undefined : "animate-page-enter"}>
+    <div className={skipAnimation ? undefined : "animate-page-enter"}>
       {children}
     </div>
   );

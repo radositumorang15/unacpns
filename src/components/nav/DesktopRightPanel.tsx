@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useUserStore } from "@/store/useUserStore";
 import { createClient } from "@/lib/supabase/client";
 import { compareLeaderboardEntries } from "@/lib/scoring";
+import { useIsInsideAppShell } from "@/components/nav/AppShell";
 
 interface LastScoreSummary {
   total: number;
@@ -22,8 +23,9 @@ interface TopLeader {
   form: string;
 }
 
-export function DesktopRightPanel() {
+export function DesktopRightPanel({ fromShell = false }: { fromShell?: boolean }) {
   const pathname = usePathname();
+  const insideShell = useIsInsideAppShell();
   const { profile } = useUserStore();
   const targetScore = profile?.target_score || 450;
 
@@ -31,7 +33,9 @@ export function DesktopRightPanel() {
   const [topLeaders, setTopLeaders] = useState<TopLeader[]>([]);
 
   const allowedRoutes = ["/dashboard", "/materi", "/library"];
-  const isVisible = allowedRoutes.some((route) => pathname.startsWith(route));
+  const isVisible =
+    (!insideShell || fromShell) &&
+    allowedRoutes.some((route) => pathname.startsWith(route));
 
   // Hitung mundur dinamis berdasarkan profile.exam_date (default 60 hari dari sekarang)
   const daysRemaining = (() => {
