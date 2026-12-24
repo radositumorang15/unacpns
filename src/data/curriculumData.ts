@@ -1,5 +1,6 @@
 import { CurriculumModule, OldVsNewComparison } from "@/types/curriculum";
 import { FR_2026_SUBTOPICS } from "@/data/fr2026Subtopics";
+import { FR_2026_EXTRA_SUBTOPICS } from "@/data/fr2026ExtraSubtopics";
 
 export const CURRICULUM_MODULES: CurriculumModule[] = [
   // ================= TWK =================
@@ -1592,10 +1593,13 @@ export const MNEMONIC_CHEATSHEET = [
   },
 ];
 
-// Sisipkan sub-bab pengayaan FR 2024–2026 ke modul resmi terkait (sub-bab baru 2026 ditaruh di atas pola lama)
+// Sisipkan sub-bab pengayaan FR 2024–2026 & Cakupan Umum SKD ke modul resmi terkait
 CURRICULUM_MODULES.forEach((mod) => {
-  const extra = FR_2026_SUBTOPICS[mod.id];
-  if (extra && extra.length > 0) {
+  const extra = [
+    ...(FR_2026_SUBTOPICS[mod.id] || []),
+    ...(FR_2026_EXTRA_SUBTOPICS[mod.id] || []),
+  ];
+  if (extra.length > 0) {
     const existingIds = new Set(mod.subtopics.map((s) => s.sub_id));
     const toAdd = extra.filter((sub) => !existingIds.has(sub.sub_id));
     if (mod.id === "M06" || mod.id === "M14") {

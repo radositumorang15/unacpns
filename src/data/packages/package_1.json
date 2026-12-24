@@ -2,65 +2,68 @@
   {
     "id": "TWK-0001",
     "kategori": "TWK",
-    "subkategori": "Pilar Negara - Pancasila",
+    "subkategori": "Empat Konsensus Kebangsaan",
     "tingkat": "mudah",
-    "pertanyaan": "Nilai yang terkandung dalam sila ketiga Pancasila adalah ...",
-    "opsi_a": "Persatuan dan kesatuan bangsa",
-    "opsi_b": "Musyawarah dan mufakat",
-    "opsi_c": "Keadilan bagi seluruh rakyat",
-    "opsi_d": "Keyakinan kepada Tuhan",
-    "opsi_e": "Penghormatan terhadap martabat manusia",
-    "kunci": "A",
+    "pertanyaan": "Dalam rapat perencanaan anggaran, usulan program Anda tidak terpilih karena tim sepakat memilih usulan lain yang lebih efisien bagi masyarakat. Anda tetap melaksanakan keputusan tersebut dengan penuh tanggung jawab. Sikap ini paling mencerminkan pengamalan...",
+    "opsi_a": "Sila ke-1 Pancasila",
+    "opsi_b": "Sila ke-2 Pancasila",
+    "opsi_c": "Sila ke-3 Pancasila",
+    "opsi_d": "Sila ke-4 Pancasila",
+    "opsi_e": "Sila ke-5 Pancasila",
+    "kunci": "D",
     "skor_a": "",
     "skor_b": "",
     "skor_c": "",
     "skor_d": "",
     "skor_e": "",
-    "pembahasan": "Sila ketiga, Persatuan Indonesia, menekankan persatuan dan kesatuan bangsa.",
+    "pembahasan": "Menghormati hasil musyawarah mufakat dan melaksanakannya dengan tanggung jawab merupakan implementasi Sila ke-4 Pancasila.",
     "sumber": "orisinal-generated",
-    "number": 1
+    "number": 1,
+    "difficulty": "sedang"
   },
   {
     "id": "TWK-0002",
     "kategori": "TWK",
-    "subkategori": "Pilar Negara - Pancasila",
+    "subkategori": "Bela Negara",
     "tingkat": "sedang",
-    "pertanyaan": "Rumusan final Pancasila yang kita gunakan sekarang disahkan oleh ... pada 18 Agustus 1945.",
-    "opsi_a": "BPUPKI",
-    "opsi_b": "PPKI",
-    "opsi_c": "KNIP",
-    "opsi_d": "Panitia Sembilan",
-    "opsi_e": "DPR",
+    "pertanyaan": "Seorang ASN aktif menangkal hoaks pemecah belah bangsa, menjaga kerahasiaan data layanan publik dari serangan phishing, serta mengutamakan produk UMKM lokal dalam pengadaan kantor. Tindakan tersebut merupakan wujud nyata...",
+    "opsi_a": "Komponen Utama Pertahanan Militer",
+    "opsi_b": "Upaya Bela Negara non-militer sesuai profesi berdasarkan UU No. 23 Tahun 2019",
+    "opsi_c": "Tugas khusus lembaga intelijen negara saja",
+    "opsi_d": "Kewajiban sukarela di luar tugas ASN",
+    "opsi_e": "Netralitas politik praktis",
     "kunci": "B",
     "skor_a": "",
     "skor_b": "",
     "skor_c": "",
     "skor_d": "",
     "skor_e": "",
-    "pembahasan": "Rumusan final Pancasila disahkan PPKI bersama UUD 1945 pada 18 Agustus 1945.",
+    "pembahasan": "Berdasarkan UU No. 23 Tahun 2019 tentang PSDN, pengabdian sesuai profesi dan penangkalan ancaman nir-militer (siber/hoaks) adalah wujud bela negara.",
     "sumber": "orisinal-generated",
-    "number": 2
+    "number": 2,
+    "difficulty": "sulit"
   },
   {
     "id": "TWK-0003",
     "kategori": "TWK",
-    "subkategori": "Pilar Negara - Pancasila",
+    "subkategori": "Integritas & UU ASN 2023",
     "tingkat": "mudah",
-    "pertanyaan": "Lambang sila kelima Pancasila pada Garuda Pancasila adalah ...",
-    "opsi_a": "Bintang",
-    "opsi_b": "Rantai",
-    "opsi_c": "Pohon beringin",
-    "opsi_d": "Kepala banteng",
-    "opsi_e": "Padi dan kapas",
-    "kunci": "E",
+    "pertanyaan": "Berdasarkan UU No. 20 Tahun 2023 tentang ASN, salah satu agenda utama transformasi manajemen ASN untuk mengatasi kesenjangan SDM antarwilayah (termasuk daerah 3T) adalah...",
+    "opsi_a": "Rekrutmen tertutup khusus penduduk setempat",
+    "opsi_b": "Mobilitas talenta nasional lintas instansi pusat dan daerah berbasis merit",
+    "opsi_c": "Pengangkatan tenaga non-ASN tanpa seleksi",
+    "opsi_d": "Penghapusan penilaian kinerja tahunan",
+    "opsi_e": "Pembatasan karier PPPK hanya di tingkat kecamatan",
+    "kunci": "B",
     "skor_a": "",
     "skor_b": "",
     "skor_c": "",
     "skor_d": "",
     "skor_e": "",
-    "pembahasan": "Padi dan kapas melambangkan sila kelima, Keadilan sosial bagi seluruh rakyat Indonesia.",
+    "pembahasan": "UU No. 20 Tahun 2023 mengatur mobilitas talenta nasional agar distribusi ASN berprestasi merata di seluruh NKRI.",
     "sumber": "orisinal-generated",
-    "number": 3
+    "number": 3,
+    "difficulty": "sedang"
   },
   {
     "id": "TWK-0004",
@@ -81,7 +84,8 @@
     "skor_e": "",
     "pembahasan": "Pohon beringin melambangkan sila ketiga, Persatuan Indonesia.",
     "sumber": "orisinal-generated",
-    "number": 4
+    "number": 4,
+    "difficulty": "sedang"
   },
   {
     "id": "TWK-0005",
@@ -102,7 +106,8 @@
     "skor_e": "",
     "pembahasan": "Ideologi terbuka: nilai dasar bersifat tetap, sedangkan nilai instrumental dan praksisnya dapat berkembang mengikuti zaman.",
     "sumber": "orisinal-generated",
-    "number": 5
+    "number": 5,
+    "difficulty": "sedang"
   },
   {
     "id": "TWK-0006",
@@ -123,7 +128,8 @@
     "skor_e": "",
     "pembahasan": "Hari Lahir Pancasila ditetapkan 1 Juni, merujuk pidato Soekarno di sidang BPUPKI 1 Juni 1945.",
     "sumber": "orisinal-generated",
-    "number": 6
+    "number": 6,
+    "difficulty": "sedang"
   },
   {
     "id": "TWK-0007",
@@ -144,7 +150,8 @@
     "skor_e": "",
     "pembahasan": "UUD 1945 diamandemen empat kali (1999, 2000, 2001, 2002).",
     "sumber": "orisinal-generated",
-    "number": 7
+    "number": 7,
+    "difficulty": "sedang"
   },
   {
     "id": "TWK-0008",
@@ -165,7 +172,8 @@
     "skor_e": "",
     "pembahasan": "Pasal 1 ayat (2): kedaulatan berada di tangan rakyat dan dilaksanakan menurut UUD.",
     "sumber": "orisinal-generated",
-    "number": 8
+    "number": 8,
+    "difficulty": "sulit"
   },
   {
     "id": "TWK-0009",
@@ -186,7 +194,8 @@
     "skor_e": "",
     "pembahasan": "Pasal 1 ayat (3) UUD 1945: Negara Indonesia adalah negara hukum.",
     "sumber": "orisinal-generated",
-    "number": 9
+    "number": 9,
+    "difficulty": "sulit"
   },
   {
     "id": "TWK-0010",
@@ -207,7 +216,8 @@
     "skor_e": "",
     "pembahasan": "Pasal 33 ayat (1) UUD 1945 mengatur asas kekeluargaan dalam perekonomian.",
     "sumber": "orisinal-generated",
-    "number": 10
+    "number": 10,
+    "difficulty": "mudah"
   },
   {
     "id": "TWK-0011",
@@ -228,7 +238,8 @@
     "skor_e": "",
     "pembahasan": "Pasal 31 ayat (1) UUD 1945: setiap warga negara berhak mendapat pendidikan.",
     "sumber": "orisinal-generated",
-    "number": 11
+    "number": 11,
+    "difficulty": "mudah"
   },
   {
     "id": "TWK-0012",
@@ -249,7 +260,8 @@
     "skor_e": "",
     "pembahasan": "Pasal 30 UUD 1945 mengatur usaha pertahanan dan keamanan negara.",
     "sumber": "orisinal-generated",
-    "number": 12
+    "number": 12,
+    "difficulty": "mudah"
   },
   {
     "id": "TWK-0013",
@@ -270,7 +282,8 @@
     "skor_e": "",
     "pembahasan": "Pengujian UU terhadap UUD 1945 adalah kewenangan Mahkamah Konstitusi.",
     "sumber": "orisinal-generated",
-    "number": 13
+    "number": 13,
+    "difficulty": "sedang"
   },
   {
     "id": "TWK-0014",
@@ -291,7 +304,8 @@
     "skor_e": "",
     "pembahasan": "Pasal 23E UUD 1945 memberi tugas pemeriksaan keuangan negara kepada BPK.",
     "sumber": "orisinal-generated",
-    "number": 14
+    "number": 14,
+    "difficulty": "sedang"
   },
   {
     "id": "TWK-0015",
@@ -312,7 +326,8 @@
     "skor_e": "",
     "pembahasan": "Pasal 2 ayat (1): MPR terdiri atas anggota DPR dan anggota DPD.",
     "sumber": "orisinal-generated",
-    "number": 15
+    "number": 15,
+    "difficulty": "sedang"
   },
   {
     "id": "TWK-0016",
@@ -333,7 +348,8 @@
     "skor_e": "",
     "pembahasan": "Pasal 7 UUD 1945: masa jabatan lima tahun, dapat dipilih kembali satu kali.",
     "sumber": "orisinal-generated",
-    "number": 16
+    "number": 16,
+    "difficulty": "sedang"
   },
   {
     "id": "TWK-0017",
@@ -354,7 +370,8 @@
     "skor_e": "",
     "pembahasan": "Kitab Sutasoma ditulis Mpu Tantular pada masa Majapahit.",
     "sumber": "orisinal-generated",
-    "number": 17
+    "number": 17,
+    "difficulty": "sedang"
   },
   {
     "id": "TWK-0018",
@@ -375,7 +392,8 @@
     "skor_e": "",
     "pembahasan": "Urusan absolut pusat: politik luar negeri, pertahanan, keamanan, yustisi, moneter dan fiskal nasional, serta agama.",
     "sumber": "orisinal-generated",
-    "number": 18
+    "number": 18,
+    "difficulty": "sulit"
   },
   {
     "id": "TWK-0019",
@@ -396,7 +414,8 @@
     "skor_e": "",
     "pembahasan": "Pasal 1 ayat (1): Negara Indonesia ialah Negara Kesatuan yang berbentuk Republik.",
     "sumber": "orisinal-generated",
-    "number": 19
+    "number": 19,
+    "difficulty": "sulit"
   },
   {
     "id": "TWK-0020",
@@ -417,7 +436,8 @@
     "skor_e": "",
     "pembahasan": "Kongres Pemuda II melahirkan Sumpah Pemuda: satu tanah air, satu bangsa, satu bahasa.",
     "sumber": "orisinal-generated",
-    "number": 20
+    "number": 20,
+    "difficulty": "mudah"
   },
   {
     "id": "TWK-0021",
@@ -438,7 +458,8 @@
     "skor_e": "",
     "pembahasan": "Teks proklamasi diketik oleh Sayuti Melik.",
     "sumber": "orisinal-generated",
-    "number": 21
+    "number": 21,
+    "difficulty": "mudah"
   },
   {
     "id": "TWK-0022",
@@ -459,7 +480,8 @@
     "skor_e": "",
     "pembahasan": "Peristiwa Rengasdengklok bertujuan mendesak Soekarno-Hatta segera memproklamasikan kemerdekaan.",
     "sumber": "orisinal-generated",
-    "number": 22
+    "number": 22,
+    "difficulty": "mudah"
   },
   {
     "id": "TWK-0023",
@@ -480,7 +502,8 @@
     "skor_e": "",
     "pembahasan": "Hari Pahlawan mengenang pertempuran 10 November 1945 di Surabaya.",
     "sumber": "orisinal-generated",
-    "number": 23
+    "number": 23,
+    "difficulty": "sedang"
   },
   {
     "id": "TWK-0024",
@@ -501,7 +524,8 @@
     "skor_e": "",
     "pembahasan": "Budi Utomo berdiri 20 Mei 1908.",
     "sumber": "orisinal-generated",
-    "number": 24
+    "number": 24,
+    "difficulty": "sedang"
   },
   {
     "id": "TWK-0025",
@@ -522,7 +546,8 @@
     "skor_e": "",
     "pembahasan": "Menghargai produk dan bahasa sendiri adalah wujud nasionalisme.",
     "sumber": "orisinal-generated",
-    "number": 25
+    "number": 25,
+    "difficulty": "sedang"
   },
   {
     "id": "TWK-0026",
@@ -543,7 +568,8 @@
     "skor_e": "",
     "pembahasan": "Bela negara bagi PNS diwujudkan lewat pelaksanaan tugas yang disiplin, jujur, dan profesional.",
     "sumber": "orisinal-generated",
-    "number": 26
+    "number": 26,
+    "difficulty": "sedang"
   },
   {
     "id": "TWK-0027",
@@ -564,7 +590,8 @@
     "skor_e": "",
     "pembahasan": "Integritas: konsisten bersikap jujur dan taat aturan, dengan atau tanpa pengawasan.",
     "sumber": "orisinal-generated",
-    "number": 27
+    "number": 27,
+    "difficulty": "sedang"
   },
   {
     "id": "TWK-0028",
@@ -585,7 +612,8 @@
     "skor_e": "",
     "pembahasan": "Hak untuk hidup termasuk hak yang tidak dapat dikurangi dalam keadaan apa pun menurut Pasal 28I ayat (1).",
     "sumber": "orisinal-generated",
-    "number": 28
+    "number": 28,
+    "difficulty": "sulit"
   },
   {
     "id": "TWK-0029",
@@ -606,7 +634,8 @@
     "skor_e": "",
     "pembahasan": "Asas pemilu: luber dan jurdil.",
     "sumber": "orisinal-generated",
-    "number": 29
+    "number": 29,
+    "difficulty": "sulit"
   },
   {
     "id": "TWK-0030",
@@ -627,7 +656,8 @@
     "skor_e": "",
     "pembahasan": "Pasal 24 ayat (2) UUD 1945 menyebut MA, badan peradilan di bawahnya, dan MK.",
     "sumber": "orisinal-generated",
-    "number": 30
+    "number": 30,
+    "difficulty": "mudah"
   },
   {
     "id": "TIU-0001",
@@ -648,7 +678,8 @@
     "skor_e": "",
     "pembahasan": "Simpulan induktif yang sah bersifat proporsional terhadap data sampel (cenderung mempercepat & menurunkan keluhan), bukan klaim absolut.",
     "sumber": "orisinal-generated",
-    "number": 31
+    "number": 31,
+    "difficulty": "mudah"
   },
   {
     "id": "TIU-0002",
@@ -669,7 +700,8 @@
     "skor_e": "",
     "pembahasan": "Opsi B menunjukkan bias seleksi: kinerja tinggi sudah dimiliki peserta sejak sebelum pelatihan.",
     "sumber": "orisinal-generated",
-    "number": 32
+    "number": 32,
+    "difficulty": "mudah"
   },
   {
     "id": "TIU-0003",
@@ -690,7 +722,8 @@
     "skor_e": "",
     "pembahasan": "Adanya kelompok pembanding (kontrol) yang justru mengalami kenaikan kemacetan memperkuat hubungan sebab-akibat.",
     "sumber": "orisinal-generated",
-    "number": 33
+    "number": 33,
+    "difficulty": "sedang"
   },
   {
     "id": "TIU-0004",
@@ -711,7 +744,8 @@
     "skor_e": "",
     "pembahasan": "Rantai implikasi p -> q -> r menghasilkan p -> r. Karena ~r (tidak melambat), dengan Modus Tollens diperoleh ~p (tidak hujan).",
     "sumber": "orisinal-generated",
-    "number": 34
+    "number": 34,
+    "difficulty": "sedang"
   },
   {
     "id": "TIU-0005",
@@ -732,7 +766,8 @@
     "skor_e": "",
     "pembahasan": "Premis universal + premis partikular menghasilkan simpulan partikular: sebagian peserta seminar wajib menjaga netralitas.",
     "sumber": "orisinal-generated",
-    "number": 35
+    "number": 35,
+    "difficulty": "sedang"
   },
   {
     "id": "TIU-0006",
@@ -753,7 +788,8 @@
     "skor_e": "",
     "pembahasan": "Kontraposisi dari p -> q adalah ~q -> ~p (dibalik dan dinegasikan kedua ruasnya).",
     "sumber": "orisinal-generated",
-    "number": 36
+    "number": 36,
+    "difficulty": "sedang"
   },
   {
     "id": "TIU-0007",
@@ -774,7 +810,8 @@
     "skor_e": "",
     "pembahasan": "Urutan dari depan ke belakang: 1=E, 2=A, 3=B, 4=D, 5=C. Jadi urutan keempat adalah D.",
     "sumber": "orisinal-generated",
-    "number": 37
+    "number": 37,
+    "difficulty": "sedang"
   },
   {
     "id": "TIU-0008",
@@ -795,7 +832,8 @@
     "skor_e": "",
     "pembahasan": "Senin=Keuangan, lalu urutan TI -> Hukum -> SDM mengisi Selasa, Rabu, Kamis. Jadi rapat TI hari Selasa.",
     "sumber": "orisinal-generated",
-    "number": 38
+    "number": 38,
+    "difficulty": "sulit"
   },
   {
     "id": "TIU-0009",
@@ -816,7 +854,8 @@
     "skor_e": "",
     "pembahasan": "Unit A = 50/200 = 25%, Unit B = 100/500 = 20%, Unit C = 30/100 = 30% (terbesar).",
     "sumber": "orisinal-generated",
-    "number": 39
+    "number": 39,
+    "difficulty": "sulit"
   },
   {
     "id": "TIU-0010",
@@ -837,7 +876,8 @@
     "skor_e": "",
     "pembahasan": "x = (1/6) * 48 = 8; y = (1/4) * 36 = 9. Maka x < y.",
     "sumber": "orisinal-generated",
-    "number": 40
+    "number": 40,
+    "difficulty": "mudah"
   },
   {
     "id": "TIU-0011",
@@ -858,7 +898,8 @@
     "skor_e": "",
     "pembahasan": "Garis horizontal muncul di kedua kotak sehingga saling meniadakan (XOR), menyisakan garis vertikal dan diagonal.",
     "sumber": "orisinal-generated",
-    "number": 41
+    "number": 41,
+    "difficulty": "mudah"
   },
   {
     "id": "TIU-0012",
@@ -879,7 +920,8 @@
     "skor_e": "",
     "pembahasan": "Aturan selang 1 kotak pada jaring-jaring kubus: A berhadapan dengan C, B dengan D, dan E dengan F.",
     "sumber": "orisinal-generated",
-    "number": 42
+    "number": 42,
+    "difficulty": "mudah"
   },
   {
     "id": "TIU-0013",
@@ -900,7 +942,8 @@
     "skor_e": "",
     "pembahasan": "Beda tiap suku tetap 2. Angka berikutnya = 9 + 2 = 11.",
     "sumber": "orisinal-generated",
-    "number": 43
+    "number": 43,
+    "difficulty": "sedang"
   },
   {
     "id": "TIU-0014",
@@ -921,7 +964,8 @@
     "skor_e": "",
     "pembahasan": "Beda tiap suku tetap 9. Angka berikutnya = 47 + 9 = 56.",
     "sumber": "orisinal-generated",
-    "number": 44
+    "number": 44,
+    "difficulty": "sedang"
   },
   {
     "id": "TIU-0015",
@@ -942,7 +986,8 @@
     "skor_e": "",
     "pembahasan": "Beda tiap suku tetap 2. Angka berikutnya = 37 + 2 = 39.",
     "sumber": "orisinal-generated",
-    "number": 45
+    "number": 45,
+    "difficulty": "sedang"
   },
   {
     "id": "TIU-0016",
@@ -963,7 +1008,8 @@
     "skor_e": "",
     "pembahasan": "Beda tiap suku tetap 6. Angka berikutnya = 46 + 6 = 52.",
     "sumber": "orisinal-generated",
-    "number": 46
+    "number": 46,
+    "difficulty": "sedang"
   },
   {
     "id": "TIU-0017",
@@ -984,7 +1030,8 @@
     "skor_e": "",
     "pembahasan": "Beda tiap suku tetap 5. Angka berikutnya = 43 + 5 = 48.",
     "sumber": "orisinal-generated",
-    "number": 47
+    "number": 47,
+    "difficulty": "sedang"
   },
   {
     "id": "TIU-0018",
@@ -1005,7 +1052,8 @@
     "skor_e": "",
     "pembahasan": "Beda tiap suku tetap 8. Angka berikutnya = 46 + 8 = 54.",
     "sumber": "orisinal-generated",
-    "number": 48
+    "number": 48,
+    "difficulty": "sulit"
   },
   {
     "id": "TIU-0019",
@@ -1026,7 +1074,8 @@
     "skor_e": "",
     "pembahasan": "Beda tiap suku tetap 10. Angka berikutnya = 60 + 10 = 70.",
     "sumber": "orisinal-generated",
-    "number": 49
+    "number": 49,
+    "difficulty": "sulit"
   },
   {
     "id": "TIU-0020",
@@ -1047,7 +1096,8 @@
     "skor_e": "",
     "pembahasan": "Beda tiap suku tetap 11. Angka berikutnya = 84 + 11 = 95.",
     "sumber": "orisinal-generated",
-    "number": 50
+    "number": 50,
+    "difficulty": "mudah"
   },
   {
     "id": "TIU-0021",
@@ -1068,7 +1118,8 @@
     "skor_e": "",
     "pembahasan": "Beda tiap suku tetap 11. Angka berikutnya = 61 + 11 = 72.",
     "sumber": "orisinal-generated",
-    "number": 51
+    "number": 51,
+    "difficulty": "mudah"
   },
   {
     "id": "TIU-0022",
@@ -1089,7 +1140,8 @@
     "skor_e": "",
     "pembahasan": "Beda tiap suku tetap 10. Angka berikutnya = 53 + 10 = 63.",
     "sumber": "orisinal-generated",
-    "number": 52
+    "number": 52,
+    "difficulty": "mudah"
   },
   {
     "id": "TIU-0023",
@@ -1110,7 +1162,8 @@
     "skor_e": "",
     "pembahasan": "Beda tiap suku tetap 12. Angka berikutnya = 66 + 12 = 78.",
     "sumber": "orisinal-generated",
-    "number": 53
+    "number": 53,
+    "difficulty": "sedang"
   },
   {
     "id": "TIU-0024",
@@ -1131,7 +1184,8 @@
     "skor_e": "",
     "pembahasan": "Beda tiap suku tetap 12. Angka berikutnya = 75 + 12 = 87.",
     "sumber": "orisinal-generated",
-    "number": 54
+    "number": 54,
+    "difficulty": "sedang"
   },
   {
     "id": "TIU-0025",
@@ -1152,7 +1206,8 @@
     "skor_e": "",
     "pembahasan": "Beda tiap suku tetap 7. Angka berikutnya = 38 + 7 = 45.",
     "sumber": "orisinal-generated",
-    "number": 55
+    "number": 55,
+    "difficulty": "sedang"
   },
   {
     "id": "TIU-0026",
@@ -1173,7 +1228,8 @@
     "skor_e": "",
     "pembahasan": "Setiap suku dikalikan 2. Angka berikutnya = 144 x 2 = 288.",
     "sumber": "orisinal-generated",
-    "number": 56
+    "number": 56,
+    "difficulty": "sedang"
   },
   {
     "id": "TIU-0027",
@@ -1194,7 +1250,8 @@
     "skor_e": "",
     "pembahasan": "Setiap suku dikalikan 2. Angka berikutnya = 112 x 2 = 224.",
     "sumber": "orisinal-generated",
-    "number": 57
+    "number": 57,
+    "difficulty": "sedang"
   },
   {
     "id": "TIU-0028",
@@ -1215,7 +1272,8 @@
     "skor_e": "",
     "pembahasan": "Setiap suku dikalikan 3. Angka berikutnya = 162 x 3 = 486.",
     "sumber": "orisinal-generated",
-    "number": 58
+    "number": 58,
+    "difficulty": "sulit"
   },
   {
     "id": "TIU-0029",
@@ -1236,7 +1294,8 @@
     "skor_e": "",
     "pembahasan": "Setiap suku dikalikan 3. Angka berikutnya = 324 x 3 = 972.",
     "sumber": "orisinal-generated",
-    "number": 59
+    "number": 59,
+    "difficulty": "sulit"
   },
   {
     "id": "TIU-0030",
@@ -1257,7 +1316,8 @@
     "skor_e": "",
     "pembahasan": "Setiap suku dikalikan 4. Angka berikutnya = 768 x 4 = 3072.",
     "sumber": "orisinal-generated",
-    "number": 60
+    "number": 60,
+    "difficulty": "mudah"
   },
   {
     "id": "TIU-0031",
@@ -1278,7 +1338,8 @@
     "skor_e": "",
     "pembahasan": "Setiap suku dikalikan 3. Angka berikutnya = 567 x 3 = 1701.",
     "sumber": "orisinal-generated",
-    "number": 61
+    "number": 61,
+    "difficulty": "mudah"
   },
   {
     "id": "TIU-0032",
@@ -1299,7 +1360,8 @@
     "skor_e": "",
     "pembahasan": "Setiap suku dikalikan 4. Angka berikutnya = 1792 x 4 = 7168.",
     "sumber": "orisinal-generated",
-    "number": 62
+    "number": 62,
+    "difficulty": "mudah"
   },
   {
     "id": "TIU-0033",
@@ -1320,7 +1382,8 @@
     "skor_e": "",
     "pembahasan": "Setiap suku dikalikan 4. Angka berikutnya = 1536 x 4 = 6144.",
     "sumber": "orisinal-generated",
-    "number": 63
+    "number": 63,
+    "difficulty": "sedang"
   },
   {
     "id": "TIU-0034",
@@ -1341,7 +1404,8 @@
     "skor_e": "",
     "pembahasan": "Setiap suku dikalikan 4. Angka berikutnya = 1024 x 4 = 4096.",
     "sumber": "orisinal-generated",
-    "number": 64
+    "number": 64,
+    "difficulty": "sedang"
   },
   {
     "id": "TIU-0035",
@@ -1362,49 +1426,52 @@
     "skor_e": "",
     "pembahasan": "Setiap suku dikalikan 2. Angka berikutnya = 48 x 2 = 96.",
     "sumber": "orisinal-generated",
-    "number": 65
+    "number": 65,
+    "difficulty": "sedang"
   },
   {
     "id": "TKP-0001",
     "kategori": "TKP",
     "subkategori": "Pelayanan Publik",
     "tingkat": "sedang",
-    "pertanyaan": "Anda petugas loket. Antrean panjang dan seorang warga marah karena menunggu lama. Sikap Anda ...",
-    "opsi_a": "Tetap bekerja tanpa menanggapi kemarahan warga",
-    "opsi_b": "Membalas dengan nada tinggi agar warga diam",
-    "opsi_c": "Meminta maaf, menjelaskan kendala, lalu mempercepat pelayanan tanpa melanggar prosedur",
-    "opsi_d": "Meminta maaf dan meminta warga bersabar karena semua mendapat giliran",
-    "opsi_e": "Meminta atasan menangani warga tersebut",
+    "pertanyaan": "Saat antrean loket penuh, server aplikasi pelayanan tiba-tiba mati sehingga seorang warga marah besar di depan meja Anda. Sikap Anda adalah...",
+    "opsi_a": "Menjelaskan dengan nada tinggi bahwa itu kesalahan server pusat, bukan kesalahan Anda",
+    "opsi_b": "Menutup loket sementara dan menyuruh semua warga pulang dulu",
+    "opsi_c": "Tetap tenang, meminta maaf dengan empati, segera melapor ke tim TI, dan mencatat berkas warga secara manual sementara sesuai SOP darurat",
+    "opsi_d": "Diam saja menunggu warga selesai marah sendiri",
+    "opsi_e": "Meminta petugas keamanan mengeluarkan warga tersebut dari ruang tunggu",
     "kunci": "C",
-    "skor_a": 2,
-    "skor_b": 1,
+    "skor_a": 1,
+    "skor_b": 2,
     "skor_c": 5,
-    "skor_d": 4,
-    "skor_e": 3,
-    "pembahasan": "Skor 5 untuk jawaban: Meminta maaf, menjelaskan kendala, lalu mempercepat pelayanan tanpa melanggar prosedur. Skor 1-5 menilai kesesuaian sikap dengan pelayanan publik, integritas, dan profesionalisme.",
+    "skor_d": 3,
+    "skor_e": 4,
+    "pembahasan": "Skor 5: mengendalikan emosi, berempati, berkoordinasi cepat dengan tim TI, dan memberikan solusi darurat sesuai SOP.",
     "sumber": "orisinal-generated",
-    "number": 66
+    "number": 66,
+    "difficulty": "sedang"
   },
   {
     "id": "TKP-0002",
     "kategori": "TKP",
-    "subkategori": "Pelayanan Publik",
+    "subkategori": "Profesionalisme",
     "tingkat": "sedang",
-    "pertanyaan": "Seorang warga menanyakan layanan yang bukan kewenangan unit Anda. Anda ...",
-    "opsi_a": "Menyarankan warga bertanya ke bagian informasi",
-    "opsi_b": "Menolak melayani tanpa penjelasan",
-    "opsi_c": "Mengatakan tidak tahu",
-    "opsi_d": "Menjelaskan bahwa itu bukan kewenangan unit, lalu mengarahkan ke loket atau instansi yang tepat beserta persyaratannya",
-    "opsi_e": "Memberi tahu instansi yang tepat tanpa penjelasan persyaratan",
-    "kunci": "D",
-    "skor_a": 3,
-    "skor_b": 1,
-    "skor_c": 2,
-    "skor_d": 5,
+    "pertanyaan": "Atasan langsung Anda meminta secara lisan agar berkas izin milik kerabatnya diloloskan hari ini meskipun satu dokumen syarat wajib belum lengkap. Sikap Anda adalah...",
+    "opsi_a": "Meloloskannya kali ini saja demi menghormati atasan langsung",
+    "opsi_b": "Menolak dengan suara keras di depan seluruh rekan kerja agar semua tahu Anda jujur",
+    "opsi_c": "Menyampaikan secara sopan empat mata bahwa sesuai SOP berkas belum dapat disetujui, lalu membantu menjelaskan syarat yang kurang agar segera dilengkapi",
+    "opsi_d": "Menunda berkas tanpa memberi kabar sampai atasan lupa",
+    "opsi_e": "Melimpahkan berkas tersebut ke rekan kerja lain agar tidak terlibat",
+    "kunci": "C",
+    "skor_a": 1,
+    "skor_b": 3,
+    "skor_c": 5,
+    "skor_d": 2,
     "skor_e": 4,
-    "pembahasan": "Skor 5 untuk jawaban: Menjelaskan bahwa itu bukan kewenangan unit, lalu mengarahkan ke loket atau instansi yang tepat beserta persyaratannya. Skor 1-5 menilai kesesuaian sikap dengan pelayanan publik, integritas, dan profesionalisme.",
+    "pembahasan": "Skor 5: menjaga integritas 100% tanpa melanggar SOP, berkomunikasi santun empat mata, dan memberi solusi legal.",
     "sumber": "orisinal-generated",
-    "number": 67
+    "number": 67,
+    "difficulty": "sulit"
   },
   {
     "id": "TKP-0003",
@@ -1425,7 +1492,8 @@
     "skor_e": 5,
     "pembahasan": "Skor 5 untuk jawaban: Menolak dengan sopan dan menjelaskan bahwa pelayanan tidak dipungut biaya serta tidak boleh menerima gratifikasi. Skor 1-5 menilai kesesuaian sikap dengan pelayanan publik, integritas, dan profesionalisme.",
     "sumber": "orisinal-generated",
-    "number": 68
+    "number": 68,
+    "difficulty": "sulit"
   },
   {
     "id": "TKP-0004",
@@ -1446,7 +1514,8 @@
     "skor_e": 3,
     "pembahasan": "Skor 5 untuk jawaban: Menenangkan warga, mencatat keluhannya, menawarkan alternatif sesuai prosedur, dan melaporkan gangguan ke tim IT. Skor 1-5 menilai kesesuaian sikap dengan pelayanan publik, integritas, dan profesionalisme.",
     "sumber": "orisinal-generated",
-    "number": 69
+    "number": 69,
+    "difficulty": "sulit"
   },
   {
     "id": "TKP-0005",
@@ -1467,7 +1536,8 @@
     "skor_e": 2,
     "pembahasan": "Skor 5 untuk jawaban: Memindahkan layanan ke lantai dasar atau mendampinginya sesuai SOP hingga urusannya selesai. Skor 1-5 menilai kesesuaian sikap dengan pelayanan publik, integritas, dan profesionalisme.",
     "sumber": "orisinal-generated",
-    "number": 70
+    "number": 70,
+    "difficulty": "mudah"
   },
   {
     "id": "TKP-0006",
@@ -1488,7 +1558,8 @@
     "skor_e": 4,
     "pembahasan": "Skor 5 untuk jawaban: Mengajak berdiskusi dengan tenang untuk mencari kesepakatan sesuai kemampuan dan beban masing-masing, dan melibatkan atasan bila perlu. Skor 1-5 menilai kesesuaian sikap dengan pelayanan publik, integritas, dan profesionalisme.",
     "sumber": "orisinal-generated",
-    "number": 71
+    "number": 71,
+    "difficulty": "mudah"
   },
   {
     "id": "TKP-0007",
@@ -1509,7 +1580,8 @@
     "skor_e": 5,
     "pembahasan": "Skor 5 untuk jawaban: Menegurnya secara pribadi dengan baik, menawarkan bantuan, dan melapor ke atasan bila tidak ada perubahan. Skor 1-5 menilai kesesuaian sikap dengan pelayanan publik, integritas, dan profesionalisme.",
     "sumber": "orisinal-generated",
-    "number": 72
+    "number": 72,
+    "difficulty": "mudah"
   },
   {
     "id": "TKP-0008",
@@ -1530,7 +1602,8 @@
     "skor_e": 4,
     "pembahasan": "Skor 5 untuk jawaban: Mendampinginya dan membagikan panduan atau pengalaman kerja yang dibutuhkan. Skor 1-5 menilai kesesuaian sikap dengan pelayanan publik, integritas, dan profesionalisme.",
     "sumber": "orisinal-generated",
-    "number": 73
+    "number": 73,
+    "difficulty": "sedang"
   },
   {
     "id": "TKP-0009",
@@ -1551,7 +1624,8 @@
     "skor_e": 5,
     "pembahasan": "Skor 5 untuk jawaban: Menghubungi unit terkait untuk melengkapi data, dan bila belum lengkap, menyampaikan data yang ada secara jujur beserta kekurangannya. Skor 1-5 menilai kesesuaian sikap dengan pelayanan publik, integritas, dan profesionalisme.",
     "sumber": "orisinal-generated",
-    "number": 74
+    "number": 74,
+    "difficulty": "sedang"
   },
   {
     "id": "TKP-0010",
@@ -1572,7 +1646,8 @@
     "skor_e": 2,
     "pembahasan": "Skor 5 untuk jawaban: Mengingatkan agar tidak menyebarkan kabar yang belum jelas dan membantu mengklarifikasi kepada pihak terkait. Skor 1-5 menilai kesesuaian sikap dengan pelayanan publik, integritas, dan profesionalisme.",
     "sumber": "orisinal-generated",
-    "number": 75
+    "number": 75,
+    "difficulty": "sedang"
   },
   {
     "id": "TKP-0011",
@@ -1593,7 +1668,8 @@
     "skor_e": 5,
     "pembahasan": "Skor 5 untuk jawaban: Menghormati dan menyesuaikan jadwal agar tidak mengganggu ibadah rekan. Skor 1-5 menilai kesesuaian sikap dengan pelayanan publik, integritas, dan profesionalisme.",
     "sumber": "orisinal-generated",
-    "number": 76
+    "number": 76,
+    "difficulty": "sedang"
   },
   {
     "id": "TKP-0012",
@@ -1614,7 +1690,8 @@
     "skor_e": 2,
     "pembahasan": "Skor 5 untuk jawaban: Menegur rekan dengan sopan bahwa candaan itu dapat menyinggung, lalu menemui rekan yang tersinggung untuk menenangkan. Skor 1-5 menilai kesesuaian sikap dengan pelayanan publik, integritas, dan profesionalisme.",
     "sumber": "orisinal-generated",
-    "number": 77
+    "number": 77,
+    "difficulty": "sedang"
   },
   {
     "id": "TKP-0013",
@@ -1635,7 +1712,8 @@
     "skor_e": 5,
     "pembahasan": "Skor 5 untuk jawaban: Mengikuti dengan hormat dan bertanya kepada tokoh setempat untuk memahami maknanya. Skor 1-5 menilai kesesuaian sikap dengan pelayanan publik, integritas, dan profesionalisme.",
     "sumber": "orisinal-generated",
-    "number": 78
+    "number": 78,
+    "difficulty": "sulit"
   },
   {
     "id": "TKP-0014",
@@ -1656,7 +1734,8 @@
     "skor_e": 1,
     "pembahasan": "Skor 5 untuk jawaban: Tidak meneruskan, mengingatkan anggota dengan sopan, dan melaporkan sesuai aturan. Skor 1-5 menilai kesesuaian sikap dengan pelayanan publik, integritas, dan profesionalisme.",
     "sumber": "orisinal-generated",
-    "number": 79
+    "number": 79,
+    "difficulty": "sulit"
   },
   {
     "id": "TKP-0015",
@@ -1677,7 +1756,8 @@
     "skor_e": 2,
     "pembahasan": "Skor 5 untuk jawaban: Melakukan pendekatan dialogis dengan tokoh masyarakat dan menjelaskan manfaat program sambil menghormati kebiasaan setempat. Skor 1-5 menilai kesesuaian sikap dengan pelayanan publik, integritas, dan profesionalisme.",
     "sumber": "orisinal-generated",
-    "number": 80
+    "number": 80,
+    "difficulty": "mudah"
   },
   {
     "id": "TKP-0016",
@@ -1698,7 +1778,8 @@
     "skor_e": 1,
     "pembahasan": "Skor 5 untuk jawaban: Tidak mengeklik tautan, melaporkannya ke tim keamanan informasi, lalu menghapus email. Skor 1-5 menilai kesesuaian sikap dengan pelayanan publik, integritas, dan profesionalisme.",
     "sumber": "orisinal-generated",
-    "number": 81
+    "number": 81,
+    "difficulty": "mudah"
   },
   {
     "id": "TKP-0017",
@@ -1719,7 +1800,8 @@
     "skor_e": 5,
     "pembahasan": "Skor 5 untuk jawaban: Mempelajari panduan atau pelatihan dan bertanya kepada yang menguasai sampai terampil. Skor 1-5 menilai kesesuaian sikap dengan pelayanan publik, integritas, dan profesionalisme.",
     "sumber": "orisinal-generated",
-    "number": 82
+    "number": 82,
+    "difficulty": "mudah"
   },
   {
     "id": "TKP-0018",
@@ -1740,7 +1822,8 @@
     "skor_e": 4,
     "pembahasan": "Skor 5 untuk jawaban: Mengamankan dokumen, mengembalikannya kepada pemiliknya atau melapor ke atasan agar tidak disalahgunakan. Skor 1-5 menilai kesesuaian sikap dengan pelayanan publik, integritas, dan profesionalisme.",
     "sumber": "orisinal-generated",
-    "number": 83
+    "number": 83,
+    "difficulty": "sedang"
   },
   {
     "id": "TKP-0019",
@@ -1761,7 +1844,8 @@
     "skor_e": 5,
     "pembahasan": "Skor 5 untuk jawaban: Menolak dan tetap memakai sarana resmi sesuai kebijakan, sambil mengingatkan risikonya. Skor 1-5 menilai kesesuaian sikap dengan pelayanan publik, integritas, dan profesionalisme.",
     "sumber": "orisinal-generated",
-    "number": 84
+    "number": 84,
+    "difficulty": "sedang"
   },
   {
     "id": "TKP-0020",
@@ -1782,7 +1866,8 @@
     "skor_e": 5,
     "pembahasan": "Skor 5 untuk jawaban: Memanfaatkan perangkat lunak pengolah data untuk mengotomatisasi pekerjaan lalu memeriksa hasilnya. Skor 1-5 menilai kesesuaian sikap dengan pelayanan publik, integritas, dan profesionalisme.",
     "sumber": "orisinal-generated",
-    "number": 85
+    "number": 85,
+    "difficulty": "sedang"
   },
   {
     "id": "TKP-0021",
@@ -1803,7 +1888,8 @@
     "skor_e": 5,
     "pembahasan": "Skor 5 untuk jawaban: Menyampaikan dengan sopan bahwa perintah itu bertentangan dengan aturan dan menawarkan alternatif yang sesuai aturan. Skor 1-5 menilai kesesuaian sikap dengan pelayanan publik, integritas, dan profesionalisme.",
     "sumber": "orisinal-generated",
-    "number": 86
+    "number": 86,
+    "difficulty": "sedang"
   },
   {
     "id": "TKP-0022",
@@ -1824,7 +1910,8 @@
     "skor_e": 2,
     "pembahasan": "Skor 5 untuk jawaban: Segera melapor ke atasan, memperbaiki data, dan mengirim laporan revisi. Skor 1-5 menilai kesesuaian sikap dengan pelayanan publik, integritas, dan profesionalisme.",
     "sumber": "orisinal-generated",
-    "number": 87
+    "number": 87,
+    "difficulty": "sedang"
   },
   {
     "id": "TKP-0023",
@@ -1845,7 +1932,8 @@
     "skor_e": 5,
     "pembahasan": "Skor 5 untuk jawaban: Menyelesaikan pekerjaan prioritas lebih dulu, mengatur waktu, dan meminta bantuan bila perlu. Skor 1-5 menilai kesesuaian sikap dengan pelayanan publik, integritas, dan profesionalisme.",
     "sumber": "orisinal-generated",
-    "number": 88
+    "number": 88,
+    "difficulty": "sulit"
   },
   {
     "id": "TKP-0024",
@@ -1866,7 +1954,8 @@
     "skor_e": 3,
     "pembahasan": "Skor 5 untuk jawaban: Menolak karena ada konflik kepentingan dan melaporkannya kepada atasan atau unit pengawas. Skor 1-5 menilai kesesuaian sikap dengan pelayanan publik, integritas, dan profesionalisme.",
     "sumber": "orisinal-generated",
-    "number": 89
+    "number": 89,
+    "difficulty": "sulit"
   },
   {
     "id": "TKP-0025",
@@ -1887,7 +1976,8 @@
     "skor_e": 4,
     "pembahasan": "Skor 5 untuk jawaban: Menerima kritik, mengevaluasi diri, memperbaiki pekerjaan, lalu menanyakan masukan lebih rinci secara pribadi. Skor 1-5 menilai kesesuaian sikap dengan pelayanan publik, integritas, dan profesionalisme.",
     "sumber": "orisinal-generated",
-    "number": 90
+    "number": 90,
+    "difficulty": "mudah"
   },
   {
     "id": "TKP-0026",
@@ -1908,7 +1998,8 @@
     "skor_e": 1,
     "pembahasan": "Skor 5 untuk jawaban: Mempelajari tugasnya, bertanya kepada rekan atau atasan, lalu mengerjakannya sebaik mungkin. Skor 1-5 menilai kesesuaian sikap dengan pelayanan publik, integritas, dan profesionalisme.",
     "sumber": "orisinal-generated",
-    "number": 91
+    "number": 91,
+    "difficulty": "mudah"
   },
   {
     "id": "TKP-0027",
@@ -1929,7 +2020,8 @@
     "skor_e": 2,
     "pembahasan": "Skor 5 untuk jawaban: Menolak ajakan, menyampaikan pandangan Anda dengan argumen, dan melapor ke pihak berwenang bila ada indikasi kekerasan. Skor 1-5 menilai kesesuaian sikap dengan pelayanan publik, integritas, dan profesionalisme.",
     "sumber": "orisinal-generated",
-    "number": 92
+    "number": 92,
+    "difficulty": "mudah"
   },
   {
     "id": "TKP-0028",
@@ -1950,7 +2042,8 @@
     "skor_e": 3,
     "pembahasan": "Skor 5 untuk jawaban: Tidak menyebarkannya, melaporkan konten ke platform, dan mengedukasi orang di sekitar Anda. Skor 1-5 menilai kesesuaian sikap dengan pelayanan publik, integritas, dan profesionalisme.",
     "sumber": "orisinal-generated",
-    "number": 93
+    "number": 93,
+    "difficulty": "sedang"
   },
   {
     "id": "TKP-0029",
@@ -1971,7 +2064,8 @@
     "skor_e": 3,
     "pembahasan": "Skor 5 untuk jawaban: Mengingatkan pentingnya upacara sebagai penghormatan kepada negara dan melapor ke atasan bila ajakan berlanjut. Skor 1-5 menilai kesesuaian sikap dengan pelayanan publik, integritas, dan profesionalisme.",
     "sumber": "orisinal-generated",
-    "number": 94
+    "number": 94,
+    "difficulty": "sedang"
   },
   {
     "id": "TKP-0030",
@@ -1992,7 +2086,8 @@
     "skor_e": 4,
     "pembahasan": "Skor 5 untuk jawaban: Memeriksa kebenarannya dari sumber resmi lalu meluruskan dengan sopan. Skor 1-5 menilai kesesuaian sikap dengan pelayanan publik, integritas, dan profesionalisme.",
     "sumber": "orisinal-generated",
-    "number": 95
+    "number": 95,
+    "difficulty": "sedang"
   },
   {
     "id": "TKP-0031",
@@ -2013,7 +2108,8 @@
     "skor_e": 1,
     "pembahasan": "Aspek Pelayanan Publik: Pilihan dengan skor tertinggi (5) adalah 'Mendengarkan keluhannya dengan empati, menjelaskan dasar aturan persyaratan secara jelas dan sopan, serta membantunya melengkapi berkas sesuai prosedur resmi' karena menunjukkan sikap proaktif, solutif, berintegritas, dan sesuai dengan core values ASN BerAKHLAK.",
     "sumber": "referensi-kisi-skd-bkn",
-    "number": 96
+    "number": 96,
+    "difficulty": "sedang"
   },
   {
     "id": "TKP-0032",
@@ -2034,7 +2130,8 @@
     "skor_e": 3,
     "pembahasan": "Aspek Jejaring Kerja: Pilihan dengan skor tertinggi (5) adalah 'Menginisiasi rapat koordinasi bersama perwakilan perguruan tinggi negeri setempat untuk menyepakati format jembatan (standar bersama) yang mengakomodasi regulasi kedua pihak' karena menunjukkan sikap proaktif, solutif, berintegritas, dan sesuai dengan core values ASN BerAKHLAK.",
     "sumber": "referensi-kisi-skd-bkn",
-    "number": 97
+    "number": 97,
+    "difficulty": "sedang"
   },
   {
     "id": "TKP-0033",
@@ -2055,7 +2152,8 @@
     "skor_e": 2,
     "pembahasan": "Aspek Sosial Budaya: Pilihan dengan skor tertinggi (5) adalah 'Aktif mempelajari nilai budaya dan sapaan bahasa lokal setempat, menghormati kearifan lokal, serta berbaur secara santun demi mendukung efektivitas pelayanan' karena menunjukkan sikap proaktif, solutif, berintegritas, dan sesuai dengan core values ASN BerAKHLAK.",
     "sumber": "referensi-kisi-skd-bkn",
-    "number": 98
+    "number": 98,
+    "difficulty": "sulit"
   },
   {
     "id": "TKP-0034",
@@ -2076,7 +2174,8 @@
     "skor_e": 2,
     "pembahasan": "Aspek TIK: Pilihan dengan skor tertinggi (5) adalah 'Menguasai sistem baru tersebut dengan cepat, membuat panduan ringkas yang mudah dipahami, dan berinisiatif mendampingi rekan senior agar transformasi digital berjalan lancar' karena menunjukkan sikap proaktif, solutif, berintegritas, dan sesuai dengan core values ASN BerAKHLAK.",
     "sumber": "referensi-kisi-skd-bkn",
-    "number": 99
+    "number": 99,
+    "difficulty": "sulit"
   },
   {
     "id": "TKP-0035",
@@ -2097,7 +2196,8 @@
     "skor_e": 4,
     "pembahasan": "Aspek Profesionalisme: Pilihan dengan skor tertinggi (5) adalah 'Memetakan prioritas dengan cepat, mendelegasikan/berkoordinasi dengan rekan tepercaya untuk finalisasi teknis laporan di bawah supervisi Anda, serta menghadiri rapat dengan persiapan matang' karena menunjukkan sikap proaktif, solutif, berintegritas, dan sesuai dengan core values ASN BerAKHLAK.",
     "sumber": "referensi-kisi-skd-bkn",
-    "number": 100
+    "number": 100,
+    "difficulty": "mudah"
   },
   {
     "id": "TKP-0036",
@@ -2118,7 +2218,8 @@
     "skor_e": 2,
     "pembahasan": "Aspek Anti Radikalisme: Pilihan dengan skor tertinggi (5) adalah 'Menolak narasi tersebut, melakukan pendekatan dialogis yang santun untuk meluruskan pemahaman kebangsaan, serta melaporkan temuan secara berjenjang kepada atasan/pejabat berwenang sesuai mekanisme pembinaan ASN' karena menunjukkan sikap proaktif, solutif, berintegritas, dan sesuai dengan core values ASN BerAKHLAK.",
     "sumber": "referensi-kisi-skd-bkn",
-    "number": 101
+    "number": 101,
+    "difficulty": "mudah"
   },
   {
     "id": "TKP-0037",
@@ -2139,7 +2240,8 @@
     "skor_e": 2,
     "pembahasan": "Aspek Pelayanan Publik: Pilihan dengan skor tertinggi (5) adalah 'Menunda waktu istirahat sejenak untuk melayani warga tersebut hingga tuntas sesuai SOP agar ia tidak perlu bolak-balik dari tempat jauh' karena menunjukkan sikap proaktif, solutif, berintegritas, dan sesuai dengan core values ASN BerAKHLAK.",
     "sumber": "referensi-kisi-skd-bkn",
-    "number": 102
+    "number": 102,
+    "difficulty": "mudah"
   },
   {
     "id": "TKP-0038",
@@ -2160,7 +2262,8 @@
     "skor_e": 3,
     "pembahasan": "Aspek Jejaring Kerja: Pilihan dengan skor tertinggi (5) adalah 'Menghargai keterbukaannya, tetap menyimak poin-poin substantif yang disampaikan, dan mengemukakan gagasan secara objektif berbasis data untuk memperkaya keputusan tim' karena menunjukkan sikap proaktif, solutif, berintegritas, dan sesuai dengan core values ASN BerAKHLAK.",
     "sumber": "referensi-kisi-skd-bkn",
-    "number": 103
+    "number": 103,
+    "difficulty": "sedang"
   },
   {
     "id": "TKP-0039",
@@ -2181,7 +2284,8 @@
     "skor_e": 1,
     "pembahasan": "Aspek Sosial Budaya: Pilihan dengan skor tertinggi (5) adalah 'Mengingatkan panitia secara santun agar menyesuaikan jadwal untuk waktu ibadah serta menyediakan pilihan konsumsi yang inklusif bagi seluruh pegawai' karena menunjukkan sikap proaktif, solutif, berintegritas, dan sesuai dengan core values ASN BerAKHLAK.",
     "sumber": "referensi-kisi-skd-bkn",
-    "number": 104
+    "number": 104,
+    "difficulty": "sedang"
   },
   {
     "id": "TKP-0040",
@@ -2202,7 +2306,8 @@
     "skor_e": 4,
     "pembahasan": "Aspek TIK: Pilihan dengan skor tertinggi (5) adalah 'Segera mengamankan akses data, memutus koneksi yang mencurigakan sesuai protokol siber, menjalankan pembaruan keamanan resmi, dan melapor ke tim CSIRT/IT instansi' karena menunjukkan sikap proaktif, solutif, berintegritas, dan sesuai dengan core values ASN BerAKHLAK.",
     "sumber": "referensi-kisi-skd-bkn",
-    "number": 105
+    "number": 105,
+    "difficulty": "sedang"
   },
   {
     "id": "TKP-0041",
@@ -2223,7 +2328,8 @@
     "skor_e": 3,
     "pembahasan": "Aspek Profesionalisme: Pilihan dengan skor tertinggi (5) adalah 'Menerima hasil evaluasi secara terbuka, melakukan analisis akar masalah berbasis data, dan menyusun rencana aksi perbaikan yang terukur bersama tim' karena menunjukkan sikap proaktif, solutif, berintegritas, dan sesuai dengan core values ASN BerAKHLAK.",
     "sumber": "referensi-kisi-skd-bkn",
-    "number": 106
+    "number": 106,
+    "difficulty": "sedang"
   },
   {
     "id": "TKP-0042",
@@ -2244,7 +2350,8 @@
     "skor_e": 3,
     "pembahasan": "Aspek Anti Radikalisme: Pilihan dengan skor tertinggi (5) adalah 'Menenangkan suasana secara bijak, memaparkan data objektif terkait permasalahan ekonomi, serta mengajak warga menjaga persatuan dan tidak terprovokasi isu sektarian' karena menunjukkan sikap proaktif, solutif, berintegritas, dan sesuai dengan core values ASN BerAKHLAK.",
     "sumber": "referensi-kisi-skd-bkn",
-    "number": 107
+    "number": 107,
+    "difficulty": "sedang"
   },
   {
     "id": "TKP-0043",
@@ -2265,7 +2372,8 @@
     "skor_e": 4,
     "pembahasan": "Aspek Pelayanan Publik: Pilihan dengan skor tertinggi (5) adalah 'Segera mengumumkan kendala secara sopan kepada warga, menerapkan sistem antrean manual yang tertib sebagai solusi sementara, dan berkoordinasi dengan teknisi IT' karena menunjukkan sikap proaktif, solutif, berintegritas, dan sesuai dengan core values ASN BerAKHLAK.",
     "sumber": "referensi-kisi-skd-bkn",
-    "number": 108
+    "number": 108,
+    "difficulty": "sulit"
   },
   {
     "id": "TKP-0044",
@@ -2286,7 +2394,8 @@
     "skor_e": 1,
     "pembahasan": "Aspek Jejaring Kerja: Pilihan dengan skor tertinggi (5) adalah 'Menghubungi rekan tersebut secara komunikatif untuk menanyakan kendalanya, menawarkan bantuan teknis pada bagian yang bisa dipercepat, dan menyusun langkah mitigasi jadwal' karena menunjukkan sikap proaktif, solutif, berintegritas, dan sesuai dengan core values ASN BerAKHLAK.",
     "sumber": "referensi-kisi-skd-bkn",
-    "number": 109
+    "number": 109,
+    "difficulty": "sulit"
   },
   {
     "id": "TKP-0045",
@@ -2307,6 +2416,7 @@
     "skor_e": 2,
     "pembahasan": "Aspek Sosial Budaya: Pilihan dengan skor tertinggi (5) adalah 'Meminta maaf dengan rendah hati, melibatkan tokoh masyarakat atau rekan lokal untuk membantu menjembatani komunikasi, dan menyederhanakan penjelasan secara santun' karena menunjukkan sikap proaktif, solutif, berintegritas, dan sesuai dengan core values ASN BerAKHLAK.",
     "sumber": "referensi-kisi-skd-bkn",
-    "number": 110
+    "number": 110,
+    "difficulty": "mudah"
   }
 ]
