@@ -45,6 +45,11 @@ export default function GlobalError({
             <p className="text-xs text-zinc-500 leading-relaxed">
               Koneksi atau sesi render sistem mengalami gangguan. Anda dapat memuat ulang halaman ini.
             </p>
+            {error?.message && (
+              <p className="mt-2 p-2.5 rounded-xl bg-zinc-100 text-[11px] font-mono text-zinc-600 break-words">
+                {error.message}
+              </p>
+            )}
           </div>
 
           <div className="flex flex-col gap-2 pt-2">

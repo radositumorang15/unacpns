@@ -39,28 +39,26 @@ function shouldShowParticipantShell(pathname: string): boolean {
 }
 
 /**
- * Persistent AppShell yang hidup di RootLayout (di luar template.tsx & loading.tsx).
- * Sidebar, TopBar, RightPanel, dan FloatingBottomDock tetap diam & seamless
- * saat berpindah route — hanya konten halaman di dalam <main> yang beranimasi / skeleton!
+ * Persistent AppShell di RootLayout.
+ * PENTING: Posisi {children} di dalam tree React HARUS selalu konsisten
+ * (tidak boleh berbeda kedalaman DOM antara showShell=true dan showShell=false),
+ * agar Next.js App Router tidak pernah unmount/remount LayoutRouter saat berpindah
+ * dari /tryout ke /ujian/start!
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+  const pathname = usePathname() || "/";
   const showShell = shouldShowParticipantShell(pathname);
 
-  if (!showShell) {
-    return <>{children}</>;
-  }
-
   return (
-    <AppShellContext.Provider value={true}>
-      <div className="flex min-h-screen bg-canvas">
-        <DesktopSidebar fromShell />
-        <div className="flex-1 flex flex-col min-w-0">
-          <TopBar fromShell />
+    <AppShellContext.Provider value={showShell}>
+      <div className={showShell ? "flex min-h-screen bg-canvas" : "min-h-screen"}>
+        {showShell ? <DesktopSidebar fromShell /> : null}
+        <div className={showShell ? "flex-1 flex flex-col min-w-0" : "min-h-screen"}>
+          {showShell ? <TopBar fromShell /> : null}
           <div className="flex-1 min-w-0">{children}</div>
         </div>
-        <DesktopRightPanel fromShell />
-        <FloatingBottomDock fromShell />
+        {showShell ? <DesktopRightPanel fromShell /> : null}
+        {showShell ? <FloatingBottomDock fromShell /> : null}
       </div>
     </AppShellContext.Provider>
   );

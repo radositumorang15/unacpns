@@ -42,11 +42,6 @@ export function UnaBotFloatingCopilot() {
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
-  // Jangan tampilkan di ruang ujian CAT
-  if (pathname.startsWith("/ujian") || pathname === "/welcome") {
-    return null;
-  }
-
   // Rekomendasi prompt pintar sesuai rute halaman saat ini
   const getContextualPills = () => {
     if (pathname.startsWith("/rencana-belajar")) {
@@ -114,6 +109,11 @@ export function UnaBotFloatingCopilot() {
   useEffect(() => {
     scrollToBottom();
   }, [messages, loading]);
+
+  // Jangan tampilkan di ruang ujian CAT, welcome, atau admin (WAJIB setelah semua hooks!)
+  if (pathname.startsWith("/ujian") || pathname === "/welcome" || pathname.startsWith("/admin")) {
+    return null;
+  }
 
   const handleSendMessage = async (textToSend?: string) => {
     const text = (textToSend || inputText).trim();
